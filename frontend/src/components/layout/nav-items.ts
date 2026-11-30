@@ -24,11 +24,9 @@
  */
 
 import {
+  ArrowLeftRight,
+  CalendarCheck,
   LayoutDashboard,
-  LifeBuoy,
-  ListChecks,
-  Receipt,
-  Settings,
   Tags,
   type LucideIcon,
 } from 'lucide-react';
@@ -56,19 +54,15 @@ export interface NavItem {
 }
 
 /**
- * Itens de navegação na ordem de exibição (Fila → Painel → Relatórios →
- * Despesas → Categorias → Configurações → Suporte → Painel Aksurim),
- * conforme critério de aceite da TAREFA 37, a inclusão da tela de Relatórios
- * (TAREFA 18 / RN-16), o item de Suporte (TAREFA 20) e o item condicional do
- * Painel Aksurim (TAREFA 28 / RN-15).
+ * Itens de navegação principal enxutos (4 pilares diários):
+ * Resumo (Visão Geral) → Pagamentos → Lançamentos → Categorias.
+ * Configurações, Suporte e Meu Plano ficam no menu do Avatar no Header.
  */
 export const NAV_ITEMS: readonly NavItem[] = [
-  { to: '/queue', label: 'Fila', icon: ListChecks },
-  { to: '/dashboard', label: 'Painel', icon: LayoutDashboard },
-  { to: '/expenses', label: 'Despesas', icon: Receipt },
+  { to: '/dashboard', label: 'Resumo', icon: LayoutDashboard },
+  { to: '/queue', label: 'Pagamentos', icon: CalendarCheck },
+  { to: '/expenses', label: 'Lançamentos', icon: ArrowLeftRight },
   { to: '/categories', label: 'Categorias', icon: Tags },
-  { to: '/settings', label: 'Config', icon: Settings },
-  { to: '/support', label: 'Suporte', icon: LifeBuoy },
 ] as const;
 
 /**

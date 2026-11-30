@@ -144,11 +144,11 @@ export function SupportPage(): JSX.Element {
       <Card className="border border-[#06777F]/40 bg-gradient-to-r from-slate-900 via-slate-900 to-[#06777F]/20 shadow-md">
         <CardContent className="flex flex-col sm:flex-row items-center justify-between gap-4 p-5">
           <div className="flex items-center gap-4">
-            <div className="relative">
+            <div className="relative h-14 w-14 shrink-0">
               <img
                 src="/images/ia-ksurim-avatar.jpg"
                 alt="IA-ksurim"
-                className="h-14 w-14 rounded-full border-2 border-[#06777F] object-cover shadow-lg"
+                className="h-14 w-14 shrink-0 rounded-full border-2 border-[#06777F] object-cover shadow-lg"
               />
               <span className="absolute bottom-0 right-0 h-3.5 w-3.5 rounded-full border-2 border-slate-950 bg-emerald-500" />
             </div>

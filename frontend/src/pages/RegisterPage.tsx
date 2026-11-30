@@ -146,7 +146,7 @@ export function RegisterPage(): JSX.Element {
         familyName: form.familyName.trim(),
         ownerCpf: form.ownerCpf,
       });
-      navigate('/queue', { replace: true });
+      navigate('/dashboard', { replace: true });
     } catch (error) {
       if (error instanceof ApiError) {
         setApiError(

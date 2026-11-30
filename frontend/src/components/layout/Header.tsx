@@ -1,6 +1,13 @@
 import { NavLink } from 'react-router-dom';
 import { useState, useRef, useEffect } from 'react';
-import { Crown, LogOut, ShieldCheck, Globe } from 'lucide-react';
+import {
+  Crown,
+  Globe,
+  LifeBuoy,
+  LogOut,
+  Settings,
+  ShieldCheck,
+} from 'lucide-react';
 
 import { PremiumBadge } from '@/components/plan/PremiumBadge';
 import { usePlan } from '@/contexts/PlanContext';
@@ -105,9 +112,9 @@ export function Header(): JSX.Element {
               </button>
 
               {menuOpen && (
-                <div className="absolute right-0 mt-2 w-52 rounded-md border border-border bg-card p-1 shadow-lg animate-in fade-in zoom-in-95 duration-200">
-                  <div className="px-2 py-1.5 border-b border-border mb-1">
-                    <div className="text-sm font-medium truncate text-foreground">
+                <div className="absolute right-0 mt-2 w-56 rounded-xl border border-border bg-card p-1.5 shadow-xl animate-in fade-in zoom-in-95 duration-200">
+                  <div className="px-2.5 py-2 border-b border-border mb-1">
+                    <div className="text-sm font-semibold truncate text-foreground">
                       {user.name}
                     </div>
                     {familyName && (
@@ -120,8 +127,8 @@ export function Header(): JSX.Element {
                     to="/plans"
                     onClick={() => setMenuOpen(false)}
                     className={cn(
-                      'flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-sm font-medium',
-                      'text-foreground transition-colors mb-1',
+                      'flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium',
+                      'text-foreground transition-colors',
                       'hover:bg-slate-800 hover:text-slate-50',
                       'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
                     )}
@@ -129,13 +136,39 @@ export function Header(): JSX.Element {
                     <Crown aria-hidden="true" className="h-4 w-4 text-amber-500" />
                     Meu Plano
                   </NavLink>
+                  <NavLink
+                    to="/settings"
+                    onClick={() => setMenuOpen(false)}
+                    className={cn(
+                      'flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium',
+                      'text-foreground transition-colors',
+                      'hover:bg-slate-800 hover:text-slate-50',
+                      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
+                    )}
+                  >
+                    <Settings aria-hidden="true" className="h-4 w-4 text-slate-400" />
+                    Configurações
+                  </NavLink>
+                  <NavLink
+                    to="/support"
+                    onClick={() => setMenuOpen(false)}
+                    className={cn(
+                      'flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium',
+                      'text-foreground transition-colors',
+                      'hover:bg-slate-800 hover:text-slate-50',
+                      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
+                    )}
+                  >
+                    <LifeBuoy aria-hidden="true" className="h-4 w-4 text-slate-400" />
+                    Ajuda & Suporte
+                  </NavLink>
                   {user.isGlobalAdmin && (
                     <NavLink
                       to="/admin"
                       onClick={() => setMenuOpen(false)}
                       className={cn(
-                        'flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-sm font-medium',
-                        'text-foreground transition-colors mb-1',
+                        'flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium',
+                        'text-foreground transition-colors',
                         'hover:bg-slate-800 hover:text-slate-50',
                         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
                       )}
@@ -144,15 +177,17 @@ export function Header(): JSX.Element {
                       Painel Aksurim
                     </NavLink>
                   )}
-                  
+
+                  <div className="my-1 border-t border-border" />
+
                   <a
                     href="/"
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() => setMenuOpen(false)}
                     className={cn(
-                      'flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-sm font-medium',
-                      'text-foreground transition-colors mb-1',
+                      'flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium',
+                      'text-foreground transition-colors',
                       'hover:bg-slate-800 hover:text-slate-50',
                       'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
                     )}
@@ -163,7 +198,7 @@ export function Header(): JSX.Element {
                   <button
                     onClick={handleLogout}
                     className={cn(
-                      'flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-sm font-medium',
+                      'flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium',
                       'text-foreground transition-colors',
                       'hover:bg-aksurim-warning/15 hover:text-aksurim-warning',
                       'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-aksurim-warning focus-visible:ring-offset-2 focus-visible:ring-offset-card',

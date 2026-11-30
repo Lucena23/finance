@@ -184,135 +184,113 @@ export function MonthCarousel({
 
   const isCurrentMonth = value === 0;
   const currentIndex = months.findIndex(m => m.offset === value);
-  const selectedMonthOption = months[currentIndex];
 
   return (
-    <div className={cn('flex flex-col gap-2', className)} data-testid="month-carousel">
-      <div className="flex items-center gap-2">
-        <button
-          type="button"
-          aria-label="Mês anterior"
-          onClick={() => handleStep(-1)}
-          disabled={currentIndex === 0}
-          className={cn(
-            'flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-border',
-            'text-muted-foreground transition-colors hover:bg-muted hover:text-foreground',
-            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-            'disabled:pointer-events-none disabled:opacity-40'
-          )}
-        >
-          <ChevronLeft aria-hidden="true" className="h-4 w-4" />
-        </button>
+    <div className={cn('flex items-center gap-1.5', className)} data-testid="month-carousel">
+      <button
+        type="button"
+        aria-label="Mês anterior"
+        onClick={() => handleStep(-1)}
+        disabled={currentIndex === 0}
+        className={cn(
+          'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border/80 bg-card/60',
+          'text-muted-foreground transition-colors hover:bg-muted hover:text-foreground',
+          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+          'disabled:pointer-events-none disabled:opacity-40'
+        )}
+      >
+        <ChevronLeft aria-hidden="true" className="h-4 w-4" />
+      </button>
 
-        <ul
-          ref={listRef}
-          role="tablist"
-          aria-label="Selecione o mês de referência"
-          onKeyDown={handleKeyDown}
-          className={cn(
-            'flex flex-1 gap-2 overflow-x-auto pb-1',
-            'snap-x snap-mandatory scrollbar-hide'
-          )}
-        >
-          {months.map((option, index) => {
-            const isActive = option.offset === value;
-            const isGoldMonth =
-              showGoldCue && !isFreeAllowedPeriod(option.month, option.year);
+      <ul
+        ref={listRef}
+        role="tablist"
+        aria-label="Selecione o mês de referência"
+        onKeyDown={handleKeyDown}
+        className={cn(
+          'flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto',
+          'snap-x snap-mandatory scrollbar-hide'
+        )}
+      >
+        {months.map((option, index) => {
+          const isActive = option.offset === value;
+          const isGoldMonth =
+            showGoldCue && !isFreeAllowedPeriod(option.month, option.year);
 
-            return (
-              <li key={option.offset} className="snap-center">
-                <button
-                  ref={(node) => {
-                    itemRefs.current[index] = node;
-                  }}
-                  type="button"
-                  role="tab"
-                  aria-selected={isActive}
-                  aria-current={isActive ? 'date' : undefined}
-                  tabIndex={isActive ? 0 : -1}
-                  onClick={() => onSelect(option.offset)}
-                  data-testid={`month-option-${option.offset}`}
-                  className={cn(
-                    'flex min-w-[68px] flex-col items-center whitespace-nowrap rounded-xl border px-3 py-1.5 transition-all',
-                    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                    isActive
-                      ? isGoldMonth
-                        ? 'border-amber-400 bg-gradient-to-b from-amber-400 to-yellow-500 text-slate-950 shadow-sm'
-                        : 'border-primary bg-primary text-primary-foreground shadow-sm'
-                      : isGoldMonth
-                        ? 'border-amber-400/45 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20'
-                        : 'border-border bg-background text-muted-foreground hover:bg-muted hover:text-foreground'
-                  )}
-                >
-                  <span className="inline-flex items-center gap-1 text-xs font-bold leading-tight">
-                    {isGoldMonth && (
-                      <Lock
-                        aria-hidden="true"
-                        className={cn(
-                          'h-2.5 w-2.5 shrink-0',
-                          isActive ? 'text-slate-950' : 'text-amber-400',
-                        )}
-                      />
-                    )}
-                    {option.label}
-                  </span>
-                  <span
+          return (
+            <li key={option.offset} className="snap-center">
+              <button
+                ref={(node) => {
+                  itemRefs.current[index] = node;
+                }}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                aria-current={isActive ? 'date' : undefined}
+                tabIndex={isActive ? 0 : -1}
+                onClick={() => onSelect(option.offset)}
+                data-testid={`month-option-${option.offset}`}
+                title={`${option.monthName} de ${option.year}`}
+                className={cn(
+                  'inline-flex h-8 items-center gap-1 whitespace-nowrap rounded-lg border px-2.5 text-xs font-semibold transition-all',
+                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                  isActive
+                    ? isGoldMonth
+                      ? 'border-amber-400 bg-gradient-to-b from-amber-400 to-yellow-500 text-slate-950 shadow-sm'
+                      : 'border-primary bg-primary text-primary-foreground shadow-sm'
+                    : isGoldMonth
+                      ? 'border-amber-400/45 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20'
+                      : 'border-border/80 bg-background text-muted-foreground hover:bg-muted hover:text-foreground'
+                )}
+              >
+                {isGoldMonth && (
+                  <Lock
+                    aria-hidden="true"
                     className={cn(
-                      'text-[10px] leading-tight',
-                      isActive
-                        ? isGoldMonth
-                          ? 'text-slate-950/80'
-                          : 'text-primary-foreground/80'
-                        : isGoldMonth
-                          ? 'text-amber-300/80'
-                          : 'text-muted-foreground/70'
+                      'h-2.5 w-2.5 shrink-0',
+                      isActive ? 'text-slate-950' : 'text-amber-400',
                     )}
-                  >
-                    {option.year}
-                  </span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
+                  />
+                )}
+                <span>{option.label}</span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
 
-        <button
-          type="button"
-          aria-label="Próximo mês"
-          onClick={() => handleStep(1)}
-          disabled={currentIndex === months.length - 1}
-          className={cn(
-            'flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-border',
-            'text-muted-foreground transition-colors hover:bg-muted hover:text-foreground',
-            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-            'disabled:pointer-events-none disabled:opacity-40'
-          )}
-        >
-          <ChevronRight aria-hidden="true" className="h-4 w-4" />
-        </button>
-      </div>
+      <button
+        type="button"
+        aria-label="Próximo mês"
+        onClick={() => handleStep(1)}
+        disabled={currentIndex === months.length - 1}
+        className={cn(
+          'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border/80 bg-card/60',
+          'text-muted-foreground transition-colors hover:bg-muted hover:text-foreground',
+          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+          'disabled:pointer-events-none disabled:opacity-40'
+        )}
+      >
+        <ChevronRight aria-hidden="true" className="h-4 w-4" />
+      </button>
 
-      <div className="flex items-center justify-between px-1">
-        <span className="text-xs text-muted-foreground" aria-live="polite">
-          {selectedMonthOption?.monthName} de {selectedMonthOption?.year}
-        </span>
-        <button
-          type="button"
-          onClick={() => onSelect(0)}
-          disabled={isCurrentMonth}
-          data-testid="month-current-shortcut"
-          className={cn(
-            'inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1 text-xs font-semibold transition-colors',
-            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-            isCurrentMonth
-              ? 'cursor-default text-muted-foreground/50'
-              : 'text-foreground hover:bg-muted'
-          )}
-        >
-          <CalendarDays aria-hidden="true" className="h-3.5 w-3.5" />
-          Mês atual
-        </button>
-      </div>
+      <button
+        type="button"
+        onClick={() => onSelect(0)}
+        disabled={isCurrentMonth}
+        data-testid="month-current-shortcut"
+        title="Voltar para o mês atual"
+        className={cn(
+          'inline-flex h-8 shrink-0 items-center gap-1 rounded-lg border border-border/80 px-2.5 text-xs font-semibold transition-colors',
+          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+          isCurrentMonth
+            ? 'cursor-default text-muted-foreground/45 opacity-60'
+            : 'border-primary/40 bg-primary/10 text-primary hover:bg-primary/20'
+        )}
+      >
+        <CalendarDays aria-hidden="true" className="h-3.5 w-3.5" />
+        <span className="hidden sm:inline">Mês atual</span>
+      </button>
     </div>
   );
 }

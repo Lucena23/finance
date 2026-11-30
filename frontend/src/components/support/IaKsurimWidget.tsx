@@ -224,7 +224,13 @@ export function IaKsurimWidget({
   const [viewMode, setViewMode] = useState<'chat' | 'form'>('chat');
   const [inputMessage, setInputMessage] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const [showTooltip, setShowTooltip] = useState(true);
+  const [showTooltip, setShowTooltip] = useState<boolean>(() => {
+    try {
+      return sessionStorage.getItem('ia_ksurim_tooltip_seen') !== '1';
+    } catch {
+      return true;
+    }
+  });
 
   // Histórico de mensagens
   const [messages, setMessages] = useState<MessageItem[]>([
@@ -267,8 +273,26 @@ export function IaKsurimWidget({
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    if (!showTooltip || isOpen) return;
+    const timer = setTimeout(() => {
+      setShowTooltip(false);
+      try {
+        sessionStorage.setItem('ia_ksurim_tooltip_seen', '1');
+      } catch {
+        // Ignora indisponibilidade de sessionStorage
+      }
+    }, 5000);
+    return () => clearTimeout(timer);
+  }, [showTooltip, isOpen]);
+
+  useEffect(() => {
     if (isOpen) {
       setShowTooltip(false);
+      try {
+        sessionStorage.setItem('ia_ksurim_tooltip_seen', '1');
+      } catch {
+        // Ignora indisponibilidade de sessionStorage
+      }
       const timer = setTimeout(() => {
         messagesEndRef.current?.scrollIntoView?.({ behavior: 'smooth' });
       }, 60);
@@ -446,6 +470,11 @@ export function IaKsurimWidget({
             onClick={(e) => {
               e.stopPropagation();
               setShowTooltip(false);
+              try {
+                sessionStorage.setItem('ia_ksurim_tooltip_seen', '1');
+              } catch {
+                // Ignora indisponibilidade de sessionStorage
+              }
             }}
             className="ml-1 text-slate-400 hover:text-white"
             aria-label="Fechar dica"

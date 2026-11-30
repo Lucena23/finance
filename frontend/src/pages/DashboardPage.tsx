@@ -23,7 +23,7 @@ import { AnimatedAdBanner } from '@/components/ads/AnimatedAdBanner';
 import { usePlan } from '@/contexts/PlanContext';
 
 export function DashboardPage(): JSX.Element {
-  const { canViewPeriod } = usePlan();
+  const { canViewPeriod, hasPremiumAccess } = usePlan();
   const [monthOffset, setMonthOffset] = useState<number>(0);
 
   const { month: selectedMonth, year: selectedYear } =
@@ -31,20 +31,20 @@ export function DashboardPage(): JSX.Element {
   const isMonthUnlocked = canViewPeriod(selectedMonth, selectedYear);
 
   return (
-    <section className="flex flex-col gap-5 pb-16">
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-col gap-1">
-          <h1 className="text-xl font-bold tracking-tight">Painel Gerencial</h1>
-          <p className="text-muted-foreground text-sm">
-            Total pago e a pagar no mês, divisão por membro e gráficos de saídas.
+    <section className="flex flex-col gap-4 pb-16">
+      <header className="flex items-center justify-between gap-3">
+        <div className="flex flex-col gap-0.5 min-w-0">
+          <h1 className="text-xl font-bold tracking-tight">Visão Geral</h1>
+          <p className="text-muted-foreground text-xs sm:text-sm truncate">
+            Resumo de entradas, saídas e projeção do mês.
           </p>
         </div>
 
-        {/* Modal de Gerar Relatório (Substitui antiga aba Relatórios) */}
+        {/* Botão único para emissão de relatórios PDF / CSV */}
         <ReportModal />
       </header>
 
-      {/* Seletor de Meses unificado com a Fila (TAREFA 16) */}
+      {/* Seletor de Meses compacto */}
       <MonthCarousel value={monthOffset} onSelect={setMonthOffset} />
 
       {!isMonthUnlocked ? (
@@ -55,19 +55,23 @@ export function DashboardPage(): JSX.Element {
             variant="dashboard"
             onBackToCurrentMonth={() => setMonthOffset(0)}
           />
-          <div className="pt-2 pb-2">
-            <AnimatedAdBanner type="rectangle" />
-          </div>
+          {!hasPremiumAccess && (
+            <div className="pt-2 pb-2">
+              <AnimatedAdBanner type="rectangle" />
+            </div>
+          )}
         </>
       ) : (
         <>
           {/* Cartões do Mês Selecionado */}
           <SummaryCards month={selectedMonth} year={selectedYear} />
 
-          {/* Banner de Ads animado - Medium Rectangle IAB 300x250 (TAREFA 19) */}
-          <div className="pt-2 pb-2">
-            <AnimatedAdBanner type="rectangle" />
-          </div>
+          {/* Banner de Ads apenas para contas gratuitas */}
+          {!hasPremiumAccess && (
+            <div className="pt-2 pb-2">
+              <AnimatedAdBanner type="rectangle" />
+            </div>
+          )}
 
           {/* Qualidade do Histórico Anual */}
           <YearlyQualityCard year={selectedYear} />

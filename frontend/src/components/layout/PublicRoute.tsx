@@ -25,7 +25,7 @@ export function PublicRoute(): JSX.Element {
   }
 
   if (isAuthenticated) {
-    return <Navigate to="/queue" replace />;
+    return <Navigate to="/dashboard" replace />;
   }
 
   return <Outlet />;

@@ -132,7 +132,7 @@ export function SettingsPage(): JSX.Element {
   return (
     <section className="flex flex-col gap-6 pb-8">
       <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-bold tracking-tight bg-gradient-to-r from-primary to-emerald-600 bg-clip-text text-transparent">
+        <h1 className="text-xl font-bold tracking-tight text-foreground">
           Configurações
         </h1>
         <p className="text-muted-foreground text-sm">

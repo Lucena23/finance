@@ -60,7 +60,7 @@ export function LoginPage(): JSX.Element {
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
 
   const redirectTo =
-    (location.state as LocationState | null)?.from?.pathname ?? '/queue';
+    (location.state as LocationState | null)?.from?.pathname ?? '/dashboard';
 
   /**
    * Valida os campos do formulário e retorna o mapa de erros.

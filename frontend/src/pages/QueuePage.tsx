@@ -107,10 +107,10 @@ export function QueuePage(): JSX.Element {
   }, []);
 
   return (
-    <section className="flex flex-col gap-5 pb-6">
-      <header className="flex flex-col gap-2">
+    <section className="flex flex-col gap-4 pb-6">
+      <header className="flex flex-col gap-2.5">
         <div className="flex items-center justify-between gap-3">
-          <h1 className="text-xl font-bold tracking-tight">Suas Despesas</h1>
+          <h1 className="text-xl font-bold tracking-tight">Pagamentos</h1>
           <Button
             type="button"
             size="sm"
@@ -134,13 +134,15 @@ export function QueuePage(): JSX.Element {
           </Button>
         </div>
 
-        {/* Seletor de Meses (TAREFA 16) */}
+        {/* Seletor de Meses compacto */}
         <MonthCarousel value={monthOffset} onSelect={handleMonthSelect} />
 
-        {/* Banner de Ads animado — Mobile Leaderboard IAB 320x50 (TAREFA 19) */}
-        <div className="py-2">
-          <AnimatedAdBanner type="leaderboard" />
-        </div>
+        {/* Banner de Ads apenas para contas gratuitas */}
+        {!hasPremiumAccess && (
+          <div className="py-1">
+            <AnimatedAdBanner type="leaderboard" />
+          </div>
+        )}
       </header>
 
       {!isMonthUnlocked ? (

@@ -31,7 +31,7 @@ export function AppShell(): JSX.Element {
       <Header />
 
       {/* Conteúdo principal — pb-24 reserva espaço para o BottomNav mobile */}
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 pb-24 md:pb-8">
+      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-4 pb-24 md:py-6 md:pb-8">
         <Outlet />
       </main>
 
