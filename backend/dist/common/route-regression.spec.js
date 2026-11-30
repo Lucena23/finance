@@ -4,10 +4,13 @@ const constants_1 = require("@nestjs/common/constants");
 const common_1 = require("@nestjs/common");
 const admin_controller_1 = require("../admin/admin.controller");
 const auth_controller_1 = require("../auth/auth.controller");
+const balance_controller_1 = require("../balance/balance.controller");
 const category_controller_1 = require("../category/category.controller");
 const dashboard_controller_1 = require("../dashboard/dashboard.controller");
 const expense_controller_1 = require("../expense/expense.controller");
 const family_account_controller_1 = require("../family-account/family-account.controller");
+const income_item_controller_1 = require("../income/income-item.controller");
+const income_controller_1 = require("../income/income.controller");
 const notification_controller_1 = require("../notification/notification.controller");
 const payment_item_controller_1 = require("../payment-item/payment-item.controller");
 const plan_controller_1 = require("../plan/plan.controller");
@@ -145,6 +148,26 @@ const EXPECTED_ROUTES = {
         'GET /reports/csv',
         'GET /reports/pdf',
     ],
+    IncomeController: [
+        'DELETE /incomes/:id',
+        'GET /incomes',
+        'GET /incomes/:id',
+        'PATCH /incomes/:id',
+        'POST /incomes',
+        'POST /incomes/:id/cancel-recurrence',
+    ],
+    IncomeItemController: [
+        'GET /income-items/month',
+        'PATCH /income-items/:id',
+        'PATCH /income-items/:id/receive',
+        'PATCH /income-items/:id/undo-receive',
+    ],
+    BalanceController: [
+        'GET /balance/horizon',
+        'GET /balance/summary',
+        'POST /balance/adjust',
+        'POST /balance/rollover',
+    ],
 };
 describe('Regressão de Rotas (TAREFA 29) — contrato REST §3.2', () => {
     const controllers = [
@@ -160,6 +183,9 @@ describe('Regressão de Rotas (TAREFA 29) — contrato REST §3.2', () => {
         { name: 'AdminController', controller: admin_controller_1.AdminController },
         { name: 'PlanController', controller: plan_controller_1.PlanController },
         { name: 'ReportsController', controller: reports_controller_1.ReportsController },
+        { name: 'IncomeController', controller: income_controller_1.IncomeController },
+        { name: 'IncomeItemController', controller: income_item_controller_1.IncomeItemController },
+        { name: 'BalanceController', controller: balance_controller_1.BalanceController },
     ];
     it.each(controllers)('$name mantém EXATAMENTE o inventário de rotas esperado (sem regressão)', ({ name, controller }) => {
         const actual = extractRoutes(controller);

@@ -5,7 +5,7 @@ import * as crypto from 'crypto';
 import { MailerService } from '@nestjs-modules/mailer';
 
 import { PrismaService } from '../prisma/prisma.service';
-import { Role } from '@prisma/client';
+import { CategoryType, Role } from '@prisma/client';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
 import { ForgotPasswordDto } from './dto/forgot-password.dto';
@@ -122,12 +122,15 @@ export class AuthService {
         },
       });
 
-      // Categorias padrão (Moradia, Alimentação, Transporte)
+      // Categorias padrão de despesas e receitas
       await tx.category.createMany({
         data: [
-          { name: 'Moradia', color: '#3b82f6', icon: 'Home', familyAccountId: family.id },
-          { name: 'Alimentação', color: '#f59e0b', icon: 'ShoppingCart', familyAccountId: family.id },
-          { name: 'Transporte', color: '#10b981', icon: 'CarFront', familyAccountId: family.id },
+          { name: 'Moradia', color: '#3b82f6', icon: 'Home', type: CategoryType.EXPENSE, familyAccountId: family.id },
+          { name: 'Alimentação', color: '#f59e0b', icon: 'ShoppingCart', type: CategoryType.EXPENSE, familyAccountId: family.id },
+          { name: 'Transporte', color: '#10b981', icon: 'CarFront', type: CategoryType.EXPENSE, familyAccountId: family.id },
+          { name: 'Salário', color: '#10b981', icon: 'Briefcase', type: CategoryType.INCOME, familyAccountId: family.id },
+          { name: 'Renda Extra', color: '#06b6d4', icon: 'Sparkles', type: CategoryType.INCOME, familyAccountId: family.id },
+          { name: 'Outros Ganhos', color: '#84cc16', icon: 'Wallet', type: CategoryType.INCOME, familyAccountId: family.id },
         ],
       });
 

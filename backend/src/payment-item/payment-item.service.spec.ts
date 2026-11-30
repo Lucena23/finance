@@ -144,7 +144,7 @@ describe('PaymentItemService — fila e quitação inteligente', () => {
 
     it('ordena por urgência: atraso → mês atual → futuros (RN-06 / §8.5)', async () => {
       const overdueDate = daysFromToday(-10);
-      const currentDate = daysFromToday(1);
+      const currentDate = daysFromToday(0);
       const upcomingDate = daysFromToday(60);
 
       prisma.paymentItem.findMany.mockResolvedValue([

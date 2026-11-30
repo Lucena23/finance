@@ -8,8 +8,9 @@ import {
   Param,
   Patch,
   Post,
+  Query,
 } from '@nestjs/common';
-import { Category } from '@prisma/client';
+import { Category, CategoryType } from '@prisma/client';
 
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import { FamilyScopeParam } from '../common/decorators/family-scope.decorator';
@@ -34,11 +35,19 @@ export class CategoryController {
 
   /**
    * Lista as categorias do workspace familiar autenticado.
+   * Permite filtro opcional por tipo (EXPENSE | INCOME).
    * Acessível a ADMIN e MEMBER (RN-03).
    */
   @Get()
-  findAll(@FamilyScopeParam() scope: FamilyScope): Promise<Category[]> {
-    return this.categoryService.findAll(scope.familyAccountId);
+  findAll(
+    @FamilyScopeParam() scope: FamilyScope,
+    @Query('type') type?: string,
+  ): Promise<Category[]> {
+    const resolvedType =
+      type === CategoryType.EXPENSE || type === CategoryType.INCOME
+        ? type
+        : undefined;
+    return this.categoryService.findAll(scope.familyAccountId, resolvedType);
   }
 
   /**

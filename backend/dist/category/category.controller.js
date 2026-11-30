@@ -14,6 +14,7 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.CategoryController = void 0;
 const common_1 = require("@nestjs/common");
+const client_1 = require("@prisma/client");
 const current_user_decorator_1 = require("../common/decorators/current-user.decorator");
 const family_scope_decorator_1 = require("../common/decorators/family-scope.decorator");
 const category_service_1 = require("./category.service");
@@ -23,8 +24,11 @@ let CategoryController = class CategoryController {
     constructor(categoryService) {
         this.categoryService = categoryService;
     }
-    findAll(scope) {
-        return this.categoryService.findAll(scope.familyAccountId);
+    findAll(scope, type) {
+        const resolvedType = type === client_1.CategoryType.EXPENSE || type === client_1.CategoryType.INCOME
+            ? type
+            : undefined;
+        return this.categoryService.findAll(scope.familyAccountId, resolvedType);
     }
     create(scope, user, dto) {
         return this.categoryService.create(scope.familyAccountId, dto, user.role);
@@ -40,8 +44,9 @@ exports.CategoryController = CategoryController;
 __decorate([
     (0, common_1.Get)(),
     __param(0, (0, family_scope_decorator_1.FamilyScopeParam)()),
+    __param(1, (0, common_1.Query)('type')),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Object]),
+    __metadata("design:paramtypes", [Object, String]),
     __metadata("design:returntype", Promise)
 ], CategoryController.prototype, "findAll", null);
 __decorate([

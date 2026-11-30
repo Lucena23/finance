@@ -1,3 +1,4 @@
+import { BalanceService } from '../balance/balance.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { PlanService } from '../plan/plan.service';
 import { QueryDashboardDto } from './dto/query-dashboard.dto';
@@ -16,6 +17,10 @@ export interface InterestItemSummary {
 export interface DashboardSummary {
     totalPaidMonth: number;
     totalPendingMonth: number;
+    totalReceivedIncomeMonth: number;
+    totalPendingIncomeMonth: number;
+    currentRealBalance: number;
+    projectedEndOfMonthBalance: number;
     totalInterestMonth: number;
     interestCount: number;
     interestItems: InterestItemSummary[];
@@ -35,7 +40,8 @@ export interface CategoryDistribution {
 export declare class DashboardService {
     private readonly prisma;
     private readonly planService?;
-    constructor(prisma: PrismaService, planService?: PlanService | undefined);
+    private readonly balanceService?;
+    constructor(prisma: PrismaService, planService?: PlanService | undefined, balanceService?: BalanceService | undefined);
     getSummary(familyAccountId: string, query: QueryDashboardDto): Promise<DashboardSummary>;
     getCategoryDistribution(familyAccountId: string, query: QueryDashboardDto): Promise<CategoryDistribution[]>;
     getMonthlyEvolution(familyAccountId: string, query: QueryDashboardDto): Promise<{

@@ -18,12 +18,14 @@ const app_controller_1 = require("./app.controller");
 const app_service_1 = require("./app.service");
 const auth_module_1 = require("./auth/auth.module");
 const jwt_auth_guard_1 = require("./auth/jwt-auth.guard");
+const balance_module_1 = require("./balance/balance.module");
 const category_module_1 = require("./category/category.module");
 const family_scope_interceptor_1 = require("./common/interceptors/family-scope.interceptor");
 const roles_guard_1 = require("./common/guards/roles.guard");
 const dashboard_module_1 = require("./dashboard/dashboard.module");
 const expense_module_1 = require("./expense/expense.module");
 const family_account_module_1 = require("./family-account/family-account.module");
+const income_module_1 = require("./income/income.module");
 const notification_module_1 = require("./notification/notification.module");
 const payment_item_module_1 = require("./payment-item/payment-item.module");
 const prisma_module_1 = require("./prisma/prisma.module");
@@ -72,6 +74,8 @@ exports.AppModule = AppModule = __decorate([
             family_account_module_1.FamilyAccountModule,
             category_module_1.CategoryModule,
             expense_module_1.ExpenseModule,
+            income_module_1.IncomeModule,
+            balance_module_1.BalanceModule,
             payment_item_module_1.PaymentItemModule,
             dashboard_module_1.DashboardModule,
             notification_module_1.NotificationModule,

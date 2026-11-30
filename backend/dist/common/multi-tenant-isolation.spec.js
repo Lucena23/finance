@@ -2,9 +2,11 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 const common_1 = require("@nestjs/common");
 const client_1 = require("@prisma/client");
+const balance_service_1 = require("../balance/balance.service");
 const category_service_1 = require("../category/category.service");
 const expense_service_1 = require("../expense/expense.service");
 const family_account_service_1 = require("../family-account/family-account.service");
+const income_service_1 = require("../income/income.service");
 const notification_service_1 = require("../notification/notification.service");
 const payment_item_service_1 = require("../payment-item/payment-item.service");
 const FAM_A = 'fam-A';
@@ -66,6 +68,7 @@ describe('Isolamento Multi-Tenant (RN-01 / §8.3) — TAREFA 53', () => {
                     delete: jest.fn(),
                 },
                 expense: { count: jest.fn().mockResolvedValue(0) },
+                income: { count: jest.fn().mockResolvedValue(0) },
             };
             service = new category_service_1.CategoryService(prisma);
         });
@@ -413,6 +416,75 @@ describe('Isolamento Multi-Tenant (RN-01 / §8.3) — TAREFA 53', () => {
             expect(prisma.pushSubscription.create).toHaveBeenCalledTimes(1);
             const arg = prisma.pushSubscription.create.mock.calls[0][0];
             expect(arg.data.userId).toBe('user-A');
+        });
+    });
+    describe('IncomeService & BalanceService', () => {
+        it('IncomeService.findAll e findOne isolam estritamente por familyAccountId', async () => {
+            const incomes = [
+                {
+                    id: 'inc-A1',
+                    familyAccountId: FAM_A,
+                    type: client_1.IncomeType.SINGLE,
+                    totalAmount: 450000,
+                    deletedAt: null,
+                    statusRecurrence: client_1.IncomeRecurrenceStatus.ACTIVE,
+                },
+                {
+                    id: 'inc-B1',
+                    familyAccountId: FAM_B,
+                    type: client_1.IncomeType.SINGLE,
+                    totalAmount: 999999,
+                    deletedAt: null,
+                    statusRecurrence: client_1.IncomeRecurrenceStatus.ACTIVE,
+                },
+            ];
+            const prisma = {
+                $transaction: jest.fn(async (arg) => Promise.all(arg)),
+                income: {
+                    findMany: jest.fn(async (args) => applyTenantFilter(incomes, args?.where)),
+                    findFirst: jest.fn(async (args) => applyTenantFilter(incomes, args?.where)[0] ?? null),
+                    count: jest.fn(async (args) => applyTenantFilter(incomes, args?.where).length),
+                },
+                category: {
+                    findFirst: jest.fn().mockResolvedValue({
+                        id: 'cat-B',
+                        type: client_1.CategoryType.INCOME,
+                    }),
+                },
+            };
+            const service = new income_service_1.IncomeService(prisma);
+            const list = await service.findAll(FAM_A, {});
+            expect(list.data).toHaveLength(1);
+            expect(list.data[0].id).toBe('inc-A1');
+            await expect(service.findOne(FAM_A, 'inc-B1')).rejects.toBeInstanceOf(common_1.NotFoundException);
+        });
+        it('BalanceService.computeMonthSnapshot filtra todas as tabelas pelo familyAccountId', async () => {
+            const prisma = {
+                $transaction: jest.fn(async (arg) => Promise.all(arg)),
+                monthlyBalanceConfig: { findUnique: jest.fn().mockResolvedValue(null) },
+                incomeItem: { findMany: jest.fn().mockResolvedValue([]) },
+                paymentItem: { findMany: jest.fn().mockResolvedValue([]) },
+                balanceAdjustment: { findMany: jest.fn().mockResolvedValue([]) },
+            };
+            const service = new balance_service_1.BalanceService(prisma);
+            await service.getSummary(FAM_A, { year: 2026, month: 11 });
+            expect(prisma.monthlyBalanceConfig.findUnique).toHaveBeenCalledWith(expect.objectContaining({
+                where: {
+                    familyAccountId_year_month: {
+                        familyAccountId: FAM_A,
+                        year: 2026,
+                        month: 11,
+                    },
+                },
+            }));
+            expect(prisma.incomeItem.findMany).toHaveBeenCalledWith(expect.objectContaining({
+                where: expect.objectContaining({
+                    income: expect.objectContaining({ familyAccountId: FAM_A }),
+                }),
+            }));
+            expect(prisma.balanceAdjustment.findMany).toHaveBeenCalledWith(expect.objectContaining({
+                where: { familyAccountId: FAM_A, year: 2026, month: 11 },
+            }));
         });
     });
     describe('Invariante global de escopo', () => {

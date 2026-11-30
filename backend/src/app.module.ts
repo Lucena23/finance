@@ -11,12 +11,14 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { AuthModule } from './auth/auth.module';
 import { JwtAuthGuard } from './auth/jwt-auth.guard';
+import { BalanceModule } from './balance/balance.module';
 import { CategoryModule } from './category/category.module';
 import { FamilyScopeInterceptor } from './common/interceptors/family-scope.interceptor';
 import { RolesGuard } from './common/guards/roles.guard';
 import { DashboardModule } from './dashboard/dashboard.module';
 import { ExpenseModule } from './expense/expense.module';
 import { FamilyAccountModule } from './family-account/family-account.module';
+import { IncomeModule } from './income/income.module';
 import { NotificationModule } from './notification/notification.module';
 import { PaymentItemModule } from './payment-item/payment-item.module';
 import { PrismaModule } from './prisma/prisma.module';
@@ -64,6 +66,8 @@ import { PlanGuard } from './plan/plan.guard';
     FamilyAccountModule,
     CategoryModule,
     ExpenseModule,
+    IncomeModule,
+    BalanceModule,
     PaymentItemModule,
     DashboardModule,
     NotificationModule,

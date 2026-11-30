@@ -4,7 +4,7 @@ import {
   NotFoundException,
   Optional,
 } from '@nestjs/common';
-import { Category, Role } from '@prisma/client';
+import { Category, CategoryType, Role } from '@prisma/client';
 
 import { PrismaService } from '../prisma/prisma.service';
 import { PlanService } from '../plan/plan.service';
@@ -28,11 +28,18 @@ export class CategoryService {
 
   /**
    * Lista todas as categorias do workspace familiar autenticado.
+   * Permite filtro opcional por tipo (EXPENSE | INCOME).
    * Escopo obrigatório por familyAccountId (RN-01 / §8.3).
    */
-  async findAll(familyAccountId: string): Promise<Category[]> {
+  async findAll(
+    familyAccountId: string,
+    type?: CategoryType,
+  ): Promise<Category[]> {
     return this.prisma.category.findMany({
-      where: { familyAccountId },
+      where: {
+        familyAccountId,
+        ...(type !== undefined ? { type } : {}),
+      },
       orderBy: { name: 'asc' },
     });
   }
@@ -46,11 +53,13 @@ export class CategoryService {
     dto: CreateCategoryDto,
     userRole?: Role,
   ): Promise<Category> {
+    const type = dto.type ?? CategoryType.EXPENSE;
+
     if (this.planService) {
       if (userRole) {
         await this.planService.assertMemberCanWrite(familyAccountId, userRole);
       }
-      await this.planService.assertCanCreateCategory(familyAccountId);
+      await this.planService.assertCanCreateCategory(familyAccountId, type);
     }
 
     return this.prisma.category.create({
@@ -58,6 +67,7 @@ export class CategoryService {
         name: dto.name.trim(),
         color: dto.color,
         icon: dto.icon.trim(),
+        type,
         familyAccountId,
       },
     });
@@ -106,13 +116,20 @@ export class CategoryService {
 
     await this.findOneOrFail(familyAccountId, id);
 
-    const linkedExpenses = await this.prisma.expense.count({
-      where: { categoryId: id, familyAccountId },
-    });
+    const [linkedExpenses, linkedIncomes] = await Promise.all([
+      this.prisma.expense.count({
+        where: { categoryId: id, familyAccountId },
+      }),
+      this.prisma.income
+        ? this.prisma.income.count({
+            where: { categoryId: id, familyAccountId },
+          })
+        : Promise.resolve(0),
+    ]);
 
-    if (linkedExpenses > 0) {
+    if (linkedExpenses > 0 || linkedIncomes > 0) {
       throw new ConflictException(
-        'Não é possível excluir uma categoria com despesas vinculadas.',
+        'Não é possível excluir uma categoria com lançamentos vinculados.',
       );
     }
 

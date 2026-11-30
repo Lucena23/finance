@@ -110,9 +110,12 @@ let AuthService = class AuthService {
             });
             await tx.category.createMany({
                 data: [
-                    { name: 'Moradia', color: '#3b82f6', icon: 'Home', familyAccountId: family.id },
-                    { name: 'Alimentação', color: '#f59e0b', icon: 'ShoppingCart', familyAccountId: family.id },
-                    { name: 'Transporte', color: '#10b981', icon: 'CarFront', familyAccountId: family.id },
+                    { name: 'Moradia', color: '#3b82f6', icon: 'Home', type: client_1.CategoryType.EXPENSE, familyAccountId: family.id },
+                    { name: 'Alimentação', color: '#f59e0b', icon: 'ShoppingCart', type: client_1.CategoryType.EXPENSE, familyAccountId: family.id },
+                    { name: 'Transporte', color: '#10b981', icon: 'CarFront', type: client_1.CategoryType.EXPENSE, familyAccountId: family.id },
+                    { name: 'Salário', color: '#10b981', icon: 'Briefcase', type: client_1.CategoryType.INCOME, familyAccountId: family.id },
+                    { name: 'Renda Extra', color: '#06b6d4', icon: 'Sparkles', type: client_1.CategoryType.INCOME, familyAccountId: family.id },
+                    { name: 'Outros Ganhos', color: '#84cc16', icon: 'Wallet', type: client_1.CategoryType.INCOME, familyAccountId: family.id },
                 ],
             });
             const user = await tx.user.create({

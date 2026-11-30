@@ -1,6 +1,7 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Optional } from '@nestjs/common';
 import { PaymentStatus } from '@prisma/client';
 
+import { BalanceService } from '../balance/balance.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { PlanService, isPeriodAllowedForFree } from '../plan/plan.service';
 import { QueryDashboardDto } from './dto/query-dashboard.dto';
@@ -34,6 +35,10 @@ export interface InterestItemSummary {
 export interface DashboardSummary {
   totalPaidMonth: number;
   totalPendingMonth: number;
+  totalReceivedIncomeMonth: number;
+  totalPendingIncomeMonth: number;
+  currentRealBalance: number;
+  projectedEndOfMonthBalance: number;
   totalInterestMonth: number;
   interestCount: number;
   interestItems: InterestItemSummary[];
@@ -75,7 +80,8 @@ export interface CategoryDistribution {
 export class DashboardService {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly planService?: PlanService,
+    @Optional() private readonly planService?: PlanService,
+    @Optional() private readonly balanceService?: BalanceService,
   ) {}
 
   /**
@@ -206,9 +212,22 @@ export class DashboardService {
       totalPaid: paidByMember.get(member.id) ?? 0,
     }));
 
+    const balanceSnapshot = this.balanceService
+      ? await this.balanceService.computeMonthSnapshot(
+          familyAccountId,
+          year,
+          month,
+        )
+      : null;
+
     return {
       totalPaidMonth,
       totalPendingMonth,
+      totalReceivedIncomeMonth: balanceSnapshot?.totalReceivedMonth ?? 0,
+      totalPendingIncomeMonth: balanceSnapshot?.totalPendingIncomeMonth ?? 0,
+      currentRealBalance: balanceSnapshot?.currentRealBalance ?? 0,
+      projectedEndOfMonthBalance:
+        balanceSnapshot?.projectedEndOfMonthBalance ?? 0,
       totalInterestMonth,
       interestCount,
       interestItems,

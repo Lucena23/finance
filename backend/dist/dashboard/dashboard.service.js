@@ -8,16 +8,21 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
+var __param = (this && this.__param) || function (paramIndex, decorator) {
+    return function (target, key) { decorator(target, key, paramIndex); }
+};
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.DashboardService = void 0;
 const common_1 = require("@nestjs/common");
 const client_1 = require("@prisma/client");
+const balance_service_1 = require("../balance/balance.service");
 const prisma_service_1 = require("../prisma/prisma.service");
 const plan_service_1 = require("../plan/plan.service");
 let DashboardService = class DashboardService {
-    constructor(prisma, planService) {
+    constructor(prisma, planService, balanceService) {
         this.prisma = prisma;
         this.planService = planService;
+        this.balanceService = balanceService;
     }
     async getSummary(familyAccountId, query) {
         if (this.planService) {
@@ -110,9 +115,16 @@ let DashboardService = class DashboardService {
             avatarColor: member.avatarColor,
             totalPaid: paidByMember.get(member.id) ?? 0,
         }));
+        const balanceSnapshot = this.balanceService
+            ? await this.balanceService.computeMonthSnapshot(familyAccountId, year, month)
+            : null;
         return {
             totalPaidMonth,
             totalPendingMonth,
+            totalReceivedIncomeMonth: balanceSnapshot?.totalReceivedMonth ?? 0,
+            totalPendingIncomeMonth: balanceSnapshot?.totalPendingIncomeMonth ?? 0,
+            currentRealBalance: balanceSnapshot?.currentRealBalance ?? 0,
+            projectedEndOfMonthBalance: balanceSnapshot?.projectedEndOfMonthBalance ?? 0,
             totalInterestMonth,
             interestCount,
             interestItems,
@@ -243,7 +255,10 @@ let DashboardService = class DashboardService {
 exports.DashboardService = DashboardService;
 exports.DashboardService = DashboardService = __decorate([
     (0, common_1.Injectable)(),
+    __param(1, (0, common_1.Optional)()),
+    __param(2, (0, common_1.Optional)()),
     __metadata("design:paramtypes", [prisma_service_1.PrismaService,
-        plan_service_1.PlanService])
+        plan_service_1.PlanService,
+        balance_service_1.BalanceService])
 ], DashboardService);
 //# sourceMappingURL=dashboard.service.js.map

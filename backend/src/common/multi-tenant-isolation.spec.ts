@@ -1,14 +1,19 @@
 import { NotFoundException } from '@nestjs/common';
 import {
+  CategoryType,
   ExpenseRecurrenceStatus,
   ExpenseType,
+  IncomeRecurrenceStatus,
+  IncomeType,
   PaymentStatus,
   Role,
 } from '@prisma/client';
 
+import { BalanceService } from '../balance/balance.service';
 import { CategoryService } from '../category/category.service';
 import { ExpenseService } from '../expense/expense.service';
 import { FamilyAccountService } from '../family-account/family-account.service';
+import { IncomeService } from '../income/income.service';
 import { NotificationService } from '../notification/notification.service';
 import { PaymentItemService } from '../payment-item/payment-item.service';
 import { PrismaService } from '../prisma/prisma.service';
@@ -121,6 +126,7 @@ describe('Isolamento Multi-Tenant (RN-01 / §8.3) — TAREFA 53', () => {
         delete: jest.Mock;
       };
       expense: { count: jest.Mock };
+      income: { count: jest.Mock };
     };
 
     beforeEach(() => {
@@ -144,6 +150,7 @@ describe('Isolamento Multi-Tenant (RN-01 / §8.3) — TAREFA 53', () => {
           delete: jest.fn(),
         },
         expense: { count: jest.fn().mockResolvedValue(0) },
+        income: { count: jest.fn().mockResolvedValue(0) },
       };
 
       service = new CategoryService(prisma as unknown as PrismaService);
@@ -697,6 +704,106 @@ describe('Isolamento Multi-Tenant (RN-01 / §8.3) — TAREFA 53', () => {
       expect(prisma.pushSubscription.create).toHaveBeenCalledTimes(1);
       const arg = prisma.pushSubscription.create.mock.calls[0][0];
       expect(arg.data.userId).toBe('user-A');
+    });
+  });
+
+  // ─────────────────────────────────────────────────────────────
+  // INCOME & BALANCE — Isolamento Multi-Tenant (v1.5.0)
+  // ─────────────────────────────────────────────────────────────
+  describe('IncomeService & BalanceService', () => {
+    it('IncomeService.findAll e findOne isolam estritamente por familyAccountId', async () => {
+      const incomes: TenantRecord[] = [
+        {
+          id: 'inc-A1',
+          familyAccountId: FAM_A,
+          type: IncomeType.SINGLE,
+          totalAmount: 450000,
+          deletedAt: null,
+          statusRecurrence: IncomeRecurrenceStatus.ACTIVE,
+        },
+        {
+          id: 'inc-B1',
+          familyAccountId: FAM_B,
+          type: IncomeType.SINGLE,
+          totalAmount: 999999,
+          deletedAt: null,
+          statusRecurrence: IncomeRecurrenceStatus.ACTIVE,
+        },
+      ];
+
+      const prisma = {
+        $transaction: jest.fn(
+          async (arg: Array<Promise<unknown>>) => Promise.all(arg),
+        ),
+        income: {
+          findMany: jest.fn(
+            async (args: { where?: Record<string, unknown> }) =>
+              applyTenantFilter(incomes, args?.where),
+          ),
+          findFirst: jest.fn(
+            async (args: { where?: Record<string, unknown> }) =>
+              applyTenantFilter(incomes, args?.where)[0] ?? null,
+          ),
+          count: jest.fn(
+            async (args: { where?: Record<string, unknown> }) =>
+              applyTenantFilter(incomes, args?.where).length,
+          ),
+        },
+        category: {
+          findFirst: jest.fn().mockResolvedValue({
+            id: 'cat-B',
+            type: CategoryType.INCOME,
+          }),
+        },
+      };
+
+      const service = new IncomeService(prisma as unknown as PrismaService);
+      const list = await service.findAll(FAM_A, {});
+      expect(list.data).toHaveLength(1);
+      expect(list.data[0].id).toBe('inc-A1');
+
+      await expect(service.findOne(FAM_A, 'inc-B1')).rejects.toBeInstanceOf(
+        NotFoundException,
+      );
+    });
+
+    it('BalanceService.computeMonthSnapshot filtra todas as tabelas pelo familyAccountId', async () => {
+      const prisma = {
+        $transaction: jest.fn(
+          async (arg: Array<Promise<unknown>>) => Promise.all(arg),
+        ),
+        monthlyBalanceConfig: { findUnique: jest.fn().mockResolvedValue(null) },
+        incomeItem: { findMany: jest.fn().mockResolvedValue([]) },
+        paymentItem: { findMany: jest.fn().mockResolvedValue([]) },
+        balanceAdjustment: { findMany: jest.fn().mockResolvedValue([]) },
+      };
+
+      const service = new BalanceService(prisma as unknown as PrismaService);
+      await service.getSummary(FAM_A, { year: 2026, month: 11 });
+
+      expect(prisma.monthlyBalanceConfig.findUnique).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: {
+            familyAccountId_year_month: {
+              familyAccountId: FAM_A,
+              year: 2026,
+              month: 11,
+            },
+          },
+        }),
+      );
+      expect(prisma.incomeItem.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({
+            income: expect.objectContaining({ familyAccountId: FAM_A }),
+          }),
+        }),
+      );
+      expect(prisma.balanceAdjustment.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { familyAccountId: FAM_A, year: 2026, month: 11 },
+        }),
+      );
     });
   });
 
