@@ -203,26 +203,45 @@ let DashboardService = class DashboardService {
         const now = new Date();
         const yearStart = new Date(Date.UTC(year, 0, 1));
         const yearEnd = new Date(Date.UTC(year, 11, 31, 23, 59, 59, 999));
-        const items = await this.prisma.paymentItem.findMany({
-            where: {
-                dueDate: { gte: yearStart, lte: yearEnd },
-                expense: { familyAccountId },
-                OR: [
-                    { expense: { deletedAt: null } },
-                    { status: client_1.PaymentStatus.PAID },
-                ],
-            },
-            select: {
-                status: true,
-                dueDate: true,
-                expectedAmount: true,
-                paidAmount: true,
-            },
-        });
+        const [items, incomeItems] = await Promise.all([
+            this.prisma.paymentItem.findMany({
+                where: {
+                    dueDate: { gte: yearStart, lte: yearEnd },
+                    expense: { familyAccountId },
+                    OR: [
+                        { expense: { deletedAt: null } },
+                        { status: client_1.PaymentStatus.PAID },
+                    ],
+                },
+                select: {
+                    status: true,
+                    dueDate: true,
+                    expectedAmount: true,
+                    paidAmount: true,
+                },
+            }),
+            this.prisma.incomeItem.findMany({
+                where: {
+                    dueDate: { gte: yearStart, lte: yearEnd },
+                    income: { familyAccountId },
+                    OR: [
+                        { income: { deletedAt: null } },
+                        { status: client_1.IncomeStatus.RECEIVED },
+                    ],
+                },
+                select: {
+                    status: true,
+                    dueDate: true,
+                    expectedAmount: true,
+                    receivedAmount: true,
+                },
+            }),
+        ]);
         const evolution = Array.from({ length: 12 }, (_, i) => ({
             month: i + 1,
             totalPaid: 0,
             totalPending: 0,
+            totalIncome: 0,
         }));
         for (const item of items) {
             const itemMonth = item.dueDate.getUTCMonth();
@@ -235,6 +254,16 @@ let DashboardService = class DashboardService {
             else {
                 evolution[itemMonth].totalPending += item.expectedAmount;
             }
+        }
+        for (const inc of incomeItems) {
+            const itemMonth = inc.dueDate.getUTCMonth();
+            if (!hasPremium && !(0, plan_service_1.isPeriodAllowedForFree)({ month: itemMonth + 1, year }, now)) {
+                continue;
+            }
+            evolution[itemMonth].totalIncome +=
+                inc.status === client_1.IncomeStatus.RECEIVED
+                    ? (inc.receivedAmount ?? inc.expectedAmount)
+                    : inc.expectedAmount;
         }
         return evolution;
     }

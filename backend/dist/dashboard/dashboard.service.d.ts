@@ -48,6 +48,7 @@ export declare class DashboardService {
         month: number;
         totalPaid: number;
         totalPending: number;
+        totalIncome: number;
     }[]>;
     private resolveReferencePeriod;
     private endOfDay;

@@ -220,6 +220,7 @@ export interface MonthlyEvolution {
   month: number;
   totalPaid: number;
   totalPending: number;
+  totalIncome?: number;
 }
 
 export interface PushSubscriptionPayload {

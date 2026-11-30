@@ -62,21 +62,38 @@ let ReportsService = class ReportsService {
         const [ey, em, ed] = endDateStr.split('-').map(Number);
         const endDate = new Date(Date.UTC(ey, em - 1, ed, 23, 59, 59, 999));
         const familyId = user.familyAccountId;
-        const paymentItems = await this.prisma.paymentItem.findMany({
-            where: {
-                dueDate: { gte: startDate, lte: endDate },
-                expense: { familyAccountId: familyId },
-                OR: [
-                    { expense: { deletedAt: null } },
-                    { status: client_1.PaymentStatus.PAID },
-                ],
-            },
-            include: {
-                expense: { include: { category: true, createdBy: true } },
-                paidBy: true,
-            },
-            orderBy: { dueDate: 'asc' },
-        });
+        const [paymentItems, incomeItems] = await Promise.all([
+            this.prisma.paymentItem.findMany({
+                where: {
+                    dueDate: { gte: startDate, lte: endDate },
+                    expense: { familyAccountId: familyId },
+                    OR: [
+                        { expense: { deletedAt: null } },
+                        { status: client_1.PaymentStatus.PAID },
+                    ],
+                },
+                include: {
+                    expense: { include: { category: true, createdBy: true } },
+                    paidBy: true,
+                },
+                orderBy: { dueDate: 'asc' },
+            }),
+            this.prisma.incomeItem.findMany({
+                where: {
+                    dueDate: { gte: startDate, lte: endDate },
+                    income: { familyAccountId: familyId },
+                    OR: [
+                        { income: { deletedAt: null } },
+                        { status: client_1.IncomeStatus.RECEIVED },
+                    ],
+                },
+                include: {
+                    income: { include: { category: true } },
+                    receivedBy: true,
+                },
+                orderBy: { dueDate: 'asc' },
+            }),
+        ]);
         const doc = new PDFDocument({ margin: 0, size: 'A4', bufferPages: true });
         const colors = {
             primary: '#06777F',
@@ -144,6 +161,14 @@ let ReportsService = class ReportsService {
         const totalPaid = paidList.reduce((acc, curr) => acc + (curr.paidAmount || curr.expectedAmount), 0);
         const totalPending = pendingList.reduce((acc, curr) => acc + curr.expectedAmount, 0);
         const grandTotal = totalPaid + totalPending;
+        const totalIncomeReceived = incomeItems
+            .filter((i) => i.status === client_1.IncomeStatus.RECEIVED)
+            .reduce((acc, curr) => acc + (curr.receivedAmount ?? curr.expectedAmount), 0);
+        const totalIncomePending = incomeItems
+            .filter((i) => i.status === client_1.IncomeStatus.PENDING)
+            .reduce((acc, curr) => acc + curr.expectedAmount, 0);
+        const totalIncome = totalIncomeReceived + totalIncomePending;
+        const netBalance = totalIncome - grandTotal;
         let totalInterest = 0;
         let interestCount = 0;
         let totalDiscount = 0;
@@ -161,31 +186,42 @@ let ReportsService = class ReportsService {
                 discountCount += 1;
             }
         }
-        const cardWidth = (contentWidth - 30) / 3;
-        const drawPremiumCard = (x, y, title, value, accentColor) => {
+        const cardWidth = (contentWidth - 15) / 2;
+        const cardHeight = 58;
+        const drawPremiumCard = (x, y, title, value, accentColor, subtitle) => {
             doc
-                .roundedRect(x, y, cardWidth, 72, 8)
+                .roundedRect(x, y, cardWidth, cardHeight, 8)
                 .lineWidth(1)
                 .strokeColor(colors.border)
                 .stroke();
-            doc.roundedRect(x, y, cardWidth, 72, 8).fill('#FFFFFF');
-            doc.roundedRect(x, y, 6, 72, 6).fill(accentColor);
-            doc.rect(x + 3, y, 3, 72).fill(accentColor);
+            doc.roundedRect(x, y, cardWidth, cardHeight, 8).fill('#FFFFFF');
+            doc.roundedRect(x, y, 6, cardHeight, 6).fill(accentColor);
+            doc.rect(x + 3, y, 3, cardHeight).fill(accentColor);
             doc
                 .font('Helvetica')
-                .fontSize(11)
+                .fontSize(9.5)
                 .fillColor(colors.gray)
-                .text(title, x + 20, y + 16);
+                .text(title, x + 16, y + 10);
             doc
                 .font('Helvetica-Bold')
-                .fontSize(15)
+                .fontSize(14)
                 .fillColor(colors.dark)
-                .text(value, x + 20, y + 40);
+                .text(value, x + 16, y + 25);
+            if (subtitle) {
+                doc
+                    .font('Helvetica')
+                    .fontSize(7.5)
+                    .fillColor(colors.gray)
+                    .text(subtitle, x + 16, y + 43);
+            }
         };
-        drawPremiumCard(margin, currentY, 'Total Pago', formatCurrency(totalPaid), colors.success);
-        drawPremiumCard(margin + cardWidth + 15, currentY, 'Total a Pagar', formatCurrency(totalPending), colors.warning);
-        drawPremiumCard(margin + (cardWidth + 15) * 2, currentY, 'Total do Período', formatCurrency(grandTotal), colors.primary);
-        currentY += 95;
+        const col2X = margin + cardWidth + 15;
+        const row2Y = currentY + cardHeight + 12;
+        drawPremiumCard(margin, currentY, 'Entradas (Receitas)', formatCurrency(totalIncome), colors.success, `Recebido: ${formatCurrency(totalIncomeReceived)} | A receber: ${formatCurrency(totalIncomePending)}`);
+        drawPremiumCard(col2X, currentY, 'Saídas Pagas', formatCurrency(totalPaid), colors.primary, `${paidList.length} pagamento(s) quitado(s)`);
+        drawPremiumCard(margin, row2Y, 'Saídas a Pagar', formatCurrency(totalPending), colors.warning, `Total de saídas: ${formatCurrency(grandTotal)}`);
+        drawPremiumCard(col2X, row2Y, 'Balanço do Período (Entradas - Saídas)', formatCurrency(netBalance), netBalance >= 0 ? colors.success : colors.danger, netBalance >= 0 ? 'Saldo positivo previsto' : 'Déficit previsto no período');
+        currentY += cardHeight * 2 + 30;
         if (totalInterest > 0 || totalDiscount > 0) {
             doc
                 .font('Helvetica-Bold')
@@ -236,6 +272,10 @@ let ReportsService = class ReportsService {
                 .fillColor(totalDiscount > 0 ? colors.success : colors.dark)
                 .text(totalDiscount > 0 ? `-${formatCurrency(totalDiscount)}` : 'R$ 0,00', secondX + 12, currentY + 28);
             currentY += 74;
+        }
+        if (currentY > 700) {
+            doc.addPage();
+            currentY = margin;
         }
         doc
             .font('Helvetica-Bold')
@@ -555,6 +595,110 @@ let ReportsService = class ReportsService {
                     .stroke();
                 currentY += rowHeight;
             }
+            if (incomeItems.length > 0) {
+                currentY += 16;
+                if (currentY > 680) {
+                    doc.addPage();
+                    currentY = margin;
+                }
+                doc
+                    .font('Helvetica-Bold')
+                    .fontSize(14)
+                    .fillColor(colors.dark)
+                    .text('Detalhamento de Entradas (Receitas)', margin, currentY);
+                currentY += 22;
+                const drawIncomeTableHeader = () => {
+                    doc
+                        .roundedRect(margin, currentY, contentWidth, 24, 4)
+                        .fill(colors.success);
+                    doc
+                        .font('Helvetica-Bold')
+                        .fontSize(9.5)
+                        .fillColor('#FFFFFF')
+                        .text('Data Prev.', cols.date + 8, currentY + 7)
+                        .text('Descrição', cols.desc, currentY + 7)
+                        .text('Recebido Por', cols.payer, currentY + 7)
+                        .text('Categoria', cols.cat, currentY + 7)
+                        .text('Status', cols.status, currentY + 7)
+                        .text('Valor (R$)', cols.val, currentY + 7);
+                    currentY += 30;
+                };
+                drawIncomeTableHeader();
+                for (let i = 0; i < incomeItems.length; i++) {
+                    const item = incomeItems[i];
+                    const rowHeight = item.notes ? 32 : 22;
+                    if (currentY + rowHeight > 740) {
+                        doc.addPage();
+                        currentY = margin;
+                        drawIncomeTableHeader();
+                    }
+                    if (i % 2 === 0) {
+                        doc
+                            .rect(margin, currentY - 3, contentWidth, rowHeight)
+                            .fill('#F0FDF4');
+                    }
+                    const dateStr = item.dueDate.toLocaleDateString('pt-BR', {
+                        timeZone: 'UTC',
+                    });
+                    let title = item.income.title;
+                    if (title.length > 25)
+                        title = title.substring(0, 25) + '...';
+                    let receiverName = item.status === client_1.IncomeStatus.RECEIVED && item.receivedBy
+                        ? item.receivedBy.name
+                        : '--';
+                    if (receiverName.length > 15) {
+                        receiverName = receiverName.substring(0, 15) + '...';
+                    }
+                    let catStr = item.income.category.name;
+                    if (catStr.length > 13)
+                        catStr = catStr.substring(0, 13) + '...';
+                    const isReceived = item.status === client_1.IncomeStatus.RECEIVED;
+                    const statusText = isReceived ? 'Recebido' : 'A receber';
+                    const statusColor = isReceived ? colors.success : colors.warning;
+                    const valCents = isReceived
+                        ? (item.receivedAmount ?? item.expectedAmount)
+                        : item.expectedAmount;
+                    const textY = currentY + 2;
+                    doc
+                        .font('Helvetica-Bold')
+                        .fontSize(9)
+                        .fillColor(colors.dark)
+                        .text(title, cols.desc, textY);
+                    if (item.notes) {
+                        let notesStr = `Obs: ${item.notes}`;
+                        if (notesStr.length > 48) {
+                            notesStr = notesStr.substring(0, 48) + '...';
+                        }
+                        doc
+                            .font('Helvetica-Oblique')
+                            .fontSize(7.5)
+                            .fillColor(colors.gray)
+                            .text(notesStr, cols.desc, textY + 11);
+                    }
+                    doc
+                        .font('Helvetica')
+                        .fontSize(9)
+                        .fillColor(colors.dark)
+                        .text(dateStr, cols.date + 5, textY)
+                        .text(receiverName, cols.payer, textY)
+                        .text(catStr, cols.cat, textY);
+                    doc
+                        .font('Helvetica-Bold')
+                        .fillColor(statusColor)
+                        .text(statusText, cols.status, textY);
+                    doc
+                        .font('Helvetica-Bold')
+                        .fillColor(colors.success)
+                        .text(`+${formatCurrency(valCents)}`, cols.val, textY);
+                    doc
+                        .moveTo(margin, currentY + rowHeight - 4)
+                        .lineTo(margin + contentWidth, currentY + rowHeight - 4)
+                        .lineWidth(0.5)
+                        .strokeColor('#E2E8F0')
+                        .stroke();
+                    currentY += rowHeight;
+                }
+            }
         }
         const pages = doc.bufferedPageRange();
         for (let i = 0; i < pages.count; i++) {
@@ -581,37 +725,63 @@ let ReportsService = class ReportsService {
         return doc;
     }
     async generateCsvExport(familyAccountId, startDateStr, endDateStr) {
-        const where = {
-            expense: { familyAccountId },
-            OR: [
-                { expense: { deletedAt: null } },
-                { status: client_1.PaymentStatus.PAID },
-            ],
-        };
-        if (startDateStr && endDateStr) {
-            const [sy, sm, sd] = startDateStr.split('-').map(Number);
-            const [ey, em, ed] = endDateStr.split('-').map(Number);
-            if (!isNaN(sy) && !isNaN(ey)) {
-                where.dueDate = {
-                    gte: new Date(Date.UTC(sy, sm - 1, sd, 0, 0, 0, 0)),
-                    lte: new Date(Date.UTC(ey, em - 1, ed, 23, 59, 59, 999)),
-                };
+        const dueDateFilter = (() => {
+            if (startDateStr && endDateStr) {
+                const [sy, sm, sd] = startDateStr.split('-').map(Number);
+                const [ey, em, ed] = endDateStr.split('-').map(Number);
+                if (!isNaN(sy) && !isNaN(ey)) {
+                    return {
+                        gte: new Date(Date.UTC(sy, sm - 1, sd, 0, 0, 0, 0)),
+                        lte: new Date(Date.UTC(ey, em - 1, ed, 23, 59, 59, 999)),
+                    };
+                }
             }
-        }
-        const items = await this.prisma.paymentItem.findMany({
-            where,
-            include: {
-                expense: {
-                    select: {
-                        title: true,
-                        type: true,
-                        category: { select: { name: true } },
-                    },
+            return undefined;
+        })();
+        const [expenseItems, incomeItems] = await Promise.all([
+            this.prisma.paymentItem.findMany({
+                where: {
+                    expense: { familyAccountId },
+                    OR: [
+                        { expense: { deletedAt: null } },
+                        { status: client_1.PaymentStatus.PAID },
+                    ],
+                    ...(dueDateFilter ? { dueDate: dueDateFilter } : {}),
                 },
-                paidBy: { select: { name: true } },
-            },
-            orderBy: { dueDate: 'asc' },
-        });
+                include: {
+                    expense: {
+                        select: {
+                            title: true,
+                            type: true,
+                            category: { select: { name: true } },
+                        },
+                    },
+                    paidBy: { select: { name: true } },
+                },
+                orderBy: { dueDate: 'asc' },
+            }),
+            this.prisma.incomeItem.findMany({
+                where: {
+                    income: { familyAccountId },
+                    OR: [
+                        { income: { deletedAt: null } },
+                        { status: client_1.IncomeStatus.RECEIVED },
+                    ],
+                    ...(dueDateFilter ? { dueDate: dueDateFilter } : {}),
+                },
+                include: {
+                    income: {
+                        select: {
+                            title: true,
+                            type: true,
+                            category: { select: { name: true } },
+                        },
+                    },
+                    receivedBy: { select: { name: true } },
+                },
+                orderBy: { dueDate: 'asc' },
+            }),
+        ]);
         const escapeCsv = (val) => {
             const str = val === null || val === undefined ? '' : String(val);
             if (str.includes(';') || str.includes('"') || str.includes('\n')) {
@@ -620,20 +790,22 @@ let ReportsService = class ReportsService {
             return str;
         };
         const header = [
+            'Fluxo',
             'Data Vencimento',
-            'Despesa',
+            'Descrição',
             'Categoria',
             'Tipo',
             'Parcela',
             'Valor Previsto (R$)',
             'Status',
-            'Valor Pago (R$)',
+            'Valor Efetivo (R$)',
             'Diferença / Juros / Desconto (R$)',
-            'Data Pagamento',
-            'Pago Por',
+            'Data Efetivação',
+            'Responsável',
             'Observações',
         ].join(';');
-        const rows = items.map((item) => {
+        const unifiedRows = [];
+        for (const item of expenseItems) {
             const dueStr = item.dueDate.toISOString().slice(0, 10);
             const paidAtStr = item.paidAt
                 ? item.paidAt.toISOString().slice(0, 10)
@@ -644,29 +816,71 @@ let ReportsService = class ReportsService {
             const paidBrl = item.paidAmount !== null && item.paidAmount !== undefined
                 ? (item.paidAmount / 100).toFixed(2).replace('.', ',')
                 : '';
-            const diffCents = item.status === 'PAID' && item.paidAmount !== null
+            const diffCents = item.status === client_1.PaymentStatus.PAID && item.paidAmount !== null
                 ? item.paidAmount - item.expectedAmount
                 : 0;
             const diffBrl = diffCents !== 0
                 ? (diffCents / 100).toFixed(2).replace('.', ',')
                 : '0,00';
             const installmentStr = `${item.installmentNumber}/${item.totalInstallments}`;
-            return [
-                escapeCsv(dueStr),
-                escapeCsv(item.expense.title),
-                escapeCsv(item.expense.category.name),
-                escapeCsv(item.expense.type),
-                escapeCsv(installmentStr),
-                escapeCsv(expectedBrl),
-                escapeCsv(item.status === 'PAID' ? 'PAGO' : 'PENDENTE'),
-                escapeCsv(paidBrl),
-                escapeCsv(diffBrl),
-                escapeCsv(paidAtStr),
-                escapeCsv(item.paidBy?.name ?? ''),
-                escapeCsv(item.notes ?? ''),
-            ].join(';');
-        });
-        return '\uFEFF' + [header, ...rows].join('\r\n');
+            unifiedRows.push({
+                sortDate: dueStr,
+                line: [
+                    escapeCsv('SAÍDA'),
+                    escapeCsv(dueStr),
+                    escapeCsv(item.expense.title),
+                    escapeCsv(item.expense.category.name),
+                    escapeCsv(item.expense.type),
+                    escapeCsv(installmentStr),
+                    escapeCsv(expectedBrl),
+                    escapeCsv(item.status === client_1.PaymentStatus.PAID ? 'PAGO' : 'PENDENTE'),
+                    escapeCsv(paidBrl),
+                    escapeCsv(diffBrl),
+                    escapeCsv(paidAtStr),
+                    escapeCsv(item.paidBy?.name ?? ''),
+                    escapeCsv(item.notes ?? ''),
+                ].join(';'),
+            });
+        }
+        for (const item of incomeItems) {
+            const dueStr = item.dueDate.toISOString().slice(0, 10);
+            const receivedAtStr = item.receivedAt
+                ? item.receivedAt.toISOString().slice(0, 10)
+                : '';
+            const expectedBrl = (item.expectedAmount / 100)
+                .toFixed(2)
+                .replace('.', ',');
+            const receivedBrl = item.receivedAmount !== null && item.receivedAmount !== undefined
+                ? (item.receivedAmount / 100).toFixed(2).replace('.', ',')
+                : '';
+            const diffCents = item.status === client_1.IncomeStatus.RECEIVED && item.receivedAmount !== null
+                ? item.receivedAmount - item.expectedAmount
+                : 0;
+            const diffBrl = diffCents !== 0
+                ? (diffCents / 100).toFixed(2).replace('.', ',')
+                : '0,00';
+            const installmentStr = `${item.installmentNumber}/${item.totalInstallments}`;
+            unifiedRows.push({
+                sortDate: dueStr,
+                line: [
+                    escapeCsv('ENTRADA'),
+                    escapeCsv(dueStr),
+                    escapeCsv(item.income.title),
+                    escapeCsv(item.income.category.name),
+                    escapeCsv(item.income.type),
+                    escapeCsv(installmentStr),
+                    escapeCsv(expectedBrl),
+                    escapeCsv(item.status === client_1.IncomeStatus.RECEIVED ? 'RECEBIDO' : 'PENDENTE'),
+                    escapeCsv(receivedBrl),
+                    escapeCsv(diffBrl),
+                    escapeCsv(receivedAtStr),
+                    escapeCsv(item.receivedBy?.name ?? ''),
+                    escapeCsv(item.notes ?? ''),
+                ].join(';'),
+            });
+        }
+        unifiedRows.sort((a, b) => a.sortDate.localeCompare(b.sortDate));
+        return '\uFEFF' + [header, ...unifiedRows.map((r) => r.line)].join('\r\n');
     }
 };
 exports.ReportsService = ReportsService;

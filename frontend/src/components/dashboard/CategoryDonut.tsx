@@ -26,7 +26,6 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useCategoryDistribution } from '@/hooks/useDashboard';
 import type { CategoryDistribution } from '@/lib/api';
-import { cn } from '@/lib/cn';
 import { formatCurrency, formatPercentage } from '@/lib/utils';
 
 interface CategoryDonutProps {
@@ -103,30 +102,40 @@ function DonutTooltip({
 function DonutLegend({ slices }: { slices: DonutSlice[] }): JSX.Element {
   return (
     <ul
-      className="mt-4 flex flex-col divide-y divide-border/40"
+      className="mt-4 flex flex-col gap-2.5"
       data-testid="category-donut-legend"
     >
       {slices.map((slice) => (
-        <li
-          key={slice.categoryId}
-          className="flex items-center justify-between gap-3 py-2 text-sm first:pt-0 last:pb-0"
-        >
-          <span className="flex min-w-0 items-center gap-2.5">
-            <span
-              aria-hidden="true"
-              className="inline-block h-3 w-3 shrink-0 rounded-full"
-              style={{ backgroundColor: slice.color }}
+        <li key={slice.categoryId} className="flex flex-col gap-1 text-sm">
+          <div className="flex items-center justify-between gap-3">
+            <span className="flex min-w-0 items-center gap-2">
+              <span
+                aria-hidden="true"
+                className="inline-block h-2.5 w-2.5 shrink-0 rounded-full"
+                style={{ backgroundColor: slice.color }}
+              />
+              <span className="truncate text-xs font-medium sm:text-sm">
+                {slice.name}
+              </span>
+            </span>
+            <span className="flex shrink-0 items-center gap-2.5 tabular-nums">
+              <span className="text-foreground/90 text-xs font-semibold">
+                {formatCurrency(slice.totalAmount)}
+              </span>
+              <span className="text-muted-foreground w-12 text-right text-xs font-medium">
+                {formatPercentage(slice.percentage)}
+              </span>
+            </span>
+          </div>
+          <div className="bg-muted/50 h-1.5 w-full overflow-hidden rounded-full">
+            <div
+              className="h-full rounded-full transition-all duration-300"
+              style={{
+                width: `${Math.min(100, Math.max(2, slice.percentage))}%`,
+                backgroundColor: slice.color,
+              }}
             />
-            <span className="truncate font-medium">{slice.name}</span>
-          </span>
-          <span className="flex shrink-0 items-center gap-2.5 tabular-nums">
-            <span className="text-foreground/90 text-xs font-medium">
-              {formatCurrency(slice.totalAmount)}
-            </span>
-            <span className="text-muted-foreground w-12 text-right text-xs font-semibold">
-              {formatPercentage(slice.percentage)}
-            </span>
-          </span>
+          </div>
         </li>
       ))}
     </ul>
@@ -229,13 +238,19 @@ export function CategoryDonut({ month, year }: CategoryDonutProps): JSX.Element 
   // ── Gráfico de rosca + lista de categorias em fluxo normal ────────────
   return (
     <Card className="overflow-hidden" data-testid="category-donut">
-      <CardHeader className="pb-2">
-        <CardTitle className="text-muted-foreground text-sm font-medium">
-          Distribuição por Categoria
+      <CardHeader className="flex flex-row items-center justify-between gap-2 pb-2">
+        <CardTitle className="text-sm font-semibold">
+          Saídas por Categoria
         </CardTitle>
+        <span
+          className="text-foreground text-sm font-bold tabular-nums"
+          data-testid="category-donut-total"
+        >
+          {formatCurrency(totalAmount)}
+        </span>
       </CardHeader>
       <CardContent>
-        <div className="h-56 w-full" data-testid="category-donut-chart">
+        <div className="h-52 w-full" data-testid="category-donut-chart">
           <ResponsiveContainer width="100%" height="100%">
             <RechartsPieChart>
               <Pie
@@ -244,7 +259,7 @@ export function CategoryDonut({ month, year }: CategoryDonutProps): JSX.Element 
                 nameKey="name"
                 cx="50%"
                 cy="50%"
-                innerRadius="55%"
+                innerRadius="58%"
                 outerRadius="85%"
                 paddingAngle={2}
                 stroke="none"
@@ -260,15 +275,6 @@ export function CategoryDonut({ month, year }: CategoryDonutProps): JSX.Element 
         </div>
 
         <DonutLegend slices={slices} />
-
-        <p
-          className={cn(
-            'text-muted-foreground border-border/50 mt-4 border-t pt-3 text-center text-xs font-medium tabular-nums',
-          )}
-          data-testid="category-donut-total"
-        >
-          Total de saídas no mês: {formatCurrency(totalAmount)}
-        </p>
       </CardContent>
     </Card>
   );

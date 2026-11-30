@@ -205,7 +205,7 @@ export function ReportModal(): JSX.Element {
                     )}
                   </div>
                   <span className="text-[11px] text-slate-400 mt-0.5">
-                    Visão geral dos totais, balanço mensal e gráficos de distribuição por categoria.
+                    Visão geral de entradas, saídas, balanço do período e gráficos por categoria.
                   </span>
                 </div>
               </label>
@@ -241,7 +241,7 @@ export function ReportModal(): JSX.Element {
                     )}
                   </div>
                   <span className="text-[11px] text-slate-400 mt-0.5">
-                    Resumo executivo completo + listagem detalhada linha a linha de todas as despesas.
+                    Resumo executivo completo + listagem detalhada de todas as saídas e entradas.
                   </span>
                 </div>
               </label>
@@ -275,7 +275,7 @@ export function ReportModal(): JSX.Element {
                     </span>
                   </div>
                   <span className="text-[11px] text-slate-400 mt-0.5">
-                    Dados tabulares estruturados do período selecionado para abrir no Excel ou Google Sheets.
+                    Planilha unificada com fluxo de Entradas e Saídas para Excel ou Google Sheets.
                   </span>
                 </div>
               </label>

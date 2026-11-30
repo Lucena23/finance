@@ -1,5 +1,5 @@
 import { Injectable, Optional } from '@nestjs/common';
-import { PaymentStatus } from '@prisma/client';
+import { IncomeStatus, PaymentStatus } from '@prisma/client';
 
 import { BalanceService } from '../balance/balance.service';
 import { PrismaService } from '../prisma/prisma.service';
@@ -342,7 +342,14 @@ export class DashboardService {
   async getMonthlyEvolution(
     familyAccountId: string,
     query: QueryDashboardDto,
-  ): Promise<{ month: number; totalPaid: number; totalPending: number }[]> {
+  ): Promise<
+    {
+      month: number;
+      totalPaid: number;
+      totalPending: number;
+      totalIncome: number;
+    }[]
+  > {
     const { year } = this.resolveReferencePeriod(query);
     const hasPremium = this.planService
       ? await this.planService.hasPremiumAccess(familyAccountId)
@@ -351,27 +358,46 @@ export class DashboardService {
     const yearStart = new Date(Date.UTC(year, 0, 1));
     const yearEnd = new Date(Date.UTC(year, 11, 31, 23, 59, 59, 999));
 
-    const items = await this.prisma.paymentItem.findMany({
-      where: {
-        dueDate: { gte: yearStart, lte: yearEnd },
-        expense: { familyAccountId },
-        OR: [
-          { expense: { deletedAt: null } },
-          { status: PaymentStatus.PAID },
-        ],
-      },
-      select: {
-        status: true,
-        dueDate: true,
-        expectedAmount: true,
-        paidAmount: true,
-      },
-    });
+    const [items, incomeItems] = await Promise.all([
+      this.prisma.paymentItem.findMany({
+        where: {
+          dueDate: { gte: yearStart, lte: yearEnd },
+          expense: { familyAccountId },
+          OR: [
+            { expense: { deletedAt: null } },
+            { status: PaymentStatus.PAID },
+          ],
+        },
+        select: {
+          status: true,
+          dueDate: true,
+          expectedAmount: true,
+          paidAmount: true,
+        },
+      }),
+      this.prisma.incomeItem.findMany({
+        where: {
+          dueDate: { gte: yearStart, lte: yearEnd },
+          income: { familyAccountId },
+          OR: [
+            { income: { deletedAt: null } },
+            { status: IncomeStatus.RECEIVED },
+          ],
+        },
+        select: {
+          status: true,
+          dueDate: true,
+          expectedAmount: true,
+          receivedAmount: true,
+        },
+      }),
+    ]);
 
     const evolution = Array.from({ length: 12 }, (_, i) => ({
       month: i + 1,
       totalPaid: 0,
       totalPending: 0,
+      totalIncome: 0,
     }));
 
     for (const item of items) {
@@ -384,6 +410,17 @@ export class DashboardService {
       } else {
         evolution[itemMonth].totalPending += item.expectedAmount;
       }
+    }
+
+    for (const inc of incomeItems) {
+      const itemMonth = inc.dueDate.getUTCMonth();
+      if (!hasPremium && !isPeriodAllowedForFree({ month: itemMonth + 1, year }, now)) {
+        continue;
+      }
+      evolution[itemMonth].totalIncome +=
+        inc.status === IncomeStatus.RECEIVED
+          ? (inc.receivedAmount ?? inc.expectedAmount)
+          : inc.expectedAmount;
     }
 
     return evolution;
