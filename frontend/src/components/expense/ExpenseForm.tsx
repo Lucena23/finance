@@ -59,7 +59,7 @@ import {
   type ExpenseWithItems,
 } from '@/lib/api';
 import { cn } from '@/lib/cn';
-import { ExpenseType } from '@/lib/constants';
+import { CategoryType, ExpenseType } from '@/lib/constants';
 import { parseCurrencyToCents } from '@/lib/utils';
 
 /**
@@ -228,7 +228,8 @@ export function ExpenseForm({
     const seen = new Set<string>();
     const list: Category[] = [];
     for (const cat of [...categories, ...extraCategories]) {
-      if (!seen.has(cat.id)) {
+      const catType = cat.type ?? CategoryType.EXPENSE;
+      if (catType === CategoryType.EXPENSE && !seen.has(cat.id)) {
         seen.add(cat.id);
         list.push(cat);
       }
@@ -293,7 +294,10 @@ export function ExpenseForm({
     icon: string;
   }): Promise<void> => {
     try {
-      const created = await categoriesApi.create(values);
+      const created = await categoriesApi.create({
+        ...values,
+        type: CategoryType.EXPENSE,
+      });
       setExtraCategories((prev) => [...prev, created]);
       setCategoryId(created.id);
       onCategoryCreated?.(created);

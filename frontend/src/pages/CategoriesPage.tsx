@@ -26,7 +26,10 @@ import { useCategories } from '@/hooks/useCategories';
 import { useCategoryMutations } from '@/hooks/useCategoryMutations';
 import { ApiError, type Category } from '@/lib/api';
 import { cn } from '@/lib/cn';
-import { Role } from '@/lib/constants';
+import { CategoryType, Role } from '@/lib/constants';
+
+const FREE_EXPENSE_CATEGORY_LIMIT = 5;
+const FREE_INCOME_CATEGORY_LIMIT = 3;
 
 /**
  * Página de Categorias (rota "/categories").
@@ -38,28 +41,52 @@ export function CategoriesPage(): JSX.Element {
   const { create, update, remove, isSubmitting } =
     useCategoryMutations(refetch);
 
+  const [activeType, setActiveType] = useState<CategoryType>(
+    CategoryType.EXPENSE,
+  );
   const [isFormOpen, setIsFormOpen] = useState<boolean>(false);
   const [editingCategory, setEditingCategory] = useState<Category | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
 
+  const filteredCategories = categories.filter(
+    (cat) => (cat.type ?? CategoryType.EXPENSE) === activeType,
+  );
+  const freeLimit =
+    activeType === CategoryType.INCOME
+      ? FREE_INCOME_CATEGORY_LIMIT
+      : FREE_EXPENSE_CATEGORY_LIMIT;
+
   const canManage = true;
   const isReadOnlyMember = !hasPremiumAccess && user?.role === Role.MEMBER;
-  const reachedFreeLimit = categories.length >= 5;
+  const reachedFreeLimit = filteredCategories.length >= freeLimit;
   const isNewButtonGold = isReadOnlyMember || (showGoldCue && reachedFreeLimit);
+
+  const handleTabChange = useCallback((nextType: CategoryType): void => {
+    setActiveType(nextType);
+    setIsFormOpen(false);
+    setEditingCategory(null);
+    setActionError(null);
+  }, []);
 
   const handleOpenCreate = useCallback((): void => {
     if (isReadOnlyMember) {
       openPremiumModal('FAMILY_PLAN_EXPIRED');
       return;
     }
-    if (!hasPremiumAccess && categories.length >= 5) {
+    if (!hasPremiumAccess && filteredCategories.length >= freeLimit) {
       openPremiumModal('CATEGORY_LIMIT');
       return;
     }
     setEditingCategory(null);
     setIsFormOpen(true);
     setActionError(null);
-  }, [isReadOnlyMember, hasPremiumAccess, categories.length, openPremiumModal]);
+  }, [
+    isReadOnlyMember,
+    hasPremiumAccess,
+    filteredCategories.length,
+    freeLimit,
+    openPremiumModal,
+  ]);
 
   const handleOpenEdit = useCallback(
     (category: Category): void => {
@@ -89,7 +116,7 @@ export function CategoriesPage(): JSX.Element {
         if (editingCategory) {
           await update(editingCategory.id, values);
         } else {
-          await create(values);
+          await create({ ...values, type: activeType });
         }
         handleCloseForm();
       } catch (err) {
@@ -118,10 +145,10 @@ export function CategoriesPage(): JSX.Element {
           openPremiumModal(err.feature ?? 'FAMILY_PLAN_EXPIRED');
           return;
         }
-        // 409 → categoria possui despesas vinculadas (RN-03 / TAREFA 17).
+        // 409 → categoria possui despesas ou receitas vinculadas (RN-03 / TAREFA 17).
         if (err instanceof ApiError && err.status === 409) {
           setActionError(
-            `A categoria "${category.name}" possui despesas vinculadas e não pode ser excluída.`,
+            `A categoria "${category.name}" possui lançamentos vinculados e não pode ser excluída.`,
           );
           return;
         }
@@ -142,8 +169,7 @@ export function CategoriesPage(): JSX.Element {
         <div className="flex flex-col gap-1">
           <h1 className="text-xl font-bold tracking-tight">Categorias</h1>
           <p className="text-muted-foreground text-sm">
-            Organize suas despesas com categorias coloridas e ícones
-            personalizados.
+            Organize suas saídas e entradas com categorias personalizadas.
           </p>
         </div>
 
@@ -170,6 +196,44 @@ export function CategoriesPage(): JSX.Element {
           </Button>
         ) : null}
       </header>
+
+      {/* Abas Saídas / Entradas */}
+      <div
+        role="tablist"
+        aria-label="Tipo de categoria"
+        className="bg-muted/60 border-border inline-flex w-full rounded-lg border p-1 sm:w-auto sm:self-start"
+      >
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeType === CategoryType.EXPENSE}
+          data-testid="categories-tab-expense"
+          onClick={() => handleTabChange(CategoryType.EXPENSE)}
+          className={cn(
+            'flex-1 rounded-md px-4 py-1.5 text-sm font-medium transition-colors sm:flex-none',
+            activeType === CategoryType.EXPENSE
+              ? 'bg-background text-foreground shadow-sm'
+              : 'text-muted-foreground hover:text-foreground',
+          )}
+        >
+          Saídas
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeType === CategoryType.INCOME}
+          data-testid="categories-tab-income"
+          onClick={() => handleTabChange(CategoryType.INCOME)}
+          className={cn(
+            'flex-1 rounded-md px-4 py-1.5 text-sm font-medium transition-colors sm:flex-none',
+            activeType === CategoryType.INCOME
+              ? 'bg-background text-foreground shadow-sm'
+              : 'text-muted-foreground hover:text-foreground',
+          )}
+        >
+          Entradas
+        </button>
+      </div>
 
       {/* Formulário de criação/edição (ADMIN) */}
       {canManage && isFormOpen ? (
@@ -254,15 +318,18 @@ export function CategoriesPage(): JSX.Element {
       ) : null}
 
       {/* Estado vazio */}
-      {!isLoading && !error && categories.length === 0 ? (
+      {!isLoading && !error && filteredCategories.length === 0 ? (
         <Card data-testid="categories-empty">
           <CardContent className="flex flex-col items-center gap-3 p-8 text-center">
             <p className="text-base font-semibold">
-              Nenhuma categoria cadastrada
+              Nenhuma categoria de{' '}
+              {activeType === CategoryType.INCOME ? 'entrada' : 'saída'}{' '}
+              cadastrada
             </p>
             <p className="text-muted-foreground text-sm">
-              Crie categorias para classificar suas despesas e gerar relatórios
-              por área de gasto.
+              {activeType === CategoryType.INCOME
+                ? 'Crie categorias para classificar suas receitas e acompanhar a origem das entradas.'
+                : 'Crie categorias para classificar suas despesas e gerar relatórios por área de gasto.'}
             </p>
             {canManage ? (
               <Button type="button" size="sm" onClick={handleOpenCreate}>
@@ -275,9 +342,9 @@ export function CategoriesPage(): JSX.Element {
       ) : null}
 
       {/* Listagem de categorias */}
-      {!isLoading && !error && categories.length > 0 ? (
+      {!isLoading && !error && filteredCategories.length > 0 ? (
         <ul className="flex flex-col gap-3" data-testid="categories-list">
-          {categories.map((category) => (
+          {filteredCategories.map((category) => (
             <li key={category.id}>
               <CategoryCard
                 category={category}

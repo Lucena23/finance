@@ -125,19 +125,19 @@ export function ExpenseCard({
       aria-busy={isBusy}
       className={cn(isDeleted && 'opacity-60', isBusy && 'opacity-80')}
     >
-      <CardContent className="flex flex-col gap-3 p-4">
+      <CardContent className="flex flex-col gap-2 p-3.5">
         <div className="flex items-start justify-between gap-3">
           <div className="flex min-w-0 flex-col gap-1">
             <span className="truncate text-sm font-semibold">
               {expense.title}
             </span>
 
-            <div className="text-muted-foreground flex flex-wrap items-center gap-2 text-xs">
+            <div className="text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
               {category ? (
                 <span className="inline-flex items-center gap-1">
                   <span
                     aria-hidden="true"
-                    className="h-2.5 w-2.5 rounded-full"
+                    className="h-2 w-2 rounded-full"
                     style={{ backgroundColor: category.color }}
                   />
                   {category.name}
@@ -155,7 +155,7 @@ export function ExpenseCard({
                     'rounded-full px-2 py-0.5 text-[11px] font-semibold',
                     isRecurrenceCancelled
                       ? 'bg-muted text-muted-foreground'
-                      : 'bg-emerald-100 text-emerald-700',
+                      : 'bg-emerald-500/15 text-emerald-300',
                   )}
                 >
                   {isRecurrenceCancelled ? 'Encerrada' : 'Ativa'}
@@ -163,14 +163,14 @@ export function ExpenseCard({
               ) : null}
 
               {isDeleted ? (
-                <span className="bg-destructive/10 text-destructive rounded-full px-2 py-0.5 text-[11px] font-semibold">
+                <span className="bg-destructive/15 text-destructive rounded-full px-2 py-0.5 text-[11px] font-semibold">
                   Excluída
                 </span>
               ) : null}
             </div>
 
             {expense.description ? (
-              <p className="text-muted-foreground line-clamp-2 text-xs">
+              <p className="text-muted-foreground line-clamp-1 text-xs">
                 {expense.description}
               </p>
             ) : null}
@@ -181,82 +181,88 @@ export function ExpenseCard({
           </span>
         </div>
 
-        <div className="text-muted-foreground flex items-center justify-between text-[11px]">
-          <span>Criada em {formatDate(expense.createdAt)}</span>
-        </div>
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+          <span className="text-muted-foreground text-[11px]">
+            Criada em {formatDate(expense.createdAt)}
+          </span>
 
-        <div className="flex flex-wrap items-center gap-2">
-          {isDeleted ? (
-            onRestore ? (
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                disabled={isBusy}
-                onClick={() => onRestore(expense)}
-                data-testid="expense-card-restore"
-              >
-                {isBusy ? (
-                  <Spinner label="Restaurando despesa…" />
-                ) : (
-                  <RotateCcw aria-hidden="true" className="h-4 w-4" />
-                )}
-                Restaurar
-              </Button>
-            ) : null
-          ) : (
-            <>
-              {onEdit ? (
+          <div className="flex flex-wrap items-center gap-1.5">
+            {isDeleted ? (
+              onRestore ? (
                 <Button
                   type="button"
                   variant="outline"
                   size="sm"
+                  className="h-7 px-2.5 text-xs"
                   disabled={isBusy}
-                  onClick={() => onEdit(expense)}
-                  data-testid="expense-card-edit"
-                >
-                  <Pencil aria-hidden="true" className="h-4 w-4" />
-                  Editar
-                </Button>
-              ) : null}
-
-              {isRecurrent && !isRecurrenceCancelled && onCancelRecurrence ? (
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  disabled={isBusy}
-                  onClick={() => onCancelRecurrence(expense)}
-                  data-testid="expense-card-cancel-recurrence"
+                  onClick={() => onRestore(expense)}
+                  data-testid="expense-card-restore"
                 >
                   {isBusy ? (
-                    <Spinner label="Encerrando recorrência…" />
+                    <Spinner label="Restaurando despesa…" />
                   ) : (
-                    <Ban aria-hidden="true" className="h-4 w-4" />
+                    <RotateCcw aria-hidden="true" className="h-3.5 w-3.5" />
                   )}
-                  Encerrar recorrência
+                  Restaurar
                 </Button>
-              ) : null}
+              ) : null
+            ) : (
+              <>
+                {onEdit ? (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="h-7 px-2.5 text-xs"
+                    disabled={isBusy}
+                    onClick={() => onEdit(expense)}
+                    data-testid="expense-card-edit"
+                  >
+                    <Pencil aria-hidden="true" className="h-3.5 w-3.5" />
+                    Editar
+                  </Button>
+                ) : null}
 
-              {onDelete ? (
-                <Button
-                  type="button"
-                  variant="destructive"
-                  size="sm"
-                  disabled={isBusy}
-                  onClick={() => onDelete(expense)}
-                  data-testid="expense-card-delete"
-                >
-                  {isBusy ? (
-                    <Spinner label="Excluindo despesa…" />
-                  ) : (
-                    <Trash2 aria-hidden="true" className="h-4 w-4" />
-                  )}
-                  Excluir
-                </Button>
-              ) : null}
-            </>
-          )}
+                {isRecurrent && !isRecurrenceCancelled && onCancelRecurrence ? (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="h-7 px-2.5 text-xs"
+                    disabled={isBusy}
+                    onClick={() => onCancelRecurrence(expense)}
+                    data-testid="expense-card-cancel-recurrence"
+                  >
+                    {isBusy ? (
+                      <Spinner label="Encerrando recorrência…" />
+                    ) : (
+                      <Ban aria-hidden="true" className="h-3.5 w-3.5" />
+                    )}
+                    Encerrar
+                  </Button>
+                ) : null}
+
+                {onDelete ? (
+                  <Button
+                    type="button"
+                    variant="destructive"
+                    size="sm"
+                    className="h-7 px-2.5 text-xs"
+                    disabled={isBusy}
+                    onClick={() => onDelete(expense)}
+                    data-testid="expense-card-delete"
+                  >
+                    {isBusy ? (
+                      <Spinner label="Excluindo despesa…" />
+                    ) : (
+                      <Trash2 aria-hidden="true" className="h-3.5 w-3.5" />
+                    )}
+                    Excluir
+                  </Button>
+                ) : null}
+              </>
+            )}
+          </div>
         </div>
       </CardContent>
     </Card>

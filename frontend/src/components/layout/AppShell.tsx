@@ -15,6 +15,7 @@
 import { Outlet } from 'react-router-dom';
 
 import { AnnouncementModal } from '@/components/notification/AnnouncementModal';
+import { MonthRolloverModal } from '@/components/balance/MonthRolloverModal';
 import { PremiumModal } from '@/components/plan/PremiumModal';
 import { IaKsurimWidget } from '@/components/support/IaKsurimWidget';
 
@@ -38,6 +39,7 @@ export function AppShell(): JSX.Element {
       <BottomNav />
       <PremiumModal />
       <AnnouncementModal />
+      <MonthRolloverModal />
       <IaKsurimWidget className="bottom-20 md:bottom-5" />
     </div>
   );
