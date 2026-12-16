@@ -1,8 +1,27 @@
 📜 CHANGELOG.md
-Histórico Oficial do Projeto — Aksurim Software
+Histórico Oficial do Projeto — PROSPERAKS by Aksurim Software
 
 
 ## REGISTROS RECENTES
+
+Data: 2026-12-16
+Versão: 1.5.0
+Tipo: MAJOR ENHANCEMENT / BRAND / FINOPS / UX
+Origem: Identidade Visual PROSPERAKS, Módulo de Receitas, Horizonte de Saldos, Dispensa Pontual e Relatórios Consultivos
+Descrição: Marco evolutivo v1.5.0 unindo rebrand oficial para **PROSPERAKS** (*by Aksurim Software* — "Organize hoje. Prospere sempre!") com reformulação completa da experiência de uso, previsibilidade financeira e relatórios consultivos:
+  - Identidade Visual PROSPERAKS: Nova paleta Dark-UI oficial (`#11161A` Obsidiana Petróleo, `#171F26` Grafite Petróleo, `#0A262E` Petróleo Profundo, `#164654` Petróleo Médio, `#06777F` Ciano Petróleo e `#DAF043` Limão Elétrico), novos logotipos, favicons, ícones PWA (incluindo Android maskable e badge monocromática), templates de e-mail, PDFs e assistente virtual renomeada para **Prosper IA** (com período padrão de experiência ajustado para **7 dias de acesso Premium**).
+  - Módulo Completo de Receitas (Entradas), Saldo Auditável e Virada de Mês: Suporte nativo a categorias de entrada (`CategoryType`), lançamentos de receitas (`Income` / `IncomeItem`) avulsas, parceladas e recorrentes com recebimento em 1 toque, ajuste manual auditável de Saldo Real (`BalanceAdjustment` com autor e motivo) e Modal de Virada de Mês (`CARRY_OVER`, `ADJUST`, `RESET`).
+  - Horizonte de Saldos Diários (3 e 6 meses) & Nova Navegação em 4 Abas: Reestruturação limpa para `Resumo | Pagamentos | Lançamentos | Categorias` com destaque visual em `Pagamentos`, matriz diária `BalanceHorizonMatrix` exibindo valores reais legíveis (`R$ X.XXX`), gráficos integrados com Entradas e remoção integral de anúncios em contas Premium e Trial.
+  - Fluxo de Dispensa Pontual no Mês (`SKIPPED`): Lixeira nos cards de Pagamentos com escolha entre dispensar apenas a ocorrência do mês (preservando parcelas futuras/passadas e isolando de gráficos, horizonte e relatórios) ou excluir o lançamento completo, além de subseção recolhível **"Dispensadas neste mês"** com motivo, responsável e botão **Restaurar**.
+  - Upgrade Consultivo dos Relatórios (PDF & CSV): PDF enriquecido com **Raio-X Consultivo do Período** (% de comprometimento da renda, perfil das saídas e histórico de saldo/ajustes), percentuais explícitos nas barras por categoria, nova seção **Origem das Entradas por Categoria** e vocabulário padronizado (*"Participante"*). CSV 100% humanizado em pt-BR (`Avulsa`/`Parcelada`/`Recorrente`, `Mensal`/`Única`).
+  - Polimento Desktop & PWA: Correção de cache do Service Worker em modo dev, logout resiliente com timeout, correção de overflow horizontal em modais, contraste do seletor de datas no `ReportModal`, espaçamento de cards/formulários de receitas e sincronização completa da **Prosper IA** + documentação técnica e SemVer 1.5.0.
+Arquivos alterados principais:
+  - docs/brand-kit/*, frontend/public/*, frontend/index.html, frontend/public/manifest.json, frontend/src/index.css, frontend/tailwind.config.ts
+  - backend/prisma/schema.prisma, backend/prisma/migrations/20261130101500_add_incomes_and_balance/, backend/prisma/migrations/20261216084500_add_skipped_status/
+  - backend/src/income/*, backend/src/balance/*, backend/src/dashboard/*, backend/src/payment-item/*, backend/src/reports/*, backend/src/support/*, backend/src/auth/*, backend/src/plan/*
+  - frontend/src/pages/*, frontend/src/components/balance/*, frontend/src/components/dashboard/*, frontend/src/components/income/*, frontend/src/components/payment/*, frontend/src/components/layout/*, frontend/src/components/support/*
+  - package.json, backend/package.json, frontend/package.json, frontend/src/lib/constants.ts, README.md, CHANGELOG.md
+Responsável: Joannderson Lucena (Aksurim Software)
 
 Data: 2026-11-26
 Versão: 1.4.1

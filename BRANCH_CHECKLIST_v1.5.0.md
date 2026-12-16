@@ -41,13 +41,14 @@
   - Adicionado no PDF: Raio-X Consultivo do Período (comprometimento da renda %, perfil das saídas e saldo/ajustes com participante responsável), percentual nas barras de gastos, seção `Origem das Entradas por Categoria` e vocabulário padronizado (*"Participante"*).
 - 🟩 **Etapa 5A — Implantação da Identidade Visual PROSPERAKS:**
   - Aplicados logos, favicon, ícones PWA, paleta Dark-UI (`#11161A` / `#171F26` / `#0A262E` / `#DAF043`), e-mails, PDFs, assistente **Prosper IA** e trial padrão de `7 dias Premium`.
+- 🟩 **Documentação Principal, Catálogo da Prosper IA e SemVer `1.5.0`:**
+  - Atualizados `docs/BLUEPRINT.md`, `docs/ARCHITECTURE.md`, `docs/REGRAS.md`, `docs/IA_KSURIM_CATALOGO_CONHECIMENTO.md`, `backend/src/support/deepseek.service.ts` (menus `Resumo`, `Pagamentos`, `Lançamentos`, `Categorias`, Receitas, Horizonte de Saldos, Dispensa pontual e PDF Consultivo), `README.md`, `CHANGELOG.md` e bump para `1.5.0`.
 - ⬜ **Etapa 5B — Nova FrontPage Comercial PROSPERAKS (`LandingPage.tsx`):**
   - Página inicial focada 100% em vendas, conversão e desejo de adesão/assinatura (`7 dias Premium`, zero menção a cartão e zero menção a changelog).
 - ⬜ **Etapa 5C — Guia Passo a Passo de Prints Reais + Prompts de Imagens e Vídeos:**
   - Roteiro de captura das telas reais no app já com identidade **PROSPERAKS** + prompts prontos de imagens e vídeos para publicação e divulgação.
-- ⬜ **Etapa 6 — Catálogo da Prosper IA, Docs e SemVer `1.5.0`:**
-  - Atualizar `docs/IA_KSURIM_CATALOGO_CONHECIMENTO.md` e `backend/src/support/deepseek.service.ts` com todo o novo fluxo (Resumo, Pagamentos, Lançamentos, Categorias, Receitas, Saldo auditável, Virada de Mês, Horizonte de Saldos e marca PROSPERAKS).
-  - Atualizar `docs/BLUEPRINT.md`, `docs/ARCHITECTURE.md`, `CHANGELOG.md` e bump de versão para `1.5.0`.
+- ⬜ **Complemento Pós-5B — Registro da Nova FrontPage no `CHANGELOG.md`:**
+  - Acrescentar o detalhamento da nova `LandingPage.tsx` e mídias ao registro `1.5.0` do `CHANGELOG.md` antes do fechamento.
 - ⬜ **Fechamento, Alinhamento de Domínio (Cloudflare + Redirect) e Deploy em Produção:**
   - Rodar 100% das suítes de testes + lint + builds finais (`backend` e `frontend`).
   - Alinhar estratégia de domínio (`prosperaks.com.br` + Cloudflare + redirecionamento do subdomínio atual para não quebrar clientes ativos).

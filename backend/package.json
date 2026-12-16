@@ -1,7 +1,7 @@
 {
   "name": "aksurim-controle-backend",
-  "version": "1.4.1",
-  "description": "API NestJS do Finan莽as Aksurim 鈥?Gest茫o de Compromissos Financeiros Compartilhados",
+  "version": "1.5.0",
+  "description": "API NestJS do PROSPERAKS (by Aksurim Software) - Gestao Financeira Individual e Compartilhada",
   "author": "Aksurim Software",
   "private": true,
   "license": "UNLICENSED",
