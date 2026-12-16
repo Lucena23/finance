@@ -48,13 +48,17 @@ export function HeroProductShowcase(): JSX.Element {
   if (heroMedia.imageSrc) {
     return (
       <div className="relative mx-auto max-w-5xl">
-        <div className="overflow-hidden rounded-2xl border border-[#164654] bg-[#171F26] shadow-[0_24px_80px_rgba(0,0,0,0.65)]">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -inset-1 rounded-[20px] bg-gradient-to-r from-[#06777F]/35 via-[#DAF043]/15 to-[#06777F]/35 blur-xl animate-prosperaks-ambient-glow"
+        />
+        <div className="relative overflow-hidden rounded-2xl border border-[#164654] bg-[#171F26] shadow-[0_24px_80px_rgba(0,0,0,0.65)]">
           <img
             src={heroMedia.imageSrc}
             alt={heroMedia.alt}
             loading="eager"
             decoding="async"
-            className="w-full object-cover"
+            className="aspect-video w-full object-cover animate-prosperaks-hero-drift"
           />
         </div>
       </div>

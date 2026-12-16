@@ -177,13 +177,17 @@ function PillarMediaFrame({ media, fallback }: PillarPreviewProps): JSX.Element 
 
   if (media.imageSrc) {
     return (
-      <div className="mb-5 overflow-hidden rounded-xl border border-[#164654] bg-[#11161A]">
+      <div className="relative mb-5 overflow-hidden rounded-xl border border-[#164654] bg-[#11161A]">
         <img
           src={media.imageSrc}
           alt={media.alt}
           loading="lazy"
           decoding="async"
-          className="aspect-video w-full object-cover transition-transform duration-500 group-hover:scale-105"
+          className="aspect-video w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-[#06777F]/0 via-transparent to-[#DAF043]/10 opacity-0 transition-opacity duration-500 group-hover:opacity-100"
         />
       </div>
     );

@@ -49,10 +49,18 @@
   - Todas as 5 artes comerciais 16:9 geradas, auditadas e conectadas em `frontend/public/images/landing/` (`hero-showcase.jpg`, `pillar-horizon.jpg`, `pillar-payments.jpg`, `pillar-shared.jpg`, `pillar-reports.jpg`) com anonimização completa (zero PII).
 - 🟩 **Complemento Pós-5B — Registro da Nova FrontPage no `CHANGELOG.md`:**
   - Registrada a nova `LandingPage.tsx` e o kit visual 16:9 na entrada `1.5.0` do `CHANGELOG.md`.
-- ⬜ **Etapa 5D — Vídeos Comerciais no Google Flow (Veo):**
-  - Passo a passo e prompts 16:9 (Image-to-Video) + 9:16 entregues em `docs/PROMPTS_VIDEOS_PROSPERAKS_FLOW.md`; aguardando geração no Flow (Google AI Pro) e integração opcional de `videoSrc` + `posterSrc` em `landing-media.ts`.
+- 🟩 **Etapa 5D — Mídia Comercial da FrontPage (Opção A Fechada) & Flow/Veo:**
+  - Mantidas as **5 artes 16:9 em HD cristalino** na FrontPage com **micro-animação cinematográfica CSS/GPU** (`animate-prosperaks-hero-drift` / `animate-prosperaks-ambient-glow` com suporte a `prefers-reduced-motion`), preservando nitidez absoluta dos números e carregamento leve no mobile.
+  - O **Google Flow (Veo)** (`docs/PROMPTS_VIDEOS_PROSPERAKS_FLOW.md`) fica reservado apenas para criativos lifestyle `9:16` opcionais (Reels/Shorts/WhatsApp).
+- 🟩 **Open Graph, Twitter Card e Otimização LCP (`frontend/index.html` & `index.css`):**
+  - Adicionadas metatags `og:*` e `twitter:*` com `hero-showcase.jpg` (revisar URL final do domínio na etapa do Cloudflare) e removido `@import` duplicado de fonte em `index.css`.
+- ⬜ **Auditoria de Produção (4 Testes Obrigatórios Pré/Pós-Deploy):**
+  - **Google PageSpeed Insights** (`https://pagespeed.web.dev/`): Desempenho, Acessibilidade, Práticas Recomendadas e SEO (Mobile e Desktop) — rodar Lighthouse local antes do deploy e PageSpeed Insights após publicar.
+  - **Security Headers (by Snyk)** (`https://securityheaders.com/`): Auditoria de `CSP`, `HSTS`, `X-Frame-Options`, `Permissions-Policy`, `Referrer-Policy` e `X-Content-Type-Options` via Cloudflare/servidor + Helmet buscando nota `A` / `A+`.
+  - **Qualys SSL Labs** (`https://www.ssllabs.com/ssltest/`): Auditoria de certificado HTTPS e protocolo TLS 1.2/1.3 no domínio final.
+  - **LinkedIn Post Inspector** (`https://www.linkedin.com/post-inspector/`): Validação de Open Graph / card de preview ao compartilhar o link após publicação do domínio final.
 - ⬜ **Fechamento, Alinhamento de Domínio (Cloudflare + Redirect) e Deploy em Produção:**
-  - Seguir ordem fechada: **1) Vídeos Flow/Veo → 2) Inspeção Geral Mobile → 3) Alinhamento Cloudflare/Domínio e Deploy**.
+  - Seguir ordem fechada: **1) Inspeção Geral Mobile & Polimento Fino → 2) Alinhamento Cloudflare/Domínio & Cabeçalhos de Segurança → 3) Auditoria Pré/Pós-Deploy e Deploy**.
   - Rodar 100% das suítes de testes + lint + builds finais (`backend` e `frontend`).
   - Alinhar estratégia de domínio (`prosperaks.com.br` + Cloudflare + redirecionamento do subdomínio atual para não quebrar clientes ativos).
   - **Remover `BRANCH_CHECKLIST_v1.5.0.md`** antes do merge.
