@@ -185,12 +185,18 @@ export class ReportsService {
 
     let currentY = 40;
 
-    const logoPath = path.join(
+    const fullLogoPath = path.join(
+      process.cwd(),
+      '../frontend/public/logo-full-light.png',
+    );
+    const fallbackLogoPath = path.join(
       process.cwd(),
       '../frontend/public/logo-dark.png',
     );
-    if (fs.existsSync(logoPath)) {
-      doc.image(logoPath, margin, currentY, { height: 28 });
+    if (fs.existsSync(fullLogoPath)) {
+      doc.image(fullLogoPath, margin, currentY - 4, { height: 40 });
+    } else if (fs.existsSync(fallbackLogoPath)) {
+      doc.image(fallbackLogoPath, margin, currentY, { height: 28 });
     } else {
       doc
         .font('Helvetica-Bold')

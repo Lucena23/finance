@@ -904,8 +904,8 @@ export const reportsApi = {
         : '';
     const filename =
       startDate && endDate
-        ? `Dados_Aksurim_${startDate}_a_${endDate}.csv`
-        : 'Dados_Aksurim_Controle.csv';
+        ? `Dados_PROSPERAKS_${startDate}_a_${endDate}.csv`
+        : 'Dados_PROSPERAKS.csv';
     return downloadFile(`/reports/csv${params}`, filename);
   },
 };

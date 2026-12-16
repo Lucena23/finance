@@ -121,7 +121,7 @@ export function LoginPage(): JSX.Element {
             <img
               src="/logo-full.png"
               alt="PROSPERAKS — Organize hoje. Prospere sempre!"
-              className="h-12 w-auto object-contain"
+              className="h-14 sm:h-[72px] w-auto max-w-full object-contain"
             />
           </div>
           <div>

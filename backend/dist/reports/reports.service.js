@@ -184,9 +184,13 @@ let ReportsService = class ReportsService {
         doc.rect(0, 0, 595.28, 12).fill('#0A262E');
         doc.rect(0, 12, 595.28, 110).fill('#FAFAFA');
         let currentY = 40;
-        const logoPath = path.join(process.cwd(), '../frontend/public/logo-dark.png');
-        if (fs.existsSync(logoPath)) {
-            doc.image(logoPath, margin, currentY, { height: 28 });
+        const fullLogoPath = path.join(process.cwd(), '../frontend/public/logo-full-light.png');
+        const fallbackLogoPath = path.join(process.cwd(), '../frontend/public/logo-dark.png');
+        if (fs.existsSync(fullLogoPath)) {
+            doc.image(fullLogoPath, margin, currentY - 4, { height: 40 });
+        }
+        else if (fs.existsSync(fallbackLogoPath)) {
+            doc.image(fallbackLogoPath, margin, currentY, { height: 28 });
         }
         else {
             doc

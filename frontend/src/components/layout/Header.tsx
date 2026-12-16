@@ -64,7 +64,7 @@ export function Header(): JSX.Element {
           <img
             src="/logo-white.png"
             alt="PROSPERAKS"
-            className="h-7 w-auto object-contain"
+            className="h-7 sm:h-8 md:h-9 w-auto object-contain"
           />
         </div>
 

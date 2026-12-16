@@ -14,6 +14,7 @@ import {
   getLogoCidAttachment,
   getWelcomeEmailHtml,
   getVerificationSuccessHtml,
+  getVerificationErrorHtml,
 } from './email-templates';
 
 const BCRYPT_SALT_ROUNDS = 10;
@@ -252,12 +253,18 @@ export class AuthService {
   }
 
   async verifyEmail(token: string): Promise<string> {
+    const frontendUrl = this.getFrontendUrl();
+
+    if (!token || !token.trim()) {
+      return getVerificationErrorHtml(frontendUrl);
+    }
+
     const user = await this.prisma.user.findFirst({
       where: { verifyToken: token },
     });
 
     if (!user) {
-      throw new UnauthorizedException('Token inválido ou expirado.');
+      return getVerificationErrorHtml(frontendUrl);
     }
 
     await this.prisma.user.update({
@@ -268,7 +275,6 @@ export class AuthService {
       },
     });
 
-    const frontendUrl = this.getFrontendUrl();
     return getVerificationSuccessHtml(frontendUrl);
   }
 
@@ -337,7 +343,7 @@ export class AuthService {
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; border: 1px solid #164654; border-radius: 10px; background-color: #171F26; color: #FFFFFF;">
           <div style="text-align: center; margin-bottom: 20px;">
-            <img src="cid:aksurim-logo" alt="PROSPERAKS" style="height: 42px; display: inline-block;" />
+            <img src="cid:aksurim-logo" alt="PROSPERAKS — Organize hoje. Prospere sempre!" style="height: 62px; max-width: 100%; width: auto; display: inline-block;" />
           </div>
           <h2 style="color: #FFFFFF; text-align: center;">Olá, ${user.name}</h2>
           <p style="color: #D1D5DB; font-size: 16px; line-height: 1.5; text-align: center;">

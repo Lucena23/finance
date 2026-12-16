@@ -92,7 +92,7 @@ export function ReportModal(): JSX.Element {
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `Relatorio_Aksurim_${exportFormat}_${startDate}_a_${endDate}.pdf`;
+      a.download = `Relatorio_PROSPERAKS_${exportFormat}_${startDate}_a_${endDate}.pdf`;
       document.body.appendChild(a);
       a.click();
       window.URL.revokeObjectURL(url);
