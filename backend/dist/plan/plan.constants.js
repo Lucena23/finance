@@ -12,7 +12,7 @@ var PremiumFeature;
     PremiumFeature["FAMILY_PLAN_EXPIRED"] = "FAMILY_PLAN_EXPIRED";
 })(PremiumFeature || (exports.PremiumFeature = PremiumFeature = {}));
 exports.PLAN_REQUIRED_CODE = 'PLAN_REQUIRED';
-exports.DEFAULT_TRIAL_DAYS = 15;
+exports.DEFAULT_TRIAL_DAYS = 7;
 exports.DEFAULT_GRACE_DAYS = 3;
 exports.DEFAULT_FREE_MAX_CATEGORIES = 5;
 exports.DEFAULT_FREE_MAX_INCOME_CATEGORIES = 3;

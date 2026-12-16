@@ -53,7 +53,7 @@ export class UserService {
       await this.mailerService
         .sendMail({
           to: email,
-          subject: 'Bem-vindo ao Aksurim Controle! Confirme seu e-mail.',
+          subject: 'Bem-vindo ao PROSPERAKS! Confirme seu e-mail.',
           html: emailHtml,
           attachments: [getLogoCidAttachment()],
         })

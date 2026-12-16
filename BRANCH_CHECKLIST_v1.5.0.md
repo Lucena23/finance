@@ -11,7 +11,7 @@
 - 🟩 **Etapa 2 — Navegação Limpa em 4 Abas & Dark Mode:** `Resumo | Pagamentos | Lançamentos | Categorias`, `MonthCarousel` compacto, zero anúncios em contas Premium/Trial.
 - 🟩 **Etapa 3 — Telas Operacionais:** Categorias (`Saídas | Entradas`), Lançamentos unificados, Pagamentos com recebimento em 1 toque, ajuste de saldo auditável e Modal de Virada de Mês.
 - 🟩 **Etapa 4 — Visão Geral Estilo Pierre & Horizonte de Saldos:** Novo `SummaryCards`, matriz `BalanceHorizonMatrix` (3 e 6 meses), evolução com `Entradas`, PDF 2x2 e CSV unificado.
-- 🟩 **Kit de Identidade Digital Prosperaks:** Salvo em `docs/brand-kit/` na branch atual (implantação visual programada para ciclo posterior).
+- 🟩 **Kit de Identidade Digital PROSPERAKS:** Salvo em `docs/brand-kit/` na branch atual e aprovado para implantação antes da FrontPage (Etapa 5A).
 - 🟩 **Massa Realista no Docker Local (`teste01`):** Conta `joanndersonlucena@hotmail.com` populada com Nov/2026–Jun/2027, Premium ativo no Docker e auditoria simulada.
 
 ---
@@ -39,18 +39,22 @@
 - 🟩 **Upgrade Consultivo dos Relatórios (PDF & CSV):**
   - Traduzido `SINGLE/INSTALLMENT/RECURRENT` para `Avulsa/Parcelada/Recorrente` no CSV e `Mensal`/`Única` na coluna Parcela.
   - Adicionado no PDF: Raio-X Consultivo do Período (comprometimento da renda %, perfil das saídas e saldo/ajustes com participante responsável), percentual nas barras de gastos, seção `Origem das Entradas por Categoria` e vocabulário padronizado (*"Participante"*).
-- ⬜ **Etapa 5 — Nova FrontPage Comercial (`LandingPage.tsx`) + Prompts de Mídia:**
-  - Página inicial focada 100% em vendas e apresentação do produto (não em changelog).
-  - Entrega passo a passo de prompts de geração de imagens e vídeos para criação dos ativos e publicação na página.
-- ⬜ **Etapa 6 — Catálogo da IA-ksurim, Docs e SemVer `1.5.0`:**
-  - Atualizar `docs/IA_KSURIM_CATALOGO_CONHECIMENTO.md` e `backend/src/support/deepseek.service.ts` com todo o novo fluxo (Resumo, Pagamentos, Lançamentos, Categorias, Receitas, Saldo auditável, Virada de Mês e Horizonte de Saldos).
+- 🟩 **Etapa 5A — Implantação da Identidade Visual PROSPERAKS:**
+  - Aplicados logos, favicon, ícones PWA, paleta Dark-UI (`#11161A` / `#171F26` / `#0A262E` / `#DAF043`), e-mails, PDFs, assistente **Prosper IA** e trial padrão de `7 dias Premium`.
+- ⬜ **Etapa 5B — Nova FrontPage Comercial PROSPERAKS (`LandingPage.tsx`):**
+  - Página inicial focada 100% em vendas, conversão e desejo de adesão/assinatura (`7 dias Premium`, zero menção a cartão e zero menção a changelog).
+- ⬜ **Etapa 5C — Guia Passo a Passo de Prints Reais + Prompts de Imagens e Vídeos:**
+  - Roteiro de captura das telas reais no app já com identidade **PROSPERAKS** + prompts prontos de imagens e vídeos para publicação e divulgação.
+- ⬜ **Etapa 6 — Catálogo da Prosper IA, Docs e SemVer `1.5.0`:**
+  - Atualizar `docs/IA_KSURIM_CATALOGO_CONHECIMENTO.md` e `backend/src/support/deepseek.service.ts` com todo o novo fluxo (Resumo, Pagamentos, Lançamentos, Categorias, Receitas, Saldo auditável, Virada de Mês, Horizonte de Saldos e marca PROSPERAKS).
   - Atualizar `docs/BLUEPRINT.md`, `docs/ARCHITECTURE.md`, `CHANGELOG.md` e bump de versão para `1.5.0`.
-- ⬜ **Fechamento & Deploy em Produção:**
+- ⬜ **Fechamento, Alinhamento de Domínio (Cloudflare + Redirect) e Deploy em Produção:**
   - Rodar 100% das suítes de testes + lint + builds finais (`backend` e `frontend`).
+  - Alinhar estratégia de domínio (`prosperaks.com.br` + Cloudflare + redirecionamento do subdomínio atual para não quebrar clientes ativos).
   - **Remover `BRANCH_CHECKLIST_v1.5.0.md`** antes do merge.
   - Merge autorizado na `master`, `npx prisma migrate deploy` no banco online e deploy.
 
 ---
 
 ## 5. Backlog Futuro (Pós-v1.5.0)
-- ⬜ Implantação completa da marca **Prosperaks** (`docs/brand-kit`): aplicação de logos, favicon, ícones PWA, placa de marketing e atualização do `manifest.json` / textos institucionais.
+- ⬜ Distribuição física e campanhas de divulgação com peças de marketing (`docs/brand-kit/marketing/`, placa A5/A4 e QR Code oficial).

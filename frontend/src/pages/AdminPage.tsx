@@ -687,7 +687,7 @@ function LeadsSection(): JSX.Element {
                                     trialDays: 15,
                                   })
                                 }
-                                title="Renovar 15 dias de teste gratuito"
+                                title="Renovar 7 dias de acesso Premium"
                               >
                                 +15d Teste
                               </Button>

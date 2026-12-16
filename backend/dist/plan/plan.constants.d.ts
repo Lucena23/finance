@@ -9,7 +9,7 @@ export declare enum PremiumFeature {
     FAMILY_PLAN_EXPIRED = "FAMILY_PLAN_EXPIRED"
 }
 export declare const PLAN_REQUIRED_CODE = "PLAN_REQUIRED";
-export declare const DEFAULT_TRIAL_DAYS = 15;
+export declare const DEFAULT_TRIAL_DAYS = 7;
 export declare const DEFAULT_GRACE_DAYS = 3;
 export declare const DEFAULT_FREE_MAX_CATEGORIES = 5;
 export declare const DEFAULT_FREE_MAX_INCOME_CATEGORIES = 3;

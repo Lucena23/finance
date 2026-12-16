@@ -22,8 +22,8 @@ export function AdBanner({ type = 'leaderboard', className }: AdBannerProps): JS
       <span className="text-[10px] uppercase tracking-wider text-muted-foreground/50 mb-1">
         Patrocinado
       </span>
-      <div className="flex items-center gap-2 opacity-40">
-        <img src="/logo-full.png" alt="Aksurim" className="h-4 brightness-0 invert" />
+      <div className="flex items-center gap-2 opacity-60">
+        <img src="/logo-white.png" alt="PROSPERAKS" className="h-5 w-auto object-contain" />
       </div>
       {/* 
         No deploy, o script do Google AdSense/AdMob será injetado aqui.

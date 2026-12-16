@@ -158,7 +158,7 @@ export class AuthService {
     
     await this.mailerService.sendMail({
       to: email,
-      subject: 'Bem-vindo ao Aksurim Controle! Confirme seu e-mail.',
+      subject: 'Bem-vindo ao PROSPERAKS! Confirme seu e-mail.',
       html: emailHtml,
       attachments: [getLogoCidAttachment()],
     }).catch((err) => console.error('Erro ao enviar e-mail de boas vindas:', err));
@@ -238,7 +238,7 @@ export class AuthService {
 
     await this.mailerService.sendMail({
       to: user.email,
-      subject: 'Confirme seu e-mail — Aksurim Controle',
+      subject: 'Confirme seu e-mail — PROSPERAKS',
       html: emailHtml,
       attachments: [getLogoCidAttachment()],
     });
@@ -332,30 +332,30 @@ export class AuthService {
 
     await this.mailerService.sendMail({
       to: user.email,
-      subject: 'Recuperação de Senha - Aksurim Controle',
+      subject: 'Recuperação de Senha — PROSPERAKS',
       attachments: [getLogoCidAttachment()],
       html: `
-        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #eaeaea; border-radius: 10px; background-color: #1C1F22; color: #FFFFFF;">
+        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; border: 1px solid #164654; border-radius: 10px; background-color: #171F26; color: #FFFFFF;">
           <div style="text-align: center; margin-bottom: 20px;">
-            <img src="cid:aksurim-logo" alt="Aksurim Logo" style="height: 42px; display: inline-block;" />
+            <img src="cid:aksurim-logo" alt="PROSPERAKS" style="height: 42px; display: inline-block;" />
           </div>
-          <h2 style="color: #111827; text-align: center;">Olá, ${user.name}</h2>
-          <p style="color: #4b5563; font-size: 16px; line-height: 1.5; text-align: center;">
-            Você solicitou a recuperação de senha da sua conta no <strong>Aksurim Controle</strong>.
+          <h2 style="color: #FFFFFF; text-align: center;">Olá, ${user.name}</h2>
+          <p style="color: #D1D5DB; font-size: 16px; line-height: 1.5; text-align: center;">
+            Você solicitou a recuperação de senha da sua conta no <strong>PROSPERAKS</strong>.
           </p>
           <div style="text-align: center; margin: 30px 0;">
-            <a href="${resetUrl}" style="background-color: #D9F924; color: #111827; padding: 12px 24px; text-decoration: none; font-weight: bold; border-radius: 6px; display: inline-block;">
+            <a href="${resetUrl}" style="background-color: #DAF043; color: #0A262E; padding: 12px 24px; text-decoration: none; font-weight: bold; border-radius: 6px; display: inline-block;">
               Criar Nova Senha
             </a>
           </div>
-          <p style="color: #6b7280; font-size: 14px; text-align: center;">
+          <p style="color: #9CA3AF; font-size: 14px; text-align: center;">
             Este link é seguro e válido por 1 hora.<br/>
             Se você não solicitou essa alteração, ignore este e-mail.
           </p>
-          <hr style="border: none; border-top: 1px solid #eaeaea; margin: 20px 0;" />
-          <p style="color: #9ca3af; font-size: 12px; text-align: center;">
-            Descubra mais soluções inteligentes em <a href="https://aksurim.com" style="color: #111827; font-weight: bold; text-decoration: none;">aksurim.com</a><br/>
-            &copy; ${new Date().getFullYear()} Aksurim Software. Marca Registrada.
+          <hr style="border: none; border-top: 1px solid #164654; margin: 20px 0;" />
+          <p style="color: #9CA3AF; font-size: 12px; text-align: center;">
+            PROSPERAKS — Organize hoje. Prospere sempre!<br/>
+            &copy; ${new Date().getFullYear()} by <a href="https://aksurim.com" style="color: #DAF043; font-weight: bold; text-decoration: none;">Aksurim Software</a>. Marca Registrada.
           </p>
         </div>
       `,

@@ -180,7 +180,7 @@ export class ReportsService {
     // ==========================================
     // 1. CABEÇALHO PREMIUM
     // ==========================================
-    doc.rect(0, 0, 595.28, 12).fill(colors.primary);
+    doc.rect(0, 0, 595.28, 12).fill('#0A262E');
     doc.rect(0, 12, 595.28, 110).fill('#FAFAFA');
 
     let currentY = 40;
@@ -195,8 +195,8 @@ export class ReportsService {
       doc
         .font('Helvetica-Bold')
         .fontSize(24)
-        .fillColor(colors.primary)
-        .text('AKSURIM', margin, currentY);
+        .fillColor('#0A262E')
+        .text('PROSPERAKS', margin, currentY);
     }
 
     doc
@@ -1203,7 +1203,7 @@ export class ReportsService {
         .fontSize(8)
         .fillColor(colors.gray)
         .text(
-          `Gerado automaticamente por Aksurim Software - Documento de uso restrito e pessoal`,
+          `PROSPERAKS (by Aksurim Software) — Documento de uso restrito e pessoal`,
           margin,
           footerY,
           { align: 'left' },

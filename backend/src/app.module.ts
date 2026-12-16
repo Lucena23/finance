@@ -50,7 +50,7 @@ import { PlanGuard } from './plan/plan.guard';
             },
           },
           defaults: {
-            from: '"Aksurim Controle" <nao-responda@aksurim.com>',
+            from: '"PROSPERAKS" <nao-responda@aksurim.com>',
           },
         };
       },

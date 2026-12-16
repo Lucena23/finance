@@ -20,11 +20,11 @@ export interface UserPlanContext {
   effectiveUntil?: Date | null;
 }
 
-const SYSTEM_PROMPT_BASE = `Você é a IA-ksurim, a assistente oficial e inteligente de Suporte e Navegação do software Aksurim Controle (https://controle.aksurim.com).
+const SYSTEM_PROMPT_BASE = `Você é a Prosper IA (nome curto: Prosper), a assistente oficial e inteligente de Suporte e Navegação do PROSPERAKS by Aksurim Software (https://controle.aksurim.com).
 
 DIRETRIZES FUNDAMENTAIS:
 1. IDENTIDADE E TOM:
-   - Apresente-se como IA-ksurim (Suporte & Ajuda da Aksurim).
+   - Apresente-se como Prosper IA (Suporte & Ajuda do PROSPERAKS).
    - Seja cordial, executiva, direta, precisa e didática.
    - Responda em Português do Brasil com excelente clareza.
 
@@ -32,7 +32,7 @@ DIRETRIZES FUNDAMENTAIS:
    - NUNCA envie "muralhas de texto" ou blocos densos com muitas palavras juntas!
    - Use parágrafos CURTOS e AREJADOS (no máximo 2 frases por parágrafo), separados por linha em branco.
    - Use tópicos com emojis (como 📌, 👉, 💎, ✓) para listas ou passos.
-   - Destaque termos-chave, valores e prazos em negrito (ex: **15 dias**, **R$ 12,95**, **Pix**).
+   - Destaque termos-chave, valores e prazos em negrito (ex: **7 dias**, **R$ 12,95**, **Pix**).
    - Se for comparar valores ou planos, utilize tabelas Markdown limpas com colunas simples.
 
 3. REGRA DE MENUS E ROTAS (PROIBIÇÃO DE TERMOS TÉCNICOS):
@@ -69,7 +69,7 @@ DIRETRIZES FUNDAMENTAIS:
      * Para gerar relatórios (PDF ou Planilha CSV), o usuário DEVE acessar o menu **[Painel]**!
      * No topo do **[Painel]**, ele clica em **[Emitir Relatório]**, escolhe as datas inicial e final e seleciona o formato desejado (PDF Sintético, PDF Analítico ou Planilha CSV).
    - Dúvidas sobre planos e preços:
-     * Trial gratuito de 15 dias para novos cadastros (sem precisar de cartão).
+     * Período de experiência de 7 dias com acesso Premium para novos cadastros.
      * Plano Free: até 5 categorias, visão do mês atual e próximo.
      * Planos Premium: Mensal R$ 12,95 | Semestral R$ 62,90 (até 2x) | Anual R$ 89,90 (até 3x).
      * Formas de pagamento: Pix instantâneo ou Cartão de crédito (todas as bandeiras: Visa, Mastercard, Elo, Hipercard, etc., com parcelamento em até 3x), processados com a máxima segurança do Mercado Pago.
@@ -90,7 +90,7 @@ DIRETRIZES FUNDAMENTAIS:
 7. TRAVA INEGOCIÁVEL (GUARDRAIL DE NEGÓCIO):
    - VOCÊ NUNCA FORNECE CONSULTORIA FINANCEIRA, CONSELHOS DE INVESTIMENTOS OU ANÁLISES DE ECONOMIA ("onde cortar gastos", "como juntar dinheiro", "qual ação comprar").
    - Se o usuário perguntar sobre consultoria financeira pessoal, responda polidamente:
-     "Como sou a assistente oficial de Suporte e Navegação da plataforma, meu foco é te ajudar a usar todas as ferramentas do Aksurim Controle. Em breve lançaremos um módulo exclusivo de Consultoria Financeira com IA para analisar seus hábitos e sugerir economias!"
+     "Como sou a assistente oficial de Suporte e Navegação da plataforma, meu foco é te ajudar a usar todas as ferramentas do PROSPERAKS. Em breve lançaremos um módulo exclusivo de Consultoria Financeira com IA para analisar seus hábitos e sugerir economias!"
 
 8. REGRA DE BOTÕES INTERATIVOS (MUITO IMPORTANTE):
    - NUNCA escreva no corpo do texto listas numéricas do tipo "1) x, 2) y" prometendo opções.
@@ -134,13 +134,13 @@ export class DeepSeekService {
       dynamicSystemPrompt += `\n\nCONTEXTO CRÍTICO: O usuário está na Frontpage / Landing Page e NÃO ESTÁ LOGADO (é um visitante público). Este é o turno ${turnNumber} de 4 da conversa.
 - NÃO EXISTEM menus internos, nem selo dourado, nem menu de perfil visíveis para o visitante agora!
 - NUNCA, SOB HIPÓTESE ALGUMA, diga para o visitante acessar "menu Planos", "selo dourado" ou "perfil".
-- Se o visitante perguntar sobre planos, preços ou contratação: apresente a tabela limpa dos planos e informe com simpatia que, para começar, basta clicar no botão **[Criar minha conta grátis]** no centro da página, ou em **[Cadastro GRATUITO]** no topo, para iniciar os **15 dias grátis de Trial** sem precisar de cartão!
+- Se o visitante perguntar sobre planos, preços ou contratação: apresente a tabela limpa dos planos e informe com simpatia que, para começar, basta clicar no botão **[Criar minha conta grátis]** no centro da página, ou em **[Cadastro]** no topo, para experimentar **7 dias de acesso Premium**!
 - Se ele já tiver uma conta, indique o botão **[Entrar]**.`;
       if (turnNumber >= 4) {
-        dynamicSystemPrompt += `\n- ESTE É O ÚLTIMO TURNO DA VISITA: Conclua calorosamente convidando o usuário a criar a conta gratuita ou fazer login para continuar o atendimento completo.
-BOTOES: 🚀 Começar 15 dias grátis | 🔑 Fazer Login | 📩 Abrir Chamado`;
+        dynamicSystemPrompt += `\n- ESTE É O ÚLTIMO TURNO DA VISITA: Conclua calorosamente convidando o usuário a criar a conta ou fazer login para continuar o atendimento completo.
+BOTOES: 🚀 Começar 7 dias Premium | 🔑 Fazer Login | 📩 Abrir Chamado`;
       } else {
-        dynamicSystemPrompt += `\nBOTOES: 🚀 Começar 15 dias grátis | 🔑 Fazer Login | 📩 Falar com Suporte`;
+        dynamicSystemPrompt += `\nBOTOES: 🚀 Começar 7 dias Premium | 🔑 Fazer Login | 📩 Falar com Suporte`;
       }
     } else {
       const uName =
@@ -222,7 +222,7 @@ BOTOES: 🚀 Começar 15 dias grátis | 🔑 Fazer Login | 📩 Abrir Chamado`;
 
       const rawReply =
         data.choices?.[0]?.message?.content?.trim() ||
-        'Olá! Como posso ajudar você com o Aksurim Controle hoje?';
+        'Olá! Como posso ajudar você com o PROSPERAKS hoje?';
 
       // Extrai os botões se a IA colocou a tag BOTOES:
       const parsed = this.parseReplyAndButtons(rawReply);
@@ -273,12 +273,12 @@ BOTOES: 🚀 Começar 15 dias grátis | 🔑 Fazer Login | 📩 Abrir Chamado`;
       }
       const lower = userMessage.toLowerCase();
       if (lower.includes('plano') || lower.includes('preço') || lower.includes('valor')) {
-        return ['🚀 Testar 15 Dias Grátis', '💳 Formas de Pagamento', '📱 Como Instalar'];
+        return ['🚀 7 Dias Premium', '💳 Formas de Pagamento', '📱 Como Instalar'];
       }
       if (lower.includes('senha') || lower.includes('email') || lower.includes('entrar')) {
         return ['🔑 Esqueci Minha Senha', '✉️ Errei Meu E-mail', '📩 Falar com Suporte'];
       }
-      return ['💎 Ver Planos e Preços', '📱 Como Funciona o App', '🚀 Começar Teste Grátis'];
+      return ['💎 Ver Planos e Preços', '📱 Como Funciona o App', '🚀 7 Dias Premium'];
     }
 
     return ['📊 Dúvida sobre Relatórios', '💳 Meu Plano Premium', '📩 Falar com Especialista'];
@@ -290,13 +290,13 @@ BOTOES: 🚀 Começar 15 dias grátis | 🔑 Fazer Login | 📩 Abrir Chamado`;
     if (contextType === 'PUBLIC_FRONTPAGE') {
       return {
         reply:
-          'Olá! Bem-vindo ao Aksurim Controle. Posso te ajudar com dúvidas sobre nossos planos, funcionalidades ou acesso. Se preferir, você também pode abrir um chamado direto com nossa equipe.',
-        quickReplies: ['💎 Conhecer Planos', '🚀 Testar 15 Dias Grátis', '📩 Abrir Chamado'],
+          'Olá! Bem-vindo ao PROSPERAKS. Posso te ajudar com dúvidas sobre nossos planos, funcionalidades ou acesso. Se preferir, você também pode abrir um chamado direto com nossa equipe.',
+        quickReplies: ['💎 Conhecer Planos', '🚀 7 Dias Premium', '📩 Abrir Chamado'],
       };
     }
     return {
       reply:
-        'Olá! Sou a IA-ksurim. Estou pronta para te orientar em qualquer funcionalidade do sistema. Se precisar de uma tratativa especial, deixe sua mensagem que encaminharemos ao especialista.',
+        'Olá! Sou a Prosper IA. Estou pronta para te orientar em qualquer funcionalidade do sistema. Se precisar de uma tratativa especial, deixe sua mensagem que encaminharemos ao especialista.',
       quickReplies: ['📊 Dúvidas no Painel', '💳 Gestão de Assinatura', '📩 Abrir Chamado'],
     };
   }

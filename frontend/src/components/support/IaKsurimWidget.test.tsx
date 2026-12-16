@@ -26,19 +26,19 @@ vi.mock('@/lib/api', async () => {
   };
 });
 
-describe('IaKsurimWidget', () => {
+describe('IaKsurimWidget (Prosper IA)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
-  it('renderiza o botão flutuante da IA-ksurim', () => {
+  it('renderiza o botão flutuante da Prosper IA', () => {
     render(
       <MemoryRouter>
         <IaKsurimWidget isPublic />
       </MemoryRouter>,
     );
 
-    expect(screen.getByLabelText('Atendimento IA-ksurim')).toBeInTheDocument();
+    expect(screen.getByLabelText('Atendimento Prosper IA')).toBeInTheDocument();
   });
 
   it('abre a janela de chat ao clicar no botão', async () => {
@@ -49,10 +49,10 @@ describe('IaKsurimWidget', () => {
       </MemoryRouter>,
     );
 
-    const button = screen.getByLabelText('Atendimento IA-ksurim');
+    const button = screen.getByLabelText('Atendimento Prosper IA');
     await user.click(button);
 
-    expect(screen.getByText('IA-ksurim')).toBeInTheDocument();
+    expect(screen.getByText('Prosper IA')).toBeInTheDocument();
     expect(screen.getByText(/assistente de suporte e navegação/i)).toBeInTheDocument();
   });
 
@@ -64,7 +64,7 @@ describe('IaKsurimWidget', () => {
       </MemoryRouter>,
     );
 
-    await user.click(screen.getByLabelText('Atendimento IA-ksurim'));
+    await user.click(screen.getByLabelText('Atendimento Prosper IA'));
     await user.click(screen.getByTitle('Formulário Formal'));
 
     expect(screen.getByText('Abertura de Chamado Formal')).toBeInTheDocument();

@@ -57,14 +57,14 @@ export function Header(): JSX.Element {
   };
 
   return (
-    <header className="bg-slate-950 sticky top-0 z-40 border-b border-slate-800">
+    <header className="bg-[#0A262E] sticky top-0 z-40 border-b border-[#164654]">
       <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-4 px-4">
         {/* Marca */}
         <div className="flex items-center gap-2">
           <img
-            src="/logo-full.png"
-            alt="Aksurim Controle"
-            className="h-6"
+            src="/logo-white.png"
+            alt="PROSPERAKS"
+            className="h-7 w-auto object-contain"
           />
         </div>
 

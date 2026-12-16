@@ -29,7 +29,7 @@ export enum PremiumFeature {
 /** Código fixo do erro de plano (consumido pelo frontend). */
 export const PLAN_REQUIRED_CODE = 'PLAN_REQUIRED';
 
-export const DEFAULT_TRIAL_DAYS = 15;
+export const DEFAULT_TRIAL_DAYS = 7;
 export const DEFAULT_GRACE_DAYS = 3;
 export const DEFAULT_FREE_MAX_CATEGORIES = 5;
 export const DEFAULT_FREE_MAX_INCOME_CATEGORIES = 3;

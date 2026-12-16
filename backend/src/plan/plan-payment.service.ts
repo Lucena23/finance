@@ -434,10 +434,10 @@ export class PlanPaymentService implements OnModuleInit {
         accessToken,
         {
           transaction_amount: amountReais,
-          description: `Aksurim Controle Premium — Plano ${cycleLabel}`,
+          description: `PROSPERAKS Premium — Plano ${cycleLabel}`,
           payment_method_id: 'pix',
           external_reference: txId,
-          statement_descriptor: 'AKSURIM',
+          statement_descriptor: 'PROSPERAKS',
           notification_url: `${backendUrl}/api/payments/webhook`,
           payer: {
             email: dbUser.email,
@@ -499,14 +499,14 @@ export class PlanPaymentService implements OnModuleInit {
         {
           transaction_amount: amountReais,
           token: dto.cardToken.trim(),
-          description: `Aksurim Controle Premium — Plano ${cycleLabel}`,
+          description: `PROSPERAKS Premium — Plano ${cycleLabel}`,
           installments,
           ...(dto.paymentMethodId
             ? { payment_method_id: dto.paymentMethodId.trim() }
             : {}),
           ...(dto.issuerId ? { issuer_id: dto.issuerId.trim() } : {}),
           external_reference: txId,
-          statement_descriptor: 'AKSURIM',
+          statement_descriptor: 'PROSPERAKS',
           notification_url: `${backendUrl}/api/payments/webhook`,
           payer: {
             email: dbUser.email,
@@ -520,9 +520,9 @@ export class PlanPaymentService implements OnModuleInit {
           additional_info: {
             items: [
               {
-                id: `AKSURIM-${dto.billingCycle}`,
-                title: `Aksurim Controle Premium — Plano ${cycleLabel}`,
-                description: `Assinatura Aksurim Controle Premium (${cycleLabel})`,
+                id: `PROSPERAKS-${dto.billingCycle}`,
+                title: `PROSPERAKS Premium — Plano ${cycleLabel}`,
+                description: `Assinatura PROSPERAKS Premium (${cycleLabel})`,
                 category_id: 'services',
                 quantity: 1,
                 unit_price: amountReais,
@@ -603,7 +603,7 @@ export class PlanPaymentService implements OnModuleInit {
     ) {
       try {
         const preapproval = await this.createMpPreapproval(accessToken, {
-          reason: 'Aksurim Controle Premium — Assinatura Mensal',
+          reason: 'PROSPERAKS Premium — Assinatura Mensal',
           external_reference: txId,
           payer_email: dbUser.email,
           auto_recurring: {
@@ -646,9 +646,9 @@ export class PlanPaymentService implements OnModuleInit {
     const preference = await this.createMpPreference(accessToken, {
       items: [
         {
-          id: `AKSURIM-${dto.billingCycle}`,
-          title: `Aksurim Controle Premium — Plano ${cycleLabel}`,
-          description: `Acesso completo ao Aksurim Controle Premium (${cycleLabel})`,
+          id: `PROSPERAKS-${dto.billingCycle}`,
+          title: `PROSPERAKS Premium — Plano ${cycleLabel}`,
+          description: `Acesso completo ao PROSPERAKS Premium (${cycleLabel})`,
           quantity: 1,
           currency_id: 'BRL',
           unit_price: amountReais,
@@ -659,7 +659,7 @@ export class PlanPaymentService implements OnModuleInit {
         email: dbUser.email,
       },
       external_reference: txId,
-      statement_descriptor: 'AKSURIM',
+      statement_descriptor: 'PROSPERAKS',
       notification_url: `${backendUrl}/api/payments/webhook`,
       back_urls: {
         success: `${frontendUrl}/plans?payment=success&tx=${txId}`,
@@ -1743,7 +1743,7 @@ export class PlanPaymentService implements OnModuleInit {
     await this.mailerService
       .sendMail({
         to,
-        subject: '👑 Assinatura Premium Confirmada — Aksurim Controle',
+        subject: '👑 Assinatura Premium Confirmada — PROSPERAKS',
         html: `
           <p>Olá, <strong>${userName}</strong>!</p>
           <p>Seu pagamento de <strong>${formattedValue}</strong> referente ao plano <strong>👑 Premium (${cycleName})</strong> da conta <strong>${familyName}</strong> foi confirmado com sucesso.</p>
@@ -1771,7 +1771,7 @@ export class PlanPaymentService implements OnModuleInit {
     await this.mailerService
       .sendMail({
         to,
-        subject: 'Comprovante de Reembolso — Aksurim Controle',
+        subject: 'Comprovante de Reembolso — PROSPERAKS',
         html: `
           <p>Olá!</p>
           <p>Confirmamos o processamento do reembolso no valor de <strong>${formattedValue}</strong> referente à conta <strong>${familyName}</strong> junto ao Mercado Pago.</p>

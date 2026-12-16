@@ -626,7 +626,7 @@ export function PlansPage(): JSX.Element {
       <header className="flex flex-col items-center gap-2.5 text-center">
         <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/40 bg-amber-500/15 px-3.5 py-1 text-xs font-bold text-amber-300 shadow-sm">
           <Crown className="h-3.5 w-3.5 text-amber-400" />
-          Aksurim Controle · Premium
+          PROSPERAKS · Premium
         </span>
         <h1 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
           Controle financeiro inteligente, individual ou compartilhado
@@ -839,7 +839,7 @@ export function PlansPage(): JSX.Element {
                     Plano selecionado
                   </p>
                   <p className="text-sm font-bold text-foreground">
-                    👑 Aksurim Controle Premium · {selectedTier.name}
+                    👑 PROSPERAKS Premium · {selectedTier.name}
                   </p>
                 </div>
                 <div className="text-right">

@@ -2,7 +2,7 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 const common_1 = require("@nestjs/common");
 const support_service_1 = require("./support.service");
-describe('SupportService & IA-ksurim (v1.4.0)', () => {
+describe('SupportService & Prosper IA (v1.5.0)', () => {
     let service;
     let mockConfigService;
     let mockDeepSeekService;
@@ -26,8 +26,8 @@ describe('SupportService & IA-ksurim (v1.4.0)', () => {
         };
         mockDeepSeekService = {
             generateReply: jest.fn().mockResolvedValue({
-                reply: 'Olá! Sou a IA-ksurim. Como posso ajudar com o Aksurim Controle?',
-                quickReplies: ['💎 Conhecer Planos', '🚀 Testar Grátis'],
+                reply: 'Olá! Sou a Prosper IA. Como posso ajudar com o PROSPERAKS?',
+                quickReplies: ['💎 Conhecer Planos', '🚀 7 Dias Premium'],
             }),
         };
         mockPlanService = {
@@ -43,7 +43,7 @@ describe('SupportService & IA-ksurim (v1.4.0)', () => {
     describe('chatPublic', () => {
         it('deve chamar o DeepSeek com contexto PUBLIC_FRONTPAGE', async () => {
             const res = await service.chatPublic({ message: 'Como funciona o app?' }, '127.0.0.1');
-            expect(res.reply).toContain('IA-ksurim');
+            expect(res.reply).toContain('Prosper IA');
             expect(mockDeepSeekService.generateReply).toHaveBeenCalledWith('Como funciona o app?', [], 'PUBLIC_FRONTPAGE', 1);
         });
         it('deve bloquear após ultrapassar o limite de requisições por IP', async () => {

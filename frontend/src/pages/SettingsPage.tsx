@@ -346,7 +346,7 @@ export function SettingsPage(): JSX.Element {
       {/* Rodapé discreto com versão e acesso aos documentos legais */}
       <div className="pt-1 text-center text-xs text-muted-foreground/70 space-y-1">
         <div>
-          Aksurim Controle <span className="font-mono font-semibold">v{APP_VERSION}</span>
+          PROSPERAKS <span className="font-mono font-semibold">v{APP_VERSION}</span> · by Aksurim Software
         </div>
         <div>
           <Link to="/termos" className="underline-offset-4 hover:underline">

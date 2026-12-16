@@ -83,7 +83,7 @@ export function AnnouncementModal(): JSX.Element | null {
             {announcement.title}
           </DialogTitle>
           <DialogDescription className="sr-only">
-            Comunicado oficial de atualização do software Aksurim Controle.
+            Comunicado oficial de atualização do PROSPERAKS (by Aksurim Software).
           </DialogDescription>
         </DialogHeader>
 

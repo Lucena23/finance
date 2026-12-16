@@ -136,7 +136,7 @@ export function SupportPage(): JSX.Element {
       <header className="flex flex-col gap-1">
         <h1 className="text-2xl font-bold tracking-tight">Ajuda & Suporte</h1>
         <p className="text-muted-foreground text-sm">
-          Tire dúvidas em tempo real com a <b>IA-ksurim</b> ou abra um chamado formal para nossa equipe técnica.
+          Tire dúvidas em tempo real com a <b>Prosper IA</b> ou abra um chamado formal para nossa equipe técnica.
         </p>
       </header>
 
@@ -147,14 +147,14 @@ export function SupportPage(): JSX.Element {
             <div className="relative h-14 w-14 shrink-0">
               <img
                 src="/images/ia-ksurim-avatar.jpg"
-                alt="IA-ksurim"
+                alt="Prosper IA"
                 className="h-14 w-14 shrink-0 rounded-full border-2 border-[#06777F] object-cover shadow-lg"
               />
               <span className="absolute bottom-0 right-0 h-3.5 w-3.5 rounded-full border-2 border-slate-950 bg-emerald-500" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-base font-bold text-white">IA-ksurim · Atendimento Inteligente</h2>
+                <h2 className="text-base font-bold text-white">Prosper IA · Atendimento Inteligente</h2>
                 <span className="rounded bg-[#06777F]/30 px-2 py-0.5 text-[10px] font-bold text-[#DAF043]">
                   ONLINE 24/7
                 </span>

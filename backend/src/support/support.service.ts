@@ -97,7 +97,7 @@ export class SupportService {
     if (plan.status === 'FREE') {
       return {
         reply:
-          'Olá! O atendimento interativo em tempo real via IA-ksurim é um benefício exclusivo dos assinantes Premium.\n\nComo usuário do plano gratuito, você pode enviar sua dúvida ou solicitação através do nosso formulário tradicional de suporte que nossa equipe responderá por e-mail com total atenção!',
+          'Olá! O atendimento interativo em tempo real via Prosper IA é um benefício exclusivo dos assinantes Premium.\n\nComo usuário do plano gratuito, você pode enviar sua dúvida ou solicitação através do nosso formulário tradicional de suporte que nossa equipe responderá por e-mail com total atenção!',
         quickReplies: [
           '💎 Conhecer o Plano Premium',
           '📩 Abrir Formulário de Chamado',
@@ -277,7 +277,7 @@ export class SupportService {
     }).format(new Date());
 
     return [
-      '🆘 <b>Novo chamado de Suporte — Aksurim Controle</b>',
+      '🆘 <b>Novo chamado de Suporte — PROSPERAKS</b>',
       '',
       `<b>Assunto:</b> ${this.escapeHtml(dto.subject)}`,
       `<b>Mensagem:</b> ${this.escapeHtml(dto.message)}`,
@@ -325,7 +325,7 @@ export class SupportService {
       `💬 <b>Mensagem:</b> <i>"${this.escapeHtml(message)}"</i>`,
       '',
       `🕒 <b>Horário:</b> ${timestamp} (BRT)`,
-      '<i>ℹ️ O usuário solicitou contato com nossos especialistas durante a conversa com a IA-ksurim. O formulário para coleta de WhatsApp foi aberto na tela dele.</i>',
+      '<i>ℹ️ O usuário solicitou contato com nossos especialistas durante a conversa com a Prosper IA. O formulário para coleta de WhatsApp foi aberto na tela dele.</i>',
     ].join('\n');
 
     await this.dispatchTelegramMessage(botToken, chatId, text);

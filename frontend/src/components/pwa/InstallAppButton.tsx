@@ -121,7 +121,7 @@ export function InstallAppButton({
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-base">
               <Smartphone aria-hidden="true" className="text-accent h-5 w-5" />
-              Instalar o App Aksurim Controle
+              Instalar o App PROSPERAKS
             </DialogTitle>
             <DialogDescription>
               Tenha acesso rápido direto na tela inicial do seu celular, em tela

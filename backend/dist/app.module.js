@@ -59,7 +59,7 @@ exports.AppModule = AppModule = __decorate([
                             },
                         },
                         defaults: {
-                            from: '"Aksurim Controle" <nao-responda@aksurim.com>',
+                            from: '"PROSPERAKS" <nao-responda@aksurim.com>',
                         },
                     };
                 },
