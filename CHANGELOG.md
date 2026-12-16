@@ -15,11 +15,12 @@ Descrição: Marco evolutivo v1.5.0 unindo rebrand oficial para **PROSPERAKS** (
   - Fluxo de Dispensa Pontual no Mês (`SKIPPED`): Lixeira nos cards de Pagamentos com escolha entre dispensar apenas a ocorrência do mês (preservando parcelas futuras/passadas e isolando de gráficos, horizonte e relatórios) ou excluir o lançamento completo, além de subseção recolhível **"Dispensadas neste mês"** com motivo, responsável e botão **Restaurar**.
   - Upgrade Consultivo dos Relatórios (PDF & CSV): PDF enriquecido com **Raio-X Consultivo do Período** (% de comprometimento da renda, perfil das saídas e histórico de saldo/ajustes), percentuais explícitos nas barras por categoria, nova seção **Origem das Entradas por Categoria** e vocabulário padronizado (*"Participante"*). CSV 100% humanizado em pt-BR (`Avulsa`/`Parcelada`/`Recorrente`, `Mensal`/`Única`).
   - Polimento Desktop & PWA: Correção de cache do Service Worker em modo dev, logout resiliente com timeout, correção de overflow horizontal em modais, contraste do seletor de datas no `ReportModal`, espaçamento de cards/formulários de receitas e sincronização completa da **Prosper IA** + documentação técnica e SemVer 1.5.0.
+  - Nova FrontPage Comercial PROSPERAKS (`LandingPage.tsx`) e Kit Visual 16:9: Página inicial focada em conversão com vitrine `HeroProductShowcase`, comparativo "Pode Comparar", 4 pilares ilustrados via `landing-media.ts` (5 artes comerciais 16:9 em `frontend/public/images/landing/` baseadas no produto real e anonimizadas), planos com **7 dias de acesso Premium** e FAQ interativo.
 Arquivos alterados principais:
-  - docs/brand-kit/*, frontend/public/*, frontend/index.html, frontend/public/manifest.json, frontend/src/index.css, frontend/tailwind.config.ts
+  - docs/brand-kit/*, frontend/public/*, frontend/public/images/landing/*, frontend/index.html, frontend/public/manifest.json, frontend/src/index.css, frontend/tailwind.config.ts
   - backend/prisma/schema.prisma, backend/prisma/migrations/20261130101500_add_incomes_and_balance/, backend/prisma/migrations/20261216084500_add_skipped_status/
   - backend/src/income/*, backend/src/balance/*, backend/src/dashboard/*, backend/src/payment-item/*, backend/src/reports/*, backend/src/support/*, backend/src/auth/*, backend/src/plan/*
-  - frontend/src/pages/*, frontend/src/components/balance/*, frontend/src/components/dashboard/*, frontend/src/components/income/*, frontend/src/components/payment/*, frontend/src/components/layout/*, frontend/src/components/support/*
+  - frontend/src/pages/*, frontend/src/components/landing/*, frontend/src/components/balance/*, frontend/src/components/dashboard/*, frontend/src/components/income/*, frontend/src/components/payment/*, frontend/src/components/layout/*, frontend/src/components/support/*
   - package.json, backend/package.json, frontend/package.json, frontend/src/lib/constants.ts, README.md, CHANGELOG.md
 Responsável: Joannderson Lucena (Aksurim Software)
 

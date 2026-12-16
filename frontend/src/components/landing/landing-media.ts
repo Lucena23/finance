@@ -36,13 +36,13 @@ export const LANDING_MEDIA: Record<
     alt: 'Central de Pagamentos e Entradas em 1 toque',
   },
   shared: {
-    imageSrc: null,
+    imageSrc: '/images/landing/pillar-shared.jpg',
     videoSrc: null,
     posterSrc: null,
     alt: 'Gestão financeira compartilhada com participantes',
   },
   reports: {
-    imageSrc: null,
+    imageSrc: '/images/landing/pillar-reports.jpg',
     videoSrc: null,
     posterSrc: null,
     alt: 'Relatórios Consultivos em PDF e atendimento Prosper IA',

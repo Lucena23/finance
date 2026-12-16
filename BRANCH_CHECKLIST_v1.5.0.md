@@ -45,10 +45,10 @@
   - Atualizados `docs/BLUEPRINT.md`, `docs/ARCHITECTURE.md`, `docs/REGRAS.md`, `docs/IA_KSURIM_CATALOGO_CONHECIMENTO.md`, `backend/src/support/deepseek.service.ts` (menus `Resumo`, `Pagamentos`, `Lançamentos`, `Categorias`, Receitas, Horizonte de Saldos, Dispensa pontual e PDF Consultivo), `README.md`, `CHANGELOG.md` e bump para `1.5.0`.
 - 🟩 **Etapa 5B — Nova FrontPage Comercial PROSPERAKS (`LandingPage.tsx`):**
   - Página inicial focada 100% em vendas, conversão e desejo de adesão/assinatura (`7 dias de acesso Premium`, vitrine `HeroProductShowcase`, comparativo "Pode Comparar", 4 pilares com slots de mídia em `landing-media.ts`, alternador de planos, FAQ interativo, zero menção a cartão e zero menção a changelog).
-- ⬜ **Etapa 5C — Guia Passo a Passo de Prints Reais + Prompts de Imagens e Vídeos:**
-  - Roteiro de captura das telas reais no app já com identidade **PROSPERAKS** + prompts prontos de imagens e vídeos para publicação e divulgação.
-- ⬜ **Complemento Pós-5B — Registro da Nova FrontPage no `CHANGELOG.md`:**
-  - Acrescentar o detalhamento da nova `LandingPage.tsx` e mídias ao registro `1.5.0` do `CHANGELOG.md` antes do fechamento.
+- 🟩 **Etapa 5C — Kit Visual Comercial 16:9 a partir de Prints Reais:**
+  - Todas as 5 artes comerciais 16:9 geradas, auditadas e conectadas em `frontend/public/images/landing/` (`hero-showcase.jpg`, `pillar-horizon.jpg`, `pillar-payments.jpg`, `pillar-shared.jpg`, `pillar-reports.jpg`) com anonimização completa (zero PII).
+- 🟩 **Complemento Pós-5B — Registro da Nova FrontPage no `CHANGELOG.md`:**
+  - Registrada a nova `LandingPage.tsx` e o kit visual 16:9 na entrada `1.5.0` do `CHANGELOG.md`.
 - ⬜ **Fechamento, Alinhamento de Domínio (Cloudflare + Redirect) e Deploy em Produção:**
   - Rodar 100% das suítes de testes + lint + builds finais (`backend` e `frontend`).
   - Alinhar estratégia de domínio (`prosperaks.com.br` + Cloudflare + redirecionamento do subdomínio atual para não quebrar clientes ativos).
