@@ -18,7 +18,7 @@ export const LANDING_MEDIA: Record<
   LandingMediaSlot
 > = {
   hero: {
-    imageSrc: null,
+    imageSrc: '/images/landing/hero-showcase.jpg',
     videoSrc: null,
     posterSrc: null,
     alt: 'Painel Visão Geral e Horizonte de Saldos do PROSPERAKS',
