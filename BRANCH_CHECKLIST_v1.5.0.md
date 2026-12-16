@@ -31,7 +31,7 @@
 
 ## 3. Inspeções Pendentes
 - 🟩 **Inspeção Desktop concluída:** Telas operacionais, `Nova Receita`, `Horizonte de Saldos` em `R$`, logout e fluxo `Dispensar neste mês` validados no PC.
-- ⬜ **Inspeção Mobile (ao final):** Validar responsividade mobile após etapas restantes antes do fechamento.
+- ⬜ **Inspeção Geral Mobile & Polimento Fino (após Etapa 5D):** Validar responsividade mobile ponta a ponta nas telas operacionais e Landing Page, além de eventual ajuste na barra de rolagem escura e altura da janela da **Prosper IA**.
 
 ---
 
@@ -49,7 +49,10 @@
   - Todas as 5 artes comerciais 16:9 geradas, auditadas e conectadas em `frontend/public/images/landing/` (`hero-showcase.jpg`, `pillar-horizon.jpg`, `pillar-payments.jpg`, `pillar-shared.jpg`, `pillar-reports.jpg`) com anonimização completa (zero PII).
 - 🟩 **Complemento Pós-5B — Registro da Nova FrontPage no `CHANGELOG.md`:**
   - Registrada a nova `LandingPage.tsx` e o kit visual 16:9 na entrada `1.5.0` do `CHANGELOG.md`.
+- ⬜ **Etapa 5D — Vídeos Comerciais no Google Flow (Veo):**
+  - Passo a passo e prompts 16:9 (Image-to-Video) + 9:16 entregues em `docs/PROMPTS_VIDEOS_PROSPERAKS_FLOW.md`; aguardando geração no Flow (Google AI Pro) e integração opcional de `videoSrc` + `posterSrc` em `landing-media.ts`.
 - ⬜ **Fechamento, Alinhamento de Domínio (Cloudflare + Redirect) e Deploy em Produção:**
+  - Seguir ordem fechada: **1) Vídeos Flow/Veo → 2) Inspeção Geral Mobile → 3) Alinhamento Cloudflare/Domínio e Deploy**.
   - Rodar 100% das suítes de testes + lint + builds finais (`backend` e `frontend`).
   - Alinhar estratégia de domínio (`prosperaks.com.br` + Cloudflare + redirecionamento do subdomínio atual para não quebrar clientes ativos).
   - **Remover `BRANCH_CHECKLIST_v1.5.0.md`** antes do merge.
