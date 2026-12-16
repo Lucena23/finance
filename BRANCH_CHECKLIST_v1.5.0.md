@@ -30,14 +30,15 @@
 ---
 
 ## 3. Inspeções Pendentes
-- ⬜ **Inspeção Desktop completa + Inspeção Mobile:** Validar todas as telas (incluindo logout, `Nova Receita`, `Horizonte de Saldos` em `R$` e fluxo `Dispensar neste mês`) antes dos relatórios e Etapa 5.
+- 🟩 **Inspeção Desktop concluída:** Telas operacionais, `Nova Receita`, `Horizonte de Saldos` em `R$`, logout e fluxo `Dispensar neste mês` validados no PC.
+- ⬜ **Inspeção Mobile (ao final):** Validar responsividade mobile após etapas restantes antes do fechamento.
 
 ---
 
 ## 4. Próximas Entregas Obrigatórias antes do Merge
-- ⬜ **Upgrade Consultivo dos Relatórios (PDF & CSV):**
-  - Traduzir `SINGLE/INSTALLMENT/RECURRENT` para `Avulsa/Parcelada/Recorrente` no CSV e `1/0` para `Recorrente`.
-  - Adicionar no PDF: Raio-X de comprometimento da renda (%), percentual escrito nas barras por categoria, origem das receitas por categoria, saldo inicial/ajustes do período com responsável e padronizar vocabulário (*"Participante"*).
+- 🟩 **Upgrade Consultivo dos Relatórios (PDF & CSV):**
+  - Traduzido `SINGLE/INSTALLMENT/RECURRENT` para `Avulsa/Parcelada/Recorrente` no CSV e `Mensal`/`Única` na coluna Parcela.
+  - Adicionado no PDF: Raio-X Consultivo do Período (comprometimento da renda %, perfil das saídas e saldo/ajustes com participante responsável), percentual nas barras de gastos, seção `Origem das Entradas por Categoria` e vocabulário padronizado (*"Participante"*).
 - ⬜ **Etapa 5 — Nova FrontPage Comercial (`LandingPage.tsx`) + Prompts de Mídia:**
   - Página inicial focada 100% em vendas e apresentação do produto (não em changelog).
   - Entrega passo a passo de prompts de geração de imagens e vídeos para criação dos ativos e publicação na página.

@@ -53,6 +53,46 @@ let ReportsService = class ReportsService {
     constructor(prisma) {
         this.prisma = prisma;
     }
+    formatTypeLabel(type) {
+        switch (type) {
+            case 'SINGLE':
+                return 'Avulsa';
+            case 'INSTALLMENT':
+                return 'Parcelada';
+            case 'RECURRENT':
+                return 'Recorrente';
+            default:
+                return type || 'Avulsa';
+        }
+    }
+    formatInstallmentLabel(type, installmentNumber, totalInstallments) {
+        if (type === 'RECURRENT' || totalInstallments === 0) {
+            return 'Mensal';
+        }
+        if (totalInstallments === 1) {
+            return 'Única';
+        }
+        return `${installmentNumber}/${totalInstallments}`;
+    }
+    formatPercent(ratio) {
+        const pct = Number.isFinite(ratio) ? ratio * 100 : 0;
+        return `${pct.toFixed(1).replace('.', ',')}%`;
+    }
+    getMonthRangePairs(startYear, startMonth, endYear, endMonth) {
+        const pairs = [];
+        let year = startYear;
+        let month = startMonth;
+        while ((year < endYear || (year === endYear && month <= endMonth)) &&
+            pairs.length < 36) {
+            pairs.push({ year, month });
+            month += 1;
+            if (month > 12) {
+                month = 1;
+                year += 1;
+            }
+        }
+        return pairs;
+    }
     async generateFinancialReport(user, startDateStr, endDateStr, type) {
         if (!startDateStr || !endDateStr) {
             throw new common_1.BadRequestException('Datas inicial e final são obrigatórias.');
@@ -62,7 +102,8 @@ let ReportsService = class ReportsService {
         const [ey, em, ed] = endDateStr.split('-').map(Number);
         const endDate = new Date(Date.UTC(ey, em - 1, ed, 23, 59, 59, 999));
         const familyId = user.familyAccountId;
-        const [paymentItems, incomeItems] = await Promise.all([
+        const monthPairs = this.getMonthRangePairs(sy, sm, ey, em);
+        const [paymentItems, incomeItems, balanceConfigs, balanceAdjustments,] = await Promise.all([
             this.prisma.paymentItem.findMany({
                 where: {
                     dueDate: { gte: startDate, lte: endDate },
@@ -95,6 +136,23 @@ let ReportsService = class ReportsService {
                 },
                 orderBy: { dueDate: 'asc' },
             }),
+            this.prisma.monthlyBalanceConfig?.findMany({
+                where: {
+                    familyAccountId: familyId,
+                    ...(monthPairs.length > 0 ? { OR: monthPairs } : {}),
+                },
+                include: { rolloverConfirmedBy: { select: { name: true } } },
+                orderBy: [{ year: 'asc' }, { month: 'asc' }],
+            }) ?? Promise.resolve([]),
+            this.prisma.balanceAdjustment?.findMany({
+                where: {
+                    familyAccountId: familyId,
+                    ...(monthPairs.length > 0 ? { OR: monthPairs } : {}),
+                },
+                include: { createdBy: { select: { name: true } } },
+                orderBy: { createdAt: 'desc' },
+                take: 5,
+            }) ?? Promise.resolve([]),
         ]);
         const doc = new PDFDocument({ margin: 0, size: 'A4', bufferPages: true });
         const colors = {
@@ -106,6 +164,7 @@ let ReportsService = class ReportsService {
             border: '#E5E7EB',
             danger: '#EF4444',
             success: '#10B981',
+            successLight: '#ECFDF5',
             warning: '#F59E0B',
             user1: '#8B5CF6',
             user2: '#EC4899',
@@ -188,6 +247,37 @@ let ReportsService = class ReportsService {
                 discountCount += 1;
             }
         }
+        const categoryTotals = {};
+        let recurrentTotal = 0;
+        let installmentTotal = 0;
+        let singleTotal = 0;
+        for (const item of paymentItems) {
+            const val = item.status === client_1.PaymentStatus.PAID
+                ? item.paidAmount || item.expectedAmount
+                : item.expectedAmount;
+            const catName = item.expense.category.name;
+            categoryTotals[catName] = (categoryTotals[catName] || 0) + val;
+            if (item.expense.type === 'RECURRENT') {
+                recurrentTotal += val;
+            }
+            else if (item.expense.type === 'INSTALLMENT') {
+                installmentTotal += val;
+            }
+            else {
+                singleTotal += val;
+            }
+        }
+        const sortedCategories = Object.entries(categoryTotals).sort((a, b) => b[1] - a[1]);
+        const incomeCategoryTotals = {};
+        for (const item of incomeItems) {
+            const val = item.status === client_1.IncomeStatus.RECEIVED
+                ? (item.receivedAmount ?? item.expectedAmount)
+                : item.expectedAmount;
+            const catName = item.income.category.name;
+            incomeCategoryTotals[catName] =
+                (incomeCategoryTotals[catName] || 0) + val;
+        }
+        const sortedIncomeCategories = Object.entries(incomeCategoryTotals).sort((a, b) => b[1] - a[1]);
         const cardWidth = (contentWidth - 15) / 2;
         const cardHeight = 58;
         const drawPremiumCard = (x, y, title, value, accentColor, subtitle) => {
@@ -224,7 +314,113 @@ let ReportsService = class ReportsService {
         drawPremiumCard(margin, row2Y, 'Saídas a Pagar', formatCurrency(totalPending), colors.warning, `Total de saídas: ${formatCurrency(grandTotal)}`);
         drawPremiumCard(col2X, row2Y, 'Balanço do Período (Entradas - Saídas)', formatCurrency(netBalance), netBalance >= 0 ? colors.success : colors.danger, netBalance >= 0 ? 'Saldo positivo previsto' : 'Déficit previsto no período');
         currentY += cardHeight * 2 + 30;
+        if (currentY > 640) {
+            doc.addPage();
+            currentY = margin;
+        }
+        const firstConfig = balanceConfigs[0];
+        const hasBalanceInfo = Boolean((firstConfig &&
+            (firstConfig.openingBalance !== 0 || firstConfig.rolloverAction)) ||
+            balanceAdjustments.length > 0);
+        const boxHeight = hasBalanceInfo ? 106 : 78;
+        let diagnosticColor = colors.primary;
+        let commitmentLine = 'Comprometimento da Renda: cadastre suas receitas no período para ativar o diagnóstico de comprometimento.';
+        if (totalIncome > 0) {
+            const commitmentRatio = grandTotal / totalIncome;
+            const commitmentPct = commitmentRatio * 100;
+            let statusText = 'Equilibrado';
+            if (commitmentPct <= 70) {
+                diagnosticColor = colors.success;
+                statusText = 'Equilibrado';
+            }
+            else if (commitmentPct <= 90) {
+                diagnosticColor = colors.warning;
+                statusText = 'Atenção — margem reduzida';
+            }
+            else {
+                diagnosticColor = colors.danger;
+                statusText = 'Alerta — comprometimento elevado';
+            }
+            commitmentLine = `Comprometimento da Renda: ${this.formatPercent(commitmentRatio)} (${statusText})`;
+        }
+        doc
+            .roundedRect(margin, currentY, contentWidth, boxHeight, 6)
+            .fill('#F8FAFC');
+        doc
+            .roundedRect(margin, currentY, contentWidth, boxHeight, 6)
+            .lineWidth(1)
+            .strokeColor(colors.border)
+            .stroke();
+        doc
+            .roundedRect(margin, currentY, 4, boxHeight, 4)
+            .fill(diagnosticColor);
+        doc.rect(margin + 2, currentY, 2, boxHeight).fill(diagnosticColor);
+        doc
+            .font('Helvetica-Bold')
+            .fontSize(11)
+            .fillColor(colors.dark)
+            .text('Raio-X Consultivo do Período', margin + 14, currentY + 10);
+        doc
+            .font('Helvetica-Bold')
+            .fontSize(9.5)
+            .fillColor(totalIncome > 0 ? diagnosticColor : colors.gray)
+            .text(commitmentLine, margin + 14, currentY + 27, {
+            width: contentWidth - 28,
+        });
+        if (grandTotal > 0) {
+            doc
+                .font('Helvetica')
+                .fontSize(9)
+                .fillColor(colors.dark)
+                .text(`Perfil das Saídas: Recorrentes ${this.formatPercent(recurrentTotal / grandTotal)}  |  Parceladas ${this.formatPercent(installmentTotal / grandTotal)}  |  Avulsas ${this.formatPercent(singleTotal / grandTotal)}`, margin + 14, currentY + 43, { width: contentWidth - 28 });
+            if (sortedCategories.length > 0) {
+                const [topCatName, topCatVal] = sortedCategories[0];
+                doc
+                    .font('Helvetica')
+                    .fontSize(9)
+                    .fillColor(colors.gray)
+                    .text(`Maior concentração: ${topCatName} (${this.formatPercent(topCatVal / grandTotal)} — ${formatCurrency(topCatVal)})`, margin + 14, currentY + 58, { width: contentWidth - 28 });
+            }
+        }
+        else {
+            doc
+                .font('Helvetica')
+                .fontSize(9)
+                .fillColor(colors.gray)
+                .text('Perfil das Saídas: nenhuma despesa registrada no período selecionado.', margin + 14, currentY + 43, { width: contentWidth - 28 });
+        }
+        if (hasBalanceInfo) {
+            const balanceParts = [];
+            if (firstConfig && (firstConfig.openingBalance !== 0 || firstConfig.rolloverAction)) {
+                const confirmedBy = firstConfig.rolloverConfirmedBy?.name
+                    ? ` (virada por ${firstConfig.rolloverConfirmedBy.name})`
+                    : '';
+                balanceParts.push(`Saldo de abertura: ${formatCurrency(firstConfig.openingBalance)}${confirmedBy}`);
+            }
+            if (balanceAdjustments.length > 0) {
+                const latestAdj = balanceAdjustments[0];
+                const sign = latestAdj.deltaAmount >= 0 ? '+' : '';
+                const author = latestAdj.createdBy?.name || 'Participante';
+                const rawNotes = latestAdj.notes?.trim() || '';
+                const notesSuffix = rawNotes
+                    ? ` — ${rawNotes.length > 35 ? `${rawNotes.substring(0, 35)}...` : rawNotes}`
+                    : '';
+                balanceParts.push(`Último ajuste manual: ${sign}${formatCurrency(latestAdj.deltaAmount)} (Saldo ${formatCurrency(latestAdj.newBalance)}) por ${author}${notesSuffix}`);
+            }
+            doc
+                .font('Helvetica')
+                .fontSize(8.5)
+                .fillColor(colors.primary)
+                .text(balanceParts.join('  |  '), margin + 14, currentY + 75, {
+                width: contentWidth - 28,
+            });
+        }
+        currentY += boxHeight + 18;
         if (totalInterest > 0 || totalDiscount > 0) {
+            if (currentY > 680) {
+                doc.addPage();
+                currentY = margin;
+            }
             doc
                 .font('Helvetica-Bold')
                 .fontSize(12)
@@ -285,16 +481,6 @@ let ReportsService = class ReportsService {
             .fillColor(colors.dark)
             .text('Distribuição de Gastos por Categoria', margin, currentY);
         currentY += 25;
-        const categoryTotals = {};
-        for (const item of paymentItems) {
-            const catName = item.expense.category.name;
-            categoryTotals[catName] =
-                (categoryTotals[catName] || 0) +
-                    (item.status === client_1.PaymentStatus.PAID
-                        ? item.paidAmount || item.expectedAmount
-                        : item.expectedAmount);
-        }
-        const sortedCategories = Object.entries(categoryTotals).sort((a, b) => b[1] - a[1]);
         if (sortedCategories.length === 0) {
             doc
                 .font('Helvetica')
@@ -310,7 +496,7 @@ let ReportsService = class ReportsService {
                     currentY = margin + 20;
                 }
                 const percentage = grandTotal > 0 ? total / grandTotal : 0;
-                const barMaxWidth = contentWidth - 210;
+                const barMaxWidth = contentWidth - 255;
                 const barWidth = percentage * barMaxWidth;
                 let displayCatName = catName;
                 if (displayCatName.length > 18)
@@ -330,9 +516,53 @@ let ReportsService = class ReportsService {
                 }
                 doc
                     .font('Helvetica')
-                    .fontSize(10)
+                    .fontSize(9.5)
                     .fillColor(colors.gray)
-                    .text(formatCurrency(total), margin + 130 + barMaxWidth + 10, currentY + 3, { width: 70, align: 'right' });
+                    .text(`${formatCurrency(total)} (${this.formatPercent(percentage)})`, margin + 130 + barMaxWidth + 10, currentY + 3, { width: 115, align: 'right' });
+                currentY += 28;
+            }
+        }
+        if (sortedIncomeCategories.length > 0) {
+            currentY += 10;
+            if (currentY > 680) {
+                doc.addPage();
+                currentY = margin;
+            }
+            doc
+                .font('Helvetica-Bold')
+                .fontSize(14)
+                .fillColor(colors.dark)
+                .text('Origem das Entradas por Categoria', margin, currentY);
+            currentY += 25;
+            for (const [catName, total] of sortedIncomeCategories) {
+                if (currentY > 700) {
+                    doc.addPage();
+                    currentY = margin + 20;
+                }
+                const percentage = totalIncome > 0 ? total / totalIncome : 0;
+                const barMaxWidth = contentWidth - 255;
+                const barWidth = percentage * barMaxWidth;
+                let displayCatName = catName;
+                if (displayCatName.length > 18)
+                    displayCatName = displayCatName.substring(0, 18) + '...';
+                doc
+                    .font('Helvetica-Bold')
+                    .fontSize(10)
+                    .fillColor(colors.dark)
+                    .text(displayCatName, margin, currentY + 3);
+                doc
+                    .roundedRect(margin + 130, currentY + 4, barMaxWidth, 10, 5)
+                    .fill(colors.successLight);
+                if (barWidth > 0) {
+                    doc
+                        .roundedRect(margin + 130, currentY + 4, Math.max(barWidth, 10), 10, 5)
+                        .fill(colors.success);
+                }
+                doc
+                    .font('Helvetica')
+                    .fontSize(9.5)
+                    .fillColor(colors.gray)
+                    .text(`${formatCurrency(total)} (${this.formatPercent(percentage)})`, margin + 130 + barMaxWidth + 10, currentY + 3, { width: 115, align: 'right' });
                 currentY += 28;
             }
         }
@@ -343,7 +573,7 @@ let ReportsService = class ReportsService {
                 .font('Helvetica-Bold')
                 .fontSize(14)
                 .fillColor(colors.dark)
-                .text('Proporção de Pagamentos por Familiar', margin, currentY);
+                .text('Divisão de Pagamentos por Participante', margin, currentY);
             currentY += 25;
             const userTotals = {};
             let totalPaidByUsers = 0;
@@ -398,7 +628,7 @@ let ReportsService = class ReportsService {
                 let legendY = currentY;
                 for (let i = 0; i < sortedUsers.length; i++) {
                     const [uName, uTotal] = sortedUsers[i];
-                    const pct = (uTotal / totalPaidByUsers) * 100;
+                    const pctStr = this.formatPercent(uTotal / totalPaidByUsers);
                     if (legendX > margin + contentWidth - 120) {
                         legendX = margin;
                         legendY += 20;
@@ -415,7 +645,7 @@ let ReportsService = class ReportsService {
                         .font('Helvetica')
                         .fontSize(9)
                         .fillColor(colors.gray)
-                        .text(` ${formatCurrency(uTotal)} (${pct.toFixed(1)}%)`);
+                        .text(` ${formatCurrency(uTotal)} (${pctStr})`);
                     legendX += 160;
                 }
                 currentY = legendY + 40;
@@ -447,7 +677,7 @@ let ReportsService = class ReportsService {
                 .fillColor('#FFFFFF')
                 .text('Vencimento', cols.date + 10, currentY + 8)
                 .text('Descrição', cols.desc, currentY + 8)
-                .text('Membro / Pagador', cols.payer, currentY + 8)
+                .text('Participante', cols.payer, currentY + 8)
                 .text('Categoria', cols.cat, currentY + 8)
                 .text('Status', cols.status, currentY + 8)
                 .text('Valor (R$)', cols.val, currentY + 8);
@@ -619,7 +849,7 @@ let ReportsService = class ReportsService {
                         .fillColor('#FFFFFF')
                         .text('Data Prev.', cols.date + 8, currentY + 7)
                         .text('Descrição', cols.desc, currentY + 7)
-                        .text('Recebido Por', cols.payer, currentY + 7)
+                        .text('Participante', cols.payer, currentY + 7)
                         .text('Categoria', cols.cat, currentY + 7)
                         .text('Status', cols.status, currentY + 7)
                         .text('Valor (R$)', cols.val, currentY + 7);
@@ -826,7 +1056,7 @@ let ReportsService = class ReportsService {
             const diffBrl = diffCents !== 0
                 ? (diffCents / 100).toFixed(2).replace('.', ',')
                 : '0,00';
-            const installmentStr = `${item.installmentNumber}/${item.totalInstallments}`;
+            const installmentStr = this.formatInstallmentLabel(item.expense.type, item.installmentNumber, item.totalInstallments);
             unifiedRows.push({
                 sortDate: dueStr,
                 line: [
@@ -834,7 +1064,7 @@ let ReportsService = class ReportsService {
                     escapeCsv(dueStr),
                     escapeCsv(item.expense.title),
                     escapeCsv(item.expense.category.name),
-                    escapeCsv(item.expense.type),
+                    escapeCsv(this.formatTypeLabel(item.expense.type)),
                     escapeCsv(installmentStr),
                     escapeCsv(expectedBrl),
                     escapeCsv(item.status === client_1.PaymentStatus.PAID ? 'PAGO' : 'PENDENTE'),
@@ -863,7 +1093,7 @@ let ReportsService = class ReportsService {
             const diffBrl = diffCents !== 0
                 ? (diffCents / 100).toFixed(2).replace('.', ',')
                 : '0,00';
-            const installmentStr = `${item.installmentNumber}/${item.totalInstallments}`;
+            const installmentStr = this.formatInstallmentLabel(item.income.type, item.installmentNumber, item.totalInstallments);
             unifiedRows.push({
                 sortDate: dueStr,
                 line: [
@@ -871,7 +1101,7 @@ let ReportsService = class ReportsService {
                     escapeCsv(dueStr),
                     escapeCsv(item.income.title),
                     escapeCsv(item.income.category.name),
-                    escapeCsv(item.income.type),
+                    escapeCsv(this.formatTypeLabel(item.income.type)),
                     escapeCsv(installmentStr),
                     escapeCsv(expectedBrl),
                     escapeCsv(item.status === client_1.IncomeStatus.RECEIVED ? 'RECEBIDO' : 'PENDENTE'),
