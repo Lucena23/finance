@@ -19,6 +19,7 @@ const family_scope_decorator_1 = require("../common/decorators/family-scope.deco
 const plan_decorators_1 = require("../plan/plan.decorators");
 const query_income_items_dto_1 = require("./dto/query-income-items.dto");
 const receive_income_item_dto_1 = require("./dto/receive-income-item.dto");
+const skip_income_item_dto_1 = require("./dto/skip-income-item.dto");
 const update_income_item_dto_1 = require("./dto/update-income-item.dto");
 const income_service_1 = require("./income.service");
 let IncomeItemController = class IncomeItemController {
@@ -33,6 +34,12 @@ let IncomeItemController = class IncomeItemController {
     }
     undoReceive(scope, user, id) {
         return this.incomeService.undoReceive(scope.familyAccountId, id, user.role);
+    }
+    skip(scope, user, id, dto) {
+        return this.incomeService.skipItem(scope.familyAccountId, id, user.userId, dto.reason, user.role);
+    }
+    restoreSkipped(scope, user, id) {
+        return this.incomeService.restoreSkippedItem(scope.familyAccountId, id, user.role);
     }
     updateItem(scope, user, id, dto) {
         return this.incomeService.updateItem(scope.familyAccountId, id, dto, user.role);
@@ -68,6 +75,27 @@ __decorate([
     __metadata("design:paramtypes", [Object, Object, String]),
     __metadata("design:returntype", Promise)
 ], IncomeItemController.prototype, "undoReceive", null);
+__decorate([
+    (0, plan_decorators_1.MemberWriteRequiresPlan)(),
+    (0, common_1.Patch)(':id/skip'),
+    __param(0, (0, family_scope_decorator_1.FamilyScopeParam)()),
+    __param(1, (0, current_user_decorator_1.CurrentUser)()),
+    __param(2, (0, common_1.Param)('id')),
+    __param(3, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, Object, String, skip_income_item_dto_1.SkipIncomeItemDto]),
+    __metadata("design:returntype", Promise)
+], IncomeItemController.prototype, "skip", null);
+__decorate([
+    (0, plan_decorators_1.MemberWriteRequiresPlan)(),
+    (0, common_1.Patch)(':id/restore'),
+    __param(0, (0, family_scope_decorator_1.FamilyScopeParam)()),
+    __param(1, (0, current_user_decorator_1.CurrentUser)()),
+    __param(2, (0, common_1.Param)('id')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, Object, String]),
+    __metadata("design:returntype", Promise)
+], IncomeItemController.prototype, "restoreSkipped", null);
 __decorate([
     (0, plan_decorators_1.MemberWriteRequiresPlan)(),
     (0, common_1.Patch)(':id'),

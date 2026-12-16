@@ -75,6 +75,7 @@ export function Header(): JSX.Element {
         >
           {items.map((item) => {
             const Icon = item.icon;
+            const isPayments = item.to === '/queue';
             return (
               <NavLink
                 key={item.to}
@@ -84,9 +85,13 @@ export function Header(): JSX.Element {
                   cn(
                     'flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition-colors',
                     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400',
-                    isActive
-                      ? 'bg-slate-800 text-slate-50'
-                      : 'text-slate-400 hover:bg-slate-800 hover:text-slate-50',
+                    isPayments
+                      ? isActive
+                        ? 'border border-emerald-500/50 bg-[#06777F]/25 text-emerald-300 font-semibold'
+                        : 'border border-[#06777F]/35 bg-[#06777F]/10 text-teal-200 hover:bg-[#06777F]/20 hover:text-white'
+                      : isActive
+                        ? 'bg-slate-800 text-slate-50'
+                        : 'text-slate-400 hover:bg-slate-800 hover:text-slate-50',
                   )
                 }
               >

@@ -266,6 +266,7 @@ export class DashboardService {
     const items = await this.prisma.paymentItem.findMany({
       where: {
         dueDate: { gte: monthStart, lte: monthEnd },
+        status: { in: [PaymentStatus.PENDING, PaymentStatus.PAID] },
         expense: { familyAccountId },
         OR: [
           { expense: { deletedAt: null } },
@@ -362,6 +363,7 @@ export class DashboardService {
       this.prisma.paymentItem.findMany({
         where: {
           dueDate: { gte: yearStart, lte: yearEnd },
+          status: { in: [PaymentStatus.PENDING, PaymentStatus.PAID] },
           expense: { familyAccountId },
           OR: [
             { expense: { deletedAt: null } },
@@ -378,6 +380,7 @@ export class DashboardService {
       this.prisma.incomeItem.findMany({
         where: {
           dueDate: { gte: yearStart, lte: yearEnd },
+          status: { in: [IncomeStatus.PENDING, IncomeStatus.RECEIVED] },
           income: { familyAccountId },
           OR: [
             { income: { deletedAt: null } },

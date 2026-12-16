@@ -15,6 +15,7 @@ import { FamilyScope } from '../common/interceptors/family-scope.interceptor';
 import { MemberWriteRequiresPlan } from '../plan/plan.decorators';
 import { QueryIncomeItemsDto } from './dto/query-income-items.dto';
 import { ReceiveIncomeItemDto } from './dto/receive-income-item.dto';
+import { SkipIncomeItemDto } from './dto/skip-income-item.dto';
 import { UpdateIncomeItemDto } from './dto/update-income-item.dto';
 import {
   IncomeItemWithDetails,
@@ -62,6 +63,37 @@ export class IncomeItemController {
     @Param('id') id: string,
   ): Promise<IncomeItem> {
     return this.incomeService.undoReceive(
+      scope.familyAccountId,
+      id,
+      user.role,
+    );
+  }
+
+  @MemberWriteRequiresPlan()
+  @Patch(':id/skip')
+  skip(
+    @FamilyScopeParam() scope: FamilyScope,
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('id') id: string,
+    @Body() dto: SkipIncomeItemDto,
+  ): Promise<IncomeItem> {
+    return this.incomeService.skipItem(
+      scope.familyAccountId,
+      id,
+      user.userId,
+      dto.reason,
+      user.role,
+    );
+  }
+
+  @MemberWriteRequiresPlan()
+  @Patch(':id/restore')
+  restoreSkipped(
+    @FamilyScopeParam() scope: FamilyScope,
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('id') id: string,
+  ): Promise<IncomeItem> {
+    return this.incomeService.restoreSkippedItem(
       scope.familyAccountId,
       id,
       user.role,

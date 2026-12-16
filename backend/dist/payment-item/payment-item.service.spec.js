@@ -213,6 +213,26 @@ describe('PaymentItemService — fila e quitação inteligente', () => {
                 paidAt: '2026-09-20T12:00:00.000Z',
             })).rejects.toBeInstanceOf(common_1.NotFoundException);
         });
+        it('skip e restoreSkipped dispensam pontualmente no mês e restauram com auditoria', async () => {
+            prisma.paymentItem.findFirst.mockResolvedValueOnce(makeItem());
+            prisma.paymentItem.update.mockResolvedValueOnce(makeItem({
+                status: client_1.PaymentStatus.SKIPPED,
+                skippedById: 'user-1',
+                skippedReason: 'Não utilizado em dezembro',
+            }));
+            const skipped = await service.skip('fam-1', 'item-1', 'user-1', 'Não utilizado em dezembro');
+            expect(skipped.status).toBe(client_1.PaymentStatus.SKIPPED);
+            prisma.paymentItem.findFirst.mockResolvedValueOnce(makeItem({ status: client_1.PaymentStatus.SKIPPED }));
+            prisma.paymentItem.update.mockResolvedValueOnce(makeItem({
+                status: client_1.PaymentStatus.PENDING,
+                skippedById: null,
+                skippedReason: null,
+            }));
+            const restored = await service.restoreSkipped('fam-1', 'item-1');
+            expect(restored.status).toBe(client_1.PaymentStatus.PENDING);
+            prisma.paymentItem.findFirst.mockResolvedValueOnce(makeItem({ status: client_1.PaymentStatus.PAID }));
+            await expect(service.skip('fam-1', 'item-1', 'user-1')).rejects.toBeInstanceOf(common_1.BadRequestException);
+        });
     });
 });
 //# sourceMappingURL=payment-item.service.spec.js.map

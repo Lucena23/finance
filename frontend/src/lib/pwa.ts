@@ -156,7 +156,16 @@ export async function getReadyServiceWorker(): Promise<ServiceWorkerRegistration
   }
 
   try {
-    return await navigator.serviceWorker.ready;
+    const existing = await navigator.serviceWorker.getRegistration();
+    if (!existing) {
+      return null;
+    }
+
+    const timeoutPromise = new Promise<null>((resolve) => {
+      window.setTimeout(() => resolve(null), 800);
+    });
+
+    return await Promise.race([navigator.serviceWorker.ready, timeoutPromise]);
   } catch {
     return null;
   }

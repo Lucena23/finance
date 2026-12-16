@@ -14,12 +14,14 @@ import { AuthenticatedUser } from '../auth/jwt.strategy';
 import { PayItemDto } from './dto/pay-item.dto';
 import { QueryHistoryDto } from './dto/query-history.dto';
 import { QueryPaymentItemsDto } from './dto/query-payment-items.dto';
+import { SkipPaymentItemDto } from './dto/skip-payment-item.dto';
 import { UpdatePaymentItemDto } from './dto/update-payment-item.dto';
 import {
   PaginatedHistory,
   PaymentItemService,
   PaymentItemWithPayer,
   PaymentQueue,
+  SkippedPaymentItemWithDetails,
 } from './payment-item.service';
 import { PaymentItem } from '@prisma/client';
 import { MemberWriteRequiresPlan } from '../plan/plan.decorators';
@@ -64,6 +66,17 @@ export class PaymentItemController {
   }
 
   /**
+   * Lista itens dispensados pontualmente (SKIPPED) no mês/ano informado.
+   */
+  @Get('skipped')
+  getSkipped(
+    @FamilyScopeParam() scope: FamilyScope,
+    @Query() query: QueryPaymentItemsDto,
+  ): Promise<SkippedPaymentItemWithDetails[]> {
+    return this.paymentItemService.getSkipped(scope.familyAccountId, query);
+  }
+
+  /**
    * Quita um PaymentItem (RN-07 — TAREFA 25).
    * Acessível a ADMIN e MEMBER (RN-03): qualquer membro pode registrar baixa.
    *
@@ -97,6 +110,37 @@ export class PaymentItemController {
     @Param('id') id: string,
   ): Promise<PaymentItem> {
     return this.paymentItemService.undoPay(scope.familyAccountId, id);
+  }
+
+  /**
+   * Dispensa/remove pontualmente um PaymentItem apenas no mês corrente (SKIPPED).
+   */
+  @MemberWriteRequiresPlan()
+  @Patch(':id/skip')
+  skip(
+    @FamilyScopeParam() scope: FamilyScope,
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('id') id: string,
+    @Body() dto: SkipPaymentItemDto,
+  ): Promise<PaymentItem> {
+    return this.paymentItemService.skip(
+      scope.familyAccountId,
+      id,
+      user.userId,
+      dto.reason,
+    );
+  }
+
+  /**
+   * Restaura um PaymentItem previamente dispensado (SKIPPED) para PENDING.
+   */
+  @MemberWriteRequiresPlan()
+  @Patch(':id/restore')
+  restoreSkipped(
+    @FamilyScopeParam() scope: FamilyScope,
+    @Param('id') id: string,
+  ): Promise<PaymentItem> {
+    return this.paymentItemService.restoreSkipped(scope.familyAccountId, id);
   }
 
   /**

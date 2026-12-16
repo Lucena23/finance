@@ -66,6 +66,7 @@ let ReportsService = class ReportsService {
             this.prisma.paymentItem.findMany({
                 where: {
                     dueDate: { gte: startDate, lte: endDate },
+                    status: { in: [client_1.PaymentStatus.PENDING, client_1.PaymentStatus.PAID] },
                     expense: { familyAccountId: familyId },
                     OR: [
                         { expense: { deletedAt: null } },
@@ -81,6 +82,7 @@ let ReportsService = class ReportsService {
             this.prisma.incomeItem.findMany({
                 where: {
                     dueDate: { gte: startDate, lte: endDate },
+                    status: { in: [client_1.IncomeStatus.PENDING, client_1.IncomeStatus.RECEIVED] },
                     income: { familyAccountId: familyId },
                     OR: [
                         { income: { deletedAt: null } },
@@ -741,6 +743,7 @@ let ReportsService = class ReportsService {
         const [expenseItems, incomeItems] = await Promise.all([
             this.prisma.paymentItem.findMany({
                 where: {
+                    status: { in: [client_1.PaymentStatus.PENDING, client_1.PaymentStatus.PAID] },
                     expense: { familyAccountId },
                     OR: [
                         { expense: { deletedAt: null } },
@@ -762,6 +765,7 @@ let ReportsService = class ReportsService {
             }),
             this.prisma.incomeItem.findMany({
                 where: {
+                    status: { in: [client_1.IncomeStatus.PENDING, client_1.IncomeStatus.RECEIVED] },
                     income: { familyAccountId },
                     OR: [
                         { income: { deletedAt: null } },

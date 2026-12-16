@@ -40,6 +40,7 @@ export function BottomNav(): JSX.Element {
       <ul className="mx-auto flex max-w-lg items-stretch justify-around">
         {items.map((item) => {
           const Icon = item.icon;
+          const isPayments = item.to === '/queue';
 
           return (
             <li key={item.to} className="min-w-0 flex-1">
@@ -50,9 +51,13 @@ export function BottomNav(): JSX.Element {
                   cn(
                     'relative flex min-h-[52px] flex-col items-center justify-center gap-1 px-2 py-2 text-[11px] font-medium transition-colors',
                     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset',
-                    isActive
-                      ? 'text-primary font-semibold'
-                      : 'text-muted-foreground hover:text-foreground',
+                    isPayments
+                      ? isActive
+                        ? 'text-emerald-300 font-semibold'
+                        : 'text-teal-300/90 hover:text-emerald-300'
+                      : isActive
+                        ? 'text-primary font-semibold'
+                        : 'text-muted-foreground hover:text-foreground',
                   )
                 }
               >
@@ -61,7 +66,10 @@ export function BottomNav(): JSX.Element {
                     {isActive && (
                       <span
                         aria-hidden="true"
-                        className="bg-primary absolute top-0 h-0.5 w-8 rounded-full"
+                        className={cn(
+                          'absolute top-0 h-0.5 w-8 rounded-full',
+                          isPayments ? 'bg-emerald-400' : 'bg-primary',
+                        )}
                       />
                     )}
                     <Icon

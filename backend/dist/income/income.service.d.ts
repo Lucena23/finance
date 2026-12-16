@@ -33,10 +33,17 @@ export type IncomeItemWithDetails = IncomeItem & {
         initials: string;
         avatarColor: string;
     } | null;
+    skippedBy?: {
+        id: string;
+        name: string;
+        initials: string;
+        avatarColor: string;
+    } | null;
 };
 export interface MonthlyIncomeItems {
     pending: IncomeItemWithDetails[];
     received: IncomeItemWithDetails[];
+    skipped: IncomeItemWithDetails[];
 }
 export declare class IncomeService {
     private readonly prisma;
@@ -53,6 +60,8 @@ export declare class IncomeService {
     receive(familyAccountId: string, id: string, receivedById: string, dto: ReceiveIncomeItemDto, userRole?: Role): Promise<IncomeItemWithDetails>;
     undoReceive(familyAccountId: string, id: string, userRole?: Role): Promise<IncomeItem>;
     updateItem(familyAccountId: string, id: string, dto: UpdateIncomeItemDto, userRole?: Role): Promise<IncomeItem>;
+    skipItem(familyAccountId: string, id: string, skippedById: string, reason?: string, userRole?: Role): Promise<IncomeItem>;
+    restoreSkippedItem(familyAccountId: string, id: string, userRole?: Role): Promise<IncomeItem>;
     private buildIncomeItems;
     private assertIncomeCategoryInScope;
     private findOneOrFail;

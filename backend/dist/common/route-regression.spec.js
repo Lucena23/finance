@@ -101,8 +101,11 @@ const EXPECTED_ROUTES = {
     PaymentItemController: [
         'GET /payment-items/history',
         'GET /payment-items/queue',
+        'GET /payment-items/skipped',
         'PATCH /payment-items/:id',
         'PATCH /payment-items/:id/pay',
+        'PATCH /payment-items/:id/restore',
+        'PATCH /payment-items/:id/skip',
         'PATCH /payment-items/:id/undo-pay',
     ],
     DashboardController: [
@@ -160,6 +163,8 @@ const EXPECTED_ROUTES = {
         'GET /income-items/month',
         'PATCH /income-items/:id',
         'PATCH /income-items/:id/receive',
+        'PATCH /income-items/:id/restore',
+        'PATCH /income-items/:id/skip',
         'PATCH /income-items/:id/undo-receive',
     ],
     BalanceController: [

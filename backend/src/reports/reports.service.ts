@@ -33,6 +33,7 @@ export class ReportsService {
       this.prisma.paymentItem.findMany({
         where: {
           dueDate: { gte: startDate, lte: endDate },
+          status: { in: [PaymentStatus.PENDING, PaymentStatus.PAID] },
           expense: { familyAccountId: familyId },
           OR: [
             { expense: { deletedAt: null } },
@@ -48,6 +49,7 @@ export class ReportsService {
       this.prisma.incomeItem.findMany({
         where: {
           dueDate: { gte: startDate, lte: endDate },
+          status: { in: [IncomeStatus.PENDING, IncomeStatus.RECEIVED] },
           income: { familyAccountId: familyId },
           OR: [
             { income: { deletedAt: null } },
@@ -937,6 +939,7 @@ export class ReportsService {
     const [expenseItems, incomeItems] = await Promise.all([
       this.prisma.paymentItem.findMany({
         where: {
+          status: { in: [PaymentStatus.PENDING, PaymentStatus.PAID] },
           expense: { familyAccountId },
           OR: [
             { expense: { deletedAt: null } },
@@ -958,6 +961,7 @@ export class ReportsService {
       }),
       this.prisma.incomeItem.findMany({
         where: {
+          status: { in: [IncomeStatus.PENDING, IncomeStatus.RECEIVED] },
           income: { familyAccountId },
           OR: [
             { income: { deletedAt: null } },

@@ -283,4 +283,48 @@ describe('IncomeService — receitas, parcelas, recorrência e recebimentos', ()
       NotFoundException,
     );
   });
+
+  it('skipItem e restoreSkippedItem dispensam apenas o item do mês e restauram com auditoria', async () => {
+    prisma.incomeItem.findFirst.mockResolvedValueOnce({
+      id: 'item-skip-1',
+      status: IncomeStatus.PENDING,
+    });
+    prisma.incomeItem.update.mockResolvedValueOnce({
+      id: 'item-skip-1',
+      status: IncomeStatus.SKIPPED,
+      skippedById: 'user-1',
+      skippedReason: 'Mês sem comissão',
+    });
+
+    const skipped = await service.skipItem(
+      'fam-1',
+      'item-skip-1',
+      'user-1',
+      'Mês sem comissão',
+    );
+    expect(skipped.status).toBe(IncomeStatus.SKIPPED);
+
+    prisma.incomeItem.findFirst.mockResolvedValueOnce({
+      id: 'item-skip-1',
+      status: IncomeStatus.SKIPPED,
+    });
+    prisma.incomeItem.update.mockResolvedValueOnce({
+      id: 'item-skip-1',
+      status: IncomeStatus.PENDING,
+      skippedAt: null,
+      skippedById: null,
+      skippedReason: null,
+    });
+
+    const restored = await service.restoreSkippedItem('fam-1', 'item-skip-1');
+    expect(restored.status).toBe(IncomeStatus.PENDING);
+
+    prisma.incomeItem.findFirst.mockResolvedValueOnce({
+      id: 'item-paid-1',
+      status: IncomeStatus.RECEIVED,
+    });
+    await expect(
+      service.skipItem('fam-1', 'item-paid-1', 'user-1'),
+    ).rejects.toBeInstanceOf(BadRequestException);
+  });
 });

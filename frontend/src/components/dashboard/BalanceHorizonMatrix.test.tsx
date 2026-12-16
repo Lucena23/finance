@@ -88,6 +88,8 @@ describe('BalanceHorizonMatrix', () => {
 
     const negCell = screen.getByTestId('horizon-cell-2026-12-05');
     expect(negCell).toBeInTheDocument();
+    expect(negCell.textContent).toContain('R$');
+    expect(negCell.textContent).not.toContain('k');
 
     await user.click(negCell);
 

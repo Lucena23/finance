@@ -54,12 +54,19 @@ export type IncomeItemWithDetails = IncomeItem & {
     initials: string;
     avatarColor: string;
   } | null;
+  skippedBy?: {
+    id: string;
+    name: string;
+    initials: string;
+    avatarColor: string;
+  } | null;
 };
 
-/** Agrupamento mensal de recebimentos pendentes e confirmados. */
+/** Agrupamento mensal de recebimentos pendentes, confirmados e dispensados. */
 export interface MonthlyIncomeItems {
   pending: IncomeItemWithDetails[];
   received: IncomeItemWithDetails[];
+  skipped: IncomeItemWithDetails[];
 }
 
 /**
@@ -360,9 +367,12 @@ export class IncomeService {
       receivedBy: {
         select: { id: true, name: true, initials: true, avatarColor: true },
       },
+      skippedBy: {
+        select: { id: true, name: true, initials: true, avatarColor: true },
+      },
     } as const;
 
-    const [pending, received] = await this.prisma.$transaction([
+    const [pending, received, skipped] = await this.prisma.$transaction([
       this.prisma.incomeItem.findMany({
         where: {
           status: IncomeStatus.PENDING,
@@ -381,9 +391,18 @@ export class IncomeService {
         include: itemInclude,
         orderBy: { receivedAt: 'desc' },
       }),
+      this.prisma.incomeItem.findMany({
+        where: {
+          status: IncomeStatus.SKIPPED,
+          dueDate: { gte: monthStart, lte: monthEnd },
+          income: { familyAccountId, deletedAt: null },
+        },
+        include: itemInclude,
+        orderBy: { skippedAt: 'desc' },
+      }),
     ]);
 
-    return { pending, received };
+    return { pending, received, skipped };
   }
 
   /**
@@ -402,8 +421,12 @@ export class IncomeService {
 
     const item = await this.findItemInScope(familyAccountId, id);
 
-    if (item.status === IncomeStatus.RECEIVED) {
-      throw new BadRequestException('Este recebimento já foi confirmado.');
+    if (item.status !== IncomeStatus.PENDING) {
+      throw new BadRequestException(
+        item.status === IncomeStatus.RECEIVED
+          ? 'Este recebimento já foi confirmado.'
+          : 'Este recebimento foi dispensado neste mês. Restaure-o antes de confirmar.',
+      );
     }
 
     const receivedAt = dto.receivedAt
@@ -516,9 +539,11 @@ export class IncomeService {
 
     const item = await this.findItemInScope(familyAccountId, id);
 
-    if (item.status === IncomeStatus.RECEIVED) {
+    if (item.status !== IncomeStatus.PENDING) {
       throw new BadRequestException(
-        'Não é possível editar um recebimento já confirmado.',
+        item.status === IncomeStatus.RECEIVED
+          ? 'Não é possível editar um recebimento já confirmado.'
+          : 'Não é possível editar um recebimento dispensado.',
       );
     }
 
@@ -532,6 +557,72 @@ export class IncomeService {
           ? { dueDate: this.parseDateOnly(dto.dueDate, 'dueDate inválido.') }
           : {}),
         ...(dto.notes !== undefined ? { notes: dto.notes.trim() } : {}),
+      },
+    });
+  }
+
+  /**
+   * Dispensa pontualmente um IncomeItem PENDING apenas no mês (SKIPPED).
+   */
+  async skipItem(
+    familyAccountId: string,
+    id: string,
+    skippedById: string,
+    reason?: string,
+    userRole?: Role,
+  ): Promise<IncomeItem> {
+    if (this.planService && userRole) {
+      await this.planService.assertMemberCanWrite(familyAccountId, userRole);
+    }
+
+    const item = await this.findItemInScope(familyAccountId, id);
+
+    if (item.status !== IncomeStatus.PENDING) {
+      throw new BadRequestException(
+        item.status === IncomeStatus.RECEIVED
+          ? 'Não é possível dispensar um recebimento já confirmado.'
+          : 'Este recebimento já foi dispensado neste mês.',
+      );
+    }
+
+    return this.prisma.incomeItem.update({
+      where: { id },
+      data: {
+        status: IncomeStatus.SKIPPED,
+        skippedAt: new Date(),
+        skippedById,
+        skippedReason: reason?.trim() ? reason.trim() : null,
+      },
+    });
+  }
+
+  /**
+   * Restaura um IncomeItem previamente dispensado (SKIPPED) para PENDING.
+   */
+  async restoreSkippedItem(
+    familyAccountId: string,
+    id: string,
+    userRole?: Role,
+  ): Promise<IncomeItem> {
+    if (this.planService && userRole) {
+      await this.planService.assertMemberCanWrite(familyAccountId, userRole);
+    }
+
+    const item = await this.findItemInScope(familyAccountId, id);
+
+    if (item.status !== IncomeStatus.SKIPPED) {
+      throw new BadRequestException(
+        'Apenas recebimentos dispensados podem ser restaurados.',
+      );
+    }
+
+    return this.prisma.incomeItem.update({
+      where: { id },
+      data: {
+        status: IncomeStatus.PENDING,
+        skippedAt: null,
+        skippedById: null,
+        skippedReason: null,
       },
     });
   }

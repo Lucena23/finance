@@ -75,6 +75,7 @@ export type ExpenseRecurrenceStatus =
 export const PaymentStatus = {
   PENDING: 'PENDING',
   PAID: 'PAID',
+  SKIPPED: 'SKIPPED',
 } as const;
 export type PaymentStatus = (typeof PaymentStatus)[keyof typeof PaymentStatus];
 
@@ -113,6 +114,7 @@ export type IncomeRecurrenceStatus =
 export const IncomeStatus = {
   PENDING: 'PENDING',
   RECEIVED: 'RECEIVED',
+  SKIPPED: 'SKIPPED',
 } as const;
 export type IncomeStatus = (typeof IncomeStatus)[keyof typeof IncomeStatus];
 

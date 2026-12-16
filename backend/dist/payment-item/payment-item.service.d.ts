@@ -11,6 +11,26 @@ export type PaymentItemWithPayer = PaymentItem & {
         avatarColor: string;
     } | null;
 };
+export type SkippedPaymentItemWithDetails = PaymentItem & {
+    expense: {
+        id: string;
+        title: string;
+        categoryId: string;
+        type: string;
+        category: {
+            id: string;
+            name: string;
+            color: string;
+            icon: string;
+        };
+    };
+    skippedBy: {
+        id: string;
+        name: string;
+        initials: string;
+        avatarColor: string;
+    } | null;
+};
 export interface PaymentQueue {
     overdue: PaymentItemWithPayer[];
     currentMonth: PaymentItemWithPayer[];
@@ -29,6 +49,9 @@ export declare class PaymentItemService {
     pay(familyAccountId: string, id: string, paidById: string, dto: PayItemDto): Promise<PaymentItemWithPayer>;
     undoPay(familyAccountId: string, id: string): Promise<PaymentItem>;
     updateExpectedAmount(familyAccountId: string, id: string, dto: UpdatePaymentItemDto): Promise<PaymentItem>;
+    skip(familyAccountId: string, id: string, skippedById: string, reason?: string): Promise<PaymentItem>;
+    restoreSkipped(familyAccountId: string, id: string): Promise<PaymentItem>;
+    getSkipped(familyAccountId: string, query: QueryPaymentItemsDto): Promise<SkippedPaymentItemWithDetails[]>;
     getHistory(familyAccountId: string, query: QueryHistoryDto): Promise<PaginatedHistory>;
     private findItemInScope;
     private buildPaidAtRange;

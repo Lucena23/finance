@@ -7,28 +7,30 @@
 
 ## 1. Base concluída na v1.5.0
 - 🟩 **Etapa 0 — Isolamento & Banco Local:** Branch `feature/v1.5.0-receitas-ux-vendas` criada e MySQL Docker local (`localhost:3307`) sincronizado.
-- 🟩 **Etapa 1 — Backend Receitas, Saldo Auditável, Virada de Mês e Horizonte:** Schema aditivo, módulos `/incomes`, `/income-items`, `/balance` e testes Jest (13/13 suítes aprovadas na entrega).
+- 🟩 **Etapa 1 — Backend Receitas, Saldo Auditável, Virada de Mês e Horizonte:** Schema aditivo, módulos `/incomes`, `/income-items`, `/balance` e testes Jest.
 - 🟩 **Etapa 2 — Navegação Limpa em 4 Abas & Dark Mode:** `Resumo | Pagamentos | Lançamentos | Categorias`, `MonthCarousel` compacto, zero anúncios em contas Premium/Trial.
 - 🟩 **Etapa 3 — Telas Operacionais:** Categorias (`Saídas | Entradas`), Lançamentos unificados, Pagamentos com recebimento em 1 toque, ajuste de saldo auditável e Modal de Virada de Mês.
-- 🟩 **Etapa 4 — Visão Geral Estilo Pierre & Horizonte de Saldos:** Novo `SummaryCards`, matriz `BalanceHorizonMatrix` (3 e 6 meses), evolução com `Entradas`, PDF 2x2 e CSV unificado (`14/14` suítes backend, `9/9` arquivos frontend).
+- 🟩 **Etapa 4 — Visão Geral Estilo Pierre & Horizonte de Saldos:** Novo `SummaryCards`, matriz `BalanceHorizonMatrix` (3 e 6 meses), evolução com `Entradas`, PDF 2x2 e CSV unificado.
 - 🟩 **Kit de Identidade Digital Prosperaks:** Salvo em `docs/brand-kit/` na branch atual (implantação visual programada para ciclo posterior).
 - 🟩 **Massa Realista no Docker Local (`teste01`):** Conta `joanndersonlucena@hotmail.com` populada com Nov/2026–Jun/2027, Premium ativo no Docker e auditoria simulada.
 
 ---
 
-## 2. Rodada de Correções Visuais (Inspeção Desktop)
+## 2. Rodada de Correções Visuais e Melhorias (Inspeção Desktop)
 - 🟩 **Service Worker congelando CSS em desenvolvimento:** Desabilitado registro e realizada limpeza automática de SW/caches `aksurim-*` em `import.meta.env.DEV`; `CACHE_VERSION` elevado para `v3` excluindo `/src/`, `/@vite/`, `/node_modules/`.
 - 🟩 **Modal "Ajustar Saldo Real" (e "Virada de Mês") com corte/rolagem horizontal no PC:** Ajustado `DialogContent` para `sm:max-w-[500px] max-w-[calc(100vw-2rem)] overflow-x-hidden`, `<form className="min-w-0">` e `break-words` no histórico do último ajuste.
 - 🟩 **Widget IA-ksurim fora do lugar e translúcido na LoginPage e AppShell:** Retirado `<IaKsurimWidget isPublic />` de dentro do `<main>` flex na `LoginPage.tsx` e corrigido cache de CSS pelo Service Worker.
 - 🟩 **Campos de Data brancos no Modal "Emitir Relatório":** Aplicado `bg-background border-input text-foreground [color-scheme:dark]` nos inputs `report-start-date` e `report-end-date`.
-- 🟩 **Espaçamento no card de Entradas (`MonthlyIncomeList`):** Adicionado separador `·` entre categoria/data prevista e membro/data recebida.
+- 🟩 **Espaçamento no card de Entradas e formulário `Nova Receita`:** Adicionado separador `·` em `MonthlyIncomeList` e empilhados `Valor` e `Categoria de Entrada` em coluna única no `IncomeForm.tsx`.
+- 🟩 **Fix definitivo do Logout ("Sair do Sistema"):** Protegido `getReadyServiceWorker` em `pwa.ts` (verifica registration + timeout 800ms) e envolvido `logout()` no `AuthContext.tsx` em `try/finally` para limpar sessão imediatamente.
+- 🟩 **Horizonte de Saldos Diários em Reais legíveis (`R$ X.XXX`):** Substituída notação `"k"` por `R$ 5.630` / `-R$ 2.690` no `BalanceHorizonMatrix.tsx`.
+- 🟩 **[Ponto B Aprovado] Destaque sutil no menu `Pagamentos`:** Aplicado destaque ciano/esmeralda no `Header.tsx` (Desktop) e `BottomNav.tsx` (Mobile) sinalizando o centro de baixas e controle mensal.
+- 🟩 **[Ponto A Aprovado] Dispensar apenas neste mês (`SKIPPED`) vs. Excluir lançamento completo:** Schema + migration aditiva + rotas `/skip` e `/restore` no backend (`PaymentItem` e `IncomeItem`), blindagem em gráficos/relatórios, `SkipOrDeleteModal` e subseção recolhível **"Dispensadas neste mês"** com badge vermelho **"Excluída neste mês"**, motivo, autor e botão **Restaurar**.
 
 ---
 
-## 3. Pontos em Debate (Aguardando Decisão)
-- ⬜ **[EM DEBATE] Exclusão/baixa pontual no mês vs. todos os lançamentos futuros (tela Pagamentos):** Definir regra exata para dispensar/pular uma ocorrência específica do mês sem apagar a recorrência/parcelamento inteiro, mantendo rastreabilidade em subseção dedicada ou cancelada/dispensada.
-- ⬜ **[EM DEBATE] Identidade visual / destaque do menu "Pagamentos":** Definir se recebe cor de destaque sutil (ex.: ciano/esmeralda da marca no ícone ou pill ativo) mantendo harmonia no Dark Theme para ficar claro que ali é o centro de baixas e controle mensal.
-- ⬜ **Inspeção Desktop completa + Inspeção Mobile:** Validar todas as telas após as correções acima.
+## 3. Inspeções Pendentes
+- ⬜ **Inspeção Desktop completa + Inspeção Mobile:** Validar todas as telas (incluindo logout, `Nova Receita`, `Horizonte de Saldos` em `R$` e fluxo `Dispensar neste mês`) antes dos relatórios e Etapa 5.
 
 ---
 

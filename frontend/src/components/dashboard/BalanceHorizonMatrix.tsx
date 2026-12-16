@@ -48,23 +48,18 @@ const MONTH_SHORT: readonly string[] = [
 
 const PREVIEW_DAYS: readonly number[] = [19, 20, 21, 22, 23, 24, 25];
 
-function formatCompactBrl(cents: number): string {
-  const reais = cents / 100;
-  const absReais = Math.abs(reais);
-  const sign = reais < 0 ? '-' : '';
+const HORIZON_BRL_FORMATTER = new Intl.NumberFormat('pt-BR', {
+  style: 'currency',
+  currency: 'BRL',
+  minimumFractionDigits: 0,
+  maximumFractionDigits: 0,
+});
 
-  if (absReais >= 1000) {
-    const thousands = absReais / 1000;
-    const formatted =
-      thousands >= 100
-        ? thousands.toFixed(0)
-        : thousands >= 10
-          ? thousands.toFixed(1)
-          : thousands.toFixed(2);
-    return `${sign}${formatted.replace('.', ',')}k`;
+function formatWholeBrl(cents: number): string {
+  if (!Number.isFinite(cents)) {
+    return 'R$ 0';
   }
-
-  return `${sign}${Math.round(absReais)}`;
+  return HORIZON_BRL_FORMATTER.format(Math.round(cents / 100));
 }
 
 function formatBrDateFromIso(iso: string): string {
@@ -186,7 +181,7 @@ export function BalanceHorizonMatrix(): JSX.Element {
               {PREVIEW_DAYS.map((d) => (
                 <div key={d} className="contents">
                   <div className="rounded bg-emerald-500/20 py-1 text-emerald-300">
-                    {d}: +2,4k
+                    {d}: R$ 2.400
                   </div>
                   <div
                     className={cn(
@@ -196,10 +191,10 @@ export function BalanceHorizonMatrix(): JSX.Element {
                         : 'bg-emerald-500/20 text-emerald-300',
                     )}
                   >
-                    {d}: {d >= 23 ? '-420' : '+1,1k'}
+                    {d}: {d >= 23 ? '-R$ 420' : 'R$ 1.100'}
                   </div>
                   <div className="rounded bg-rose-500/25 py-1 text-rose-300">
-                    {d}: -1,2k
+                    {d}: -R$ 1.200
                   </div>
                 </div>
               ))}
@@ -389,7 +384,7 @@ export function BalanceHorizonMatrix(): JSX.Element {
                     {dayMapsByMonth.map((col) => (
                       <th
                         key={`${col.year}-${col.month}`}
-                        className="min-w-[74px] px-1.5 py-1.5 font-semibold text-foreground"
+                        className="min-w-[92px] px-1.5 py-1.5 font-semibold text-foreground"
                       >
                         {formatMonthHeader(col.year, col.month)}
                       </th>
@@ -434,7 +429,7 @@ export function BalanceHorizonMatrix(): JSX.Element {
                                 data-testid={`horizon-cell-${cell.date}`}
                                 title={`${formatBrDateFromIso(cell.date)}: ${formatCurrency(cell.projectedBalance)}`}
                                 className={cn(
-                                  'w-full rounded px-1.5 py-1 font-medium tabular-nums transition-all',
+                                  'w-full whitespace-nowrap rounded px-1.5 py-1 font-medium tabular-nums transition-all',
                                   cell.isNegative
                                     ? 'bg-rose-500/20 text-rose-300 hover:bg-rose-500/30'
                                     : 'bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25',
@@ -445,7 +440,7 @@ export function BalanceHorizonMatrix(): JSX.Element {
                                   hasMovement && 'underline decoration-dotted underline-offset-2',
                                 )}
                               >
-                                {formatCompactBrl(cell.projectedBalance)}
+                                {formatWholeBrl(cell.projectedBalance)}
                               </button>
                             </td>
                           );

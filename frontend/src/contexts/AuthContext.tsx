@@ -356,11 +356,13 @@ export function AuthProvider({ children }: AuthProviderProps): JSX.Element {
    * sessão (ver `clearLocalPushState` em `@/lib/pwa`).
    */
   const logout = useCallback(async (): Promise<void> => {
-    // 1. Limpa o estado local de push antes de invalidar o token.
-    await clearLocalPushState();
-
-    // 2. Invalida a sessão (token + usuário + atividade).
-    clearSessionSilently();
+    try {
+      // 1. Limpa o estado local de push antes de invalidar o token.
+      await clearLocalPushState();
+    } finally {
+      // 2. Garante encerramento imediato da sessão (token + usuário + atividade).
+      clearSessionSilently();
+    }
   }, [clearSessionSilently]);
 
   const value = useMemo<AuthContextValue>(

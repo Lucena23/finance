@@ -95,6 +95,7 @@ interface PaymentQueueProps {
   hideUpcoming?: boolean;
   onSelectItem?: (item: PaymentItemWithPayer) => void;
   onOpenCreateExpense?: () => void;
+  onSkipOrDelete?: (item: PaymentItemWithPayer) => void;
 }
 
 export function PaymentQueue({
@@ -103,6 +104,7 @@ export function PaymentQueue({
   hideUpcoming,
   onSelectItem,
   onOpenCreateExpense,
+  onSkipOrDelete,
 }: PaymentQueueProps): JSX.Element {
   const { overdue, currentMonth, upcoming, isEmpty, isLoading, error, refetch } =
     usePaymentQueue({ month, year });
@@ -281,6 +283,7 @@ export function PaymentQueue({
                       urgency={meta.key}
                       accentClass={meta.accentClass}
                       onSelect={onSelectItem}
+                      onSkipOrDelete={onSkipOrDelete}
                     />
                   </li>
                 ))}

@@ -215,8 +215,11 @@ let IncomeService = IncomeService_1 = class IncomeService {
             receivedBy: {
                 select: { id: true, name: true, initials: true, avatarColor: true },
             },
+            skippedBy: {
+                select: { id: true, name: true, initials: true, avatarColor: true },
+            },
         };
-        const [pending, received] = await this.prisma.$transaction([
+        const [pending, received, skipped] = await this.prisma.$transaction([
             this.prisma.incomeItem.findMany({
                 where: {
                     status: client_1.IncomeStatus.PENDING,
@@ -235,16 +238,27 @@ let IncomeService = IncomeService_1 = class IncomeService {
                 include: itemInclude,
                 orderBy: { receivedAt: 'desc' },
             }),
+            this.prisma.incomeItem.findMany({
+                where: {
+                    status: client_1.IncomeStatus.SKIPPED,
+                    dueDate: { gte: monthStart, lte: monthEnd },
+                    income: { familyAccountId, deletedAt: null },
+                },
+                include: itemInclude,
+                orderBy: { skippedAt: 'desc' },
+            }),
         ]);
-        return { pending, received };
+        return { pending, received, skipped };
     }
     async receive(familyAccountId, id, receivedById, dto, userRole) {
         if (this.planService && userRole) {
             await this.planService.assertMemberCanWrite(familyAccountId, userRole);
         }
         const item = await this.findItemInScope(familyAccountId, id);
-        if (item.status === client_1.IncomeStatus.RECEIVED) {
-            throw new common_1.BadRequestException('Este recebimento já foi confirmado.');
+        if (item.status !== client_1.IncomeStatus.PENDING) {
+            throw new common_1.BadRequestException(item.status === client_1.IncomeStatus.RECEIVED
+                ? 'Este recebimento já foi confirmado.'
+                : 'Este recebimento foi dispensado neste mês. Restaure-o antes de confirmar.');
         }
         const receivedAt = dto.receivedAt
             ? this.parseDateTime(dto.receivedAt, 'receivedAt inválido.')
@@ -330,8 +344,10 @@ let IncomeService = IncomeService_1 = class IncomeService {
             await this.planService.assertMemberCanWrite(familyAccountId, userRole);
         }
         const item = await this.findItemInScope(familyAccountId, id);
-        if (item.status === client_1.IncomeStatus.RECEIVED) {
-            throw new common_1.BadRequestException('Não é possível editar um recebimento já confirmado.');
+        if (item.status !== client_1.IncomeStatus.PENDING) {
+            throw new common_1.BadRequestException(item.status === client_1.IncomeStatus.RECEIVED
+                ? 'Não é possível editar um recebimento já confirmado.'
+                : 'Não é possível editar um recebimento dispensado.');
         }
         return this.prisma.incomeItem.update({
             where: { id },
@@ -343,6 +359,44 @@ let IncomeService = IncomeService_1 = class IncomeService {
                     ? { dueDate: this.parseDateOnly(dto.dueDate, 'dueDate inválido.') }
                     : {}),
                 ...(dto.notes !== undefined ? { notes: dto.notes.trim() } : {}),
+            },
+        });
+    }
+    async skipItem(familyAccountId, id, skippedById, reason, userRole) {
+        if (this.planService && userRole) {
+            await this.planService.assertMemberCanWrite(familyAccountId, userRole);
+        }
+        const item = await this.findItemInScope(familyAccountId, id);
+        if (item.status !== client_1.IncomeStatus.PENDING) {
+            throw new common_1.BadRequestException(item.status === client_1.IncomeStatus.RECEIVED
+                ? 'Não é possível dispensar um recebimento já confirmado.'
+                : 'Este recebimento já foi dispensado neste mês.');
+        }
+        return this.prisma.incomeItem.update({
+            where: { id },
+            data: {
+                status: client_1.IncomeStatus.SKIPPED,
+                skippedAt: new Date(),
+                skippedById,
+                skippedReason: reason?.trim() ? reason.trim() : null,
+            },
+        });
+    }
+    async restoreSkippedItem(familyAccountId, id, userRole) {
+        if (this.planService && userRole) {
+            await this.planService.assertMemberCanWrite(familyAccountId, userRole);
+        }
+        const item = await this.findItemInScope(familyAccountId, id);
+        if (item.status !== client_1.IncomeStatus.SKIPPED) {
+            throw new common_1.BadRequestException('Apenas recebimentos dispensados podem ser restaurados.');
+        }
+        return this.prisma.incomeItem.update({
+            where: { id },
+            data: {
+                status: client_1.IncomeStatus.PENDING,
+                skippedAt: null,
+                skippedById: null,
+                skippedReason: null,
             },
         });
     }

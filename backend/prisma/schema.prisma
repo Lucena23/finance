@@ -46,8 +46,10 @@ model User {
   updatedAt           DateTime               @updatedAt
   createdExpenses     Expense[]              @relation("CreatedBy")
   paidItems           PaymentItem[]          @relation("PaidBy")
+  skippedPaymentItems PaymentItem[]          @relation("PaymentSkippedBy")
   createdIncomes      Income[]               @relation("IncomeCreatedBy")
   receivedIncomeItems IncomeItem[]           @relation("IncomeReceivedBy")
+  skippedIncomeItems  IncomeItem[]           @relation("IncomeSkippedBy")
   balanceAdjustments  BalanceAdjustment[]    @relation("BalanceAdjustedBy")
   confirmedRollovers  MonthlyBalanceConfig[] @relation("RolloverConfirmedBy")
   pushSubscriptions   PushSubscription[]
@@ -112,16 +114,21 @@ model PaymentItem {
   paidAt            DateTime?
   paidById          String?
   status            PaymentStatus @default(PENDING)
+  skippedAt         DateTime?
+  skippedById       String?
+  skippedReason     String?       @db.VarChar(255)
   notes             String?       @db.Text
   createdAt         DateTime      @default(now())
   updatedAt         DateTime      @updatedAt
   expense           Expense       @relation(fields: [expenseId], references: [id])
   paidBy            User?         @relation("PaidBy", fields: [paidById], references: [id])
+  skippedBy         User?         @relation("PaymentSkippedBy", fields: [skippedById], references: [id])
 
   @@index([expenseId])
   @@index([dueDate])
   @@index([status])
   @@index([paidById])
+  @@index([skippedById])
   @@map("payment_items")
 }
 
@@ -161,16 +168,21 @@ model IncomeItem {
   receivedAt        DateTime?
   receivedById      String?
   status            IncomeStatus @default(PENDING)
+  skippedAt         DateTime?
+  skippedById       String?
+  skippedReason     String?      @db.VarChar(255)
   notes             String?      @db.Text
   createdAt         DateTime     @default(now())
   updatedAt         DateTime     @updatedAt
   income            Income       @relation(fields: [incomeId], references: [id])
   receivedBy        User?        @relation("IncomeReceivedBy", fields: [receivedById], references: [id])
+  skippedBy         User?        @relation("IncomeSkippedBy", fields: [skippedById], references: [id])
 
   @@index([incomeId])
   @@index([dueDate])
   @@index([status])
   @@index([receivedById])
+  @@index([skippedById])
   @@map("income_items")
 }
 
@@ -249,6 +261,7 @@ enum ExpenseRecurrenceStatus {
 enum PaymentStatus {
   PENDING
   PAID
+  SKIPPED
 }
 
 enum IncomeType {
@@ -265,6 +278,7 @@ enum IncomeRecurrenceStatus {
 enum IncomeStatus {
   PENDING
   RECEIVED
+  SKIPPED
 }
 
 enum RolloverAction {

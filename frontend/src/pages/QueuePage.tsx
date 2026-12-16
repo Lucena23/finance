@@ -1,5 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Crown, Lock, PencilLine, Plus, Wallet } from 'lucide-react';
+import {
+  CalendarOff,
+  ChevronDown,
+  Crown,
+  Lock,
+  PencilLine,
+  Plus,
+  RotateCcw,
+  Wallet,
+} from 'lucide-react';
 
 import { AnimatedAdBanner } from '@/components/ads/AnimatedAdBanner';
 import { BalanceAdjustModal } from '@/components/balance/BalanceAdjustModal';
@@ -13,8 +22,14 @@ import {
 import { PayDrawer } from '@/components/payment/PayDrawer';
 import { PaymentHistory } from '@/components/payment/PaymentHistory';
 import { PaymentQueue } from '@/components/payment/PaymentQueue';
+import {
+  SkipOrDeleteModal,
+  type SkipOrDeleteMode,
+  type SkipOrDeleteTarget,
+} from '@/components/payment/SkipOrDeleteModal';
 import { LockedMonthOverlay } from '@/components/plan/LockedMonthOverlay';
 import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
 import {
   Dialog,
   DialogContent,
@@ -26,10 +41,17 @@ import { usePlan } from '@/contexts/PlanContext';
 import { useAuth } from '@/hooks/useAuth';
 import { useBalance } from '@/hooks/useBalance';
 import { useCategories } from '@/hooks/useCategories';
-import type { Category, PaymentItemWithPayer } from '@/lib/api';
+import {
+  ApiError,
+  expensesApi,
+  paymentItemsApi,
+  type Category,
+  type PaymentItemWithPayer,
+  type SkippedPaymentItemWithDetails,
+} from '@/lib/api';
 import { cn } from '@/lib/cn';
 import { CategoryType, Role } from '@/lib/constants';
-import { formatCurrency } from '@/lib/utils';
+import { formatCurrency, formatDate } from '@/lib/utils';
 
 /**
  * Página Pagamentos (Saídas e Entradas do mês selecionado).
@@ -45,6 +67,14 @@ export function QueuePage(): JSX.Element {
     useState<boolean>(false);
   const [isCreateIncomeOpen, setIsCreateIncomeOpen] = useState<boolean>(false);
   const [isAdjustModalOpen, setIsAdjustModalOpen] = useState<boolean>(false);
+  const [skipTarget, setSkipTarget] = useState<SkipOrDeleteTarget | null>(null);
+  const [skippedPayments, setSkippedPayments] = useState<
+    SkippedPaymentItemWithDetails[]
+  >([]);
+  const [showSkippedPayments, setShowSkippedPayments] = useState<boolean>(false);
+  const [restoringSkippedId, setRestoringSkippedId] = useState<string | null>(
+    null,
+  );
   const [reloadKey, setReloadKey] = useState<number>(0);
 
   const isReadOnlyMember = user?.role === Role.MEMBER && !hasPremiumAccess;
@@ -140,6 +170,95 @@ export function QueuePage(): JSX.Element {
     setReloadKey((current) => current + 1);
     void refetchBalance();
   }, [refetchBalance]);
+
+  const fetchSkippedPayments = useCallback(async (): Promise<void> => {
+    if (!isMonthUnlocked) {
+      setSkippedPayments([]);
+      return;
+    }
+    try {
+      const list = await paymentItemsApi.skipped({
+        month: selectedMonth,
+        year: selectedYear,
+      });
+      setSkippedPayments(list);
+    } catch {
+      setSkippedPayments([]);
+    }
+  }, [isMonthUnlocked, selectedMonth, selectedYear]);
+
+  useEffect(() => {
+    void fetchSkippedPayments();
+  }, [fetchSkippedPayments, reloadKey]);
+
+  const handleOpenSkipExpense = useCallback(
+    (item: PaymentItemWithPayer): void => {
+      if (isReadOnlyMember) {
+        openPremiumModal('FAMILY_PLAN_EXPIRED');
+        return;
+      }
+      setSkipTarget({
+        itemId: item.id,
+        parentId: item.expenseId,
+        title: item.expense?.title || 'Saída',
+        amount: item.expectedAmount,
+        kind: 'EXPENSE',
+        periodLabel: `${String(selectedMonth).padStart(2, '0')}/${selectedYear}`,
+      });
+    },
+    [isReadOnlyMember, openPremiumModal, selectedMonth, selectedYear],
+  );
+
+  const handleConfirmSkipOrDelete = useCallback(
+    async ({
+      mode,
+      reason,
+    }: {
+      mode: SkipOrDeleteMode;
+      reason?: string;
+    }): Promise<void> => {
+      if (!skipTarget) return;
+      try {
+        if (mode === 'SKIP_MONTH') {
+          await paymentItemsApi.skip(skipTarget.itemId, { reason });
+        } else {
+          await expensesApi.remove(skipTarget.parentId);
+        }
+        setReloadKey((current) => current + 1);
+        window.dispatchEvent(new CustomEvent('balance-updated'));
+      } catch (err) {
+        if (err instanceof ApiError && err.status === 402) {
+          setSkipTarget(null);
+          openPremiumModal(err.feature ?? 'FAMILY_PLAN_EXPIRED');
+          return;
+        }
+        throw err;
+      }
+    },
+    [skipTarget, openPremiumModal],
+  );
+
+  const handleRestoreSkippedPayment = useCallback(
+    async (id: string): Promise<void> => {
+      if (isReadOnlyMember) {
+        openPremiumModal('FAMILY_PLAN_EXPIRED');
+        return;
+      }
+      setRestoringSkippedId(id);
+      try {
+        await paymentItemsApi.restore(id);
+        setReloadKey((current) => current + 1);
+        window.dispatchEvent(new CustomEvent('balance-updated'));
+      } catch (err) {
+        if (err instanceof ApiError && err.status === 402) {
+          openPremiumModal(err.feature ?? 'FAMILY_PLAN_EXPIRED');
+        }
+      } finally {
+        setRestoringSkippedId(null);
+      }
+    },
+    [isReadOnlyMember, openPremiumModal],
+  );
 
   const handleIncomeCreated = useCallback((): void => {
     setIsCreateIncomeOpen(false);
@@ -315,6 +434,7 @@ export function QueuePage(): JSX.Element {
               year={selectedYear}
               onSelectItem={handleSelectItem}
               onOpenCreateExpense={handleOpenCreateExpense}
+              onSkipOrDelete={handleOpenSkipExpense}
               hideUpcoming={true}
             />
           </div>
@@ -327,6 +447,93 @@ export function QueuePage(): JSX.Element {
               year={selectedYear}
             />
           </div>
+
+          {/* Saídas dispensadas neste mês */}
+          {skippedPayments.length > 0 ? (
+            <div
+              className="flex flex-col gap-2"
+              data-testid="skipped-payments-section"
+            >
+              <button
+                type="button"
+                onClick={() => setShowSkippedPayments((prev) => !prev)}
+                aria-expanded={showSkippedPayments}
+                className="flex w-full items-center justify-between rounded-md border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-left text-xs font-semibold text-rose-300 transition-colors hover:bg-rose-500/15"
+              >
+                <span className="flex items-center gap-2">
+                  <CalendarOff aria-hidden="true" className="h-3.5 w-3.5" />
+                  Saídas dispensadas neste mês ({skippedPayments.length})
+                </span>
+                <ChevronDown
+                  aria-hidden="true"
+                  className={cn(
+                    'h-4 w-4 transition-transform',
+                    !showSkippedPayments && '-rotate-90',
+                  )}
+                />
+              </button>
+
+              {showSkippedPayments ? (
+                <ul className="flex flex-col gap-2">
+                  {skippedPayments.map((item) => {
+                    const isBusy = restoringSkippedId === item.id;
+                    return (
+                      <li key={item.id}>
+                        <Card className="border-rose-500/25 bg-rose-500/5">
+                          <CardContent className="flex items-center justify-between gap-3 p-3">
+                            <div className="flex min-w-0 flex-col gap-1">
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <span className="text-muted-foreground truncate text-sm font-medium line-through">
+                                  {item.expense.title}
+                                </span>
+                                <span className="rounded-full border border-rose-500/40 bg-rose-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-rose-300">
+                                  Excluída neste mês
+                                </span>
+                              </div>
+                              <div className="text-muted-foreground flex flex-wrap items-center gap-x-2 text-[11px]">
+                                <span>Venc. {formatDate(item.dueDate)}</span>
+                                {item.skippedBy ? (
+                                  <span>
+                                    · Dispensada por {item.skippedBy.name}
+                                  </span>
+                                ) : null}
+                                {item.skippedReason ? (
+                                  <span>· Motivo: {item.skippedReason}</span>
+                                ) : null}
+                              </div>
+                            </div>
+
+                            <div className="flex shrink-0 items-center gap-2">
+                              <span className="text-muted-foreground text-xs font-semibold tabular-nums line-through">
+                                {formatCurrency(item.expectedAmount)}
+                              </span>
+                              <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                disabled={isBusy}
+                                onClick={() =>
+                                  void handleRestoreSkippedPayment(item.id)
+                                }
+                                data-testid="skipped-payment-restore-button"
+                                className="h-7 px-2 text-xs"
+                              >
+                                <RotateCcw
+                                  aria-hidden="true"
+                                  className="h-3.5 w-3.5"
+                                />
+                                Restaurar
+                              </Button>
+                            </div>
+                          </CardContent>
+                        </Card>
+                      </li>
+                    );
+                  })}
+                </ul>
+              ) : null}
+            </div>
+          ) : null}
         </div>
       )}
 
@@ -335,6 +542,15 @@ export function QueuePage(): JSX.Element {
         open={isDrawerOpen}
         onOpenChange={handleOpenChange}
         onPaid={handlePaid}
+      />
+
+      <SkipOrDeleteModal
+        target={skipTarget}
+        open={Boolean(skipTarget)}
+        onOpenChange={(open) => {
+          if (!open) setSkipTarget(null);
+        }}
+        onConfirm={handleConfirmSkipOrDelete}
       />
 
       {balanceSummary ? (

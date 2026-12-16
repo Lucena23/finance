@@ -381,7 +381,7 @@ export function IncomeForm({
           </div>
         ) : null}
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="flex flex-col gap-4">
           <div className="flex flex-col gap-2">
             <div className="flex items-center justify-between gap-2">
               <Label htmlFor={amountFieldId}>
@@ -468,7 +468,7 @@ export function IncomeForm({
                 onClick={handleOpenNewCategoryModal}
                 data-testid="income-form-new-category"
                 className={cn(
-                  'inline-flex items-center gap-1 text-xs font-medium hover:underline',
+                  'inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-xs font-medium hover:underline',
                   !hasPremiumAccess && availableCategories.length >= 3
                     ? 'font-semibold text-amber-400'
                     : 'text-primary',

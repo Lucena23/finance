@@ -107,6 +107,9 @@ export interface PaymentItem {
   paidAt: string | null;
   paidById: string | null;
   status: PaymentStatus;
+  skippedAt?: string | null;
+  skippedById?: string | null;
+  skippedReason?: string | null;
   notes: string | null;
   createdAt: string;
   updatedAt: string;
@@ -127,6 +130,27 @@ export interface PayerBadge {
 
 export interface PaymentItemWithPayer extends PaymentItem {
   paidBy: PayerBadge | null;
+}
+
+export interface SkippedPaymentItemWithDetails extends PaymentItem {
+  expense: {
+    id: string;
+    title: string;
+    categoryId: string;
+    type: string;
+    category: {
+      id: string;
+      name: string;
+      color: string;
+      icon: string;
+    };
+  };
+  skippedBy: {
+    id: string;
+    name: string;
+    initials: string;
+    avatarColor: string;
+  } | null;
 }
 
 export interface Expense {
@@ -742,6 +766,15 @@ export const paymentItemsApi = {
     expectedAmount: number,
   ): Promise<PaymentItem> =>
     patch<PaymentItem>(`/payment-items/${id}`, { expectedAmount }),
+  skipped: (params?: {
+    month?: number;
+    year?: number;
+  }): Promise<SkippedPaymentItemWithDetails[]> =>
+    get<SkippedPaymentItemWithDetails[]>('/payment-items/skipped', { params }),
+  skip: (id: string, payload?: { reason?: string }): Promise<PaymentItem> =>
+    patch<PaymentItem>(`/payment-items/${id}/skip`, payload ?? {}),
+  restore: (id: string): Promise<PaymentItem> =>
+    patch<PaymentItem>(`/payment-items/${id}/restore`, {}),
 };
 
 export const dashboardApi = {
@@ -966,6 +999,9 @@ export interface IncomeItem {
   receivedAt: string | null;
   receivedById: string | null;
   status: IncomeStatus;
+  skippedAt?: string | null;
+  skippedById?: string | null;
+  skippedReason?: string | null;
   notes: string | null;
   createdAt: string;
   updatedAt: string;
@@ -991,11 +1027,18 @@ export interface IncomeItemWithDetails extends IncomeItem {
     initials: string;
     avatarColor: string;
   } | null;
+  skippedBy?: {
+    id: string;
+    name: string;
+    initials: string;
+    avatarColor: string;
+  } | null;
 }
 
 export interface MonthlyIncomeItems {
   pending: IncomeItemWithDetails[];
   received: IncomeItemWithDetails[];
+  skipped?: IncomeItemWithDetails[];
 }
 
 export interface PaginatedIncomes {
@@ -1116,6 +1159,10 @@ export const incomeItemsApi = {
     id: string,
     payload: { expectedAmount?: number; dueDate?: string; notes?: string },
   ): Promise<IncomeItem> => patch<IncomeItem>(`/income-items/${id}`, payload),
+  skip: (id: string, payload?: { reason?: string }): Promise<IncomeItem> =>
+    patch<IncomeItem>(`/income-items/${id}/skip`, payload ?? {}),
+  restore: (id: string): Promise<IncomeItem> =>
+    patch<IncomeItem>(`/income-items/${id}/restore`, {}),
 };
 
 export const balanceApi = {

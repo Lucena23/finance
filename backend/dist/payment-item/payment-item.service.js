@@ -65,8 +65,10 @@ let PaymentItemService = class PaymentItemService {
     }
     async pay(familyAccountId, id, paidById, dto) {
         const item = await this.findItemInScope(familyAccountId, id);
-        if (item.status === client_1.PaymentStatus.PAID) {
-            throw new common_1.BadRequestException('Este item já foi quitado.');
+        if (item.status !== client_1.PaymentStatus.PENDING) {
+            throw new common_1.BadRequestException(item.status === client_1.PaymentStatus.PAID
+                ? 'Este item já foi quitado.'
+                : 'Este item foi dispensado neste mês. Restaure-o antes de quitar.');
         }
         const paidAt = this.parsePaidAt(dto.paidAt);
         const userNote = dto.notes?.trim() ?? '';
@@ -306,12 +308,75 @@ let PaymentItemService = class PaymentItemService {
     }
     async updateExpectedAmount(familyAccountId, id, dto) {
         const item = await this.findItemInScope(familyAccountId, id);
-        if (item.status === client_1.PaymentStatus.PAID) {
-            throw new common_1.BadRequestException('Não é possível ajustar o valor de um item já quitado.');
+        if (item.status !== client_1.PaymentStatus.PENDING) {
+            throw new common_1.BadRequestException(item.status === client_1.PaymentStatus.PAID
+                ? 'Não é possível ajustar o valor de um item já quitado.'
+                : 'Não é possível ajustar o valor de um item dispensado.');
         }
         return this.prisma.paymentItem.update({
             where: { id },
             data: { expectedAmount: dto.expectedAmount },
+        });
+    }
+    async skip(familyAccountId, id, skippedById, reason) {
+        const item = await this.findItemInScope(familyAccountId, id);
+        if (item.status !== client_1.PaymentStatus.PENDING) {
+            throw new common_1.BadRequestException(item.status === client_1.PaymentStatus.PAID
+                ? 'Não é possível dispensar um item já quitado.'
+                : 'Este item já foi dispensado neste mês.');
+        }
+        return this.prisma.paymentItem.update({
+            where: { id },
+            data: {
+                status: client_1.PaymentStatus.SKIPPED,
+                skippedAt: new Date(),
+                skippedById,
+                skippedReason: reason?.trim() ? reason.trim() : null,
+            },
+        });
+    }
+    async restoreSkipped(familyAccountId, id) {
+        const item = await this.findItemInScope(familyAccountId, id);
+        if (item.status !== client_1.PaymentStatus.SKIPPED) {
+            throw new common_1.BadRequestException('Apenas itens dispensados podem ser restaurados.');
+        }
+        return this.prisma.paymentItem.update({
+            where: { id },
+            data: {
+                status: client_1.PaymentStatus.PENDING,
+                skippedAt: null,
+                skippedById: null,
+                skippedReason: null,
+            },
+        });
+    }
+    async getSkipped(familyAccountId, query) {
+        const { month, year } = this.resolveReferencePeriod(query);
+        const monthStart = new Date(Date.UTC(year, month - 1, 1));
+        const monthEnd = new Date(Date.UTC(year, month, 0));
+        return this.prisma.paymentItem.findMany({
+            where: {
+                status: client_1.PaymentStatus.SKIPPED,
+                dueDate: { gte: monthStart, lte: monthEnd },
+                expense: { familyAccountId, deletedAt: null },
+            },
+            include: {
+                expense: {
+                    select: {
+                        id: true,
+                        title: true,
+                        categoryId: true,
+                        type: true,
+                        category: {
+                            select: { id: true, name: true, color: true, icon: true },
+                        },
+                    },
+                },
+                skippedBy: {
+                    select: { id: true, name: true, initials: true, avatarColor: true },
+                },
+            },
+            orderBy: { skippedAt: 'desc' },
         });
     }
     async getHistory(familyAccountId, query) {
