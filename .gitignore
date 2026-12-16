@@ -30,7 +30,8 @@ yarn-error.log*
 !/backend/.env.example
 
 # Internal engineering docs (blindagem — NUNCA enviar ao GitHub)
-/docs/
+/docs/*
+!/docs/brand-kit/
 
 # IDE
 .vscode/*

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 200" width="840" height="200">
+  <title>PROSPERAKS — Logo com Slogan (Fundo Escuro)</title>
+  <defs>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;800&amp;display=swap');
+    </style>
+  </defs>
+  <g transform="translate(12, 12) scale(0.6875)">
+    <rect x="10" y="10" width="236" height="236" rx="54" fill="#0A262E" stroke="#164654" stroke-width="4" />
+    <!-- Haste vertical (base perfeitamente alinhada em y=202 com as barras) e curva superior aberta do P -->
+    <path d="M 58 196 L 58 100 C 58 66 82 52 106 52 C 122 52 133 60 138 72"
+          fill="none" stroke="#FFFFFF" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" />
+    <rect x="47" y="182" width="22" height="20" rx="5" fill="#FFFFFF" />
+
+    <!-- Curva inferior do P fluindo para a diagonal -->
+    <path d="M 76 128 C 94 140 116 138 134 120 L 146 108"
+          fill="none" stroke="#FFFFFF" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" />
+
+    <!-- Seta diagonal de prosperidade (↗) com respiro limpo da curva superior -->
+    <path d="M 136 118 L 194 60"
+          fill="none" stroke="#DAF043" stroke-width="22" stroke-linecap="round" />
+    <path d="M 160 60 L 194 60 L 194 94"
+          fill="none" stroke="#DAF043" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" />
+
+    <!-- 3 Barras crescentes (base alinhada em y=202) -->
+    <rect x="94"  y="170" width="26" height="32" rx="7" fill="#FFFFFF" />
+    <rect x="131" y="148" width="26" height="54" rx="7" fill="#FFFFFF" />
+    <rect x="168" y="116" width="26" height="86" rx="7" fill="#DAF043" />
+  </g>
+  <text x="204" y="114" font-family="'Montserrat', 'Segoe UI', Arial, sans-serif" font-size="82" font-weight="800" letter-spacing="-1.5"><tspan fill="#FFFFFF">PROSPER</tspan><tspan fill="#DAF043">AKS</tspan></text>
+  <text x="206" y="156" font-family="'Montserrat', 'Segoe UI', Arial, sans-serif" font-size="27" font-weight="500" letter-spacing="0.2" fill="#9CA3AF">Organize hoje. Prospere sempre!</text>
+</svg>
