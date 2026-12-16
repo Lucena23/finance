@@ -531,18 +531,18 @@ export function LandingPage(): JSX.Element {
                       <div className="flex items-center justify-between rounded-lg border border-[#164654] bg-[#171F26] px-3 py-2">
                         <span className="flex items-center gap-2 text-slate-200">
                           <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#DAF043] text-[10px] font-extrabold text-[#0A262E]">
-                            JO
+                            AN
                           </span>
-                          Quitou Internet Fibra
+                          Ana quitou Internet Fibra
                         </span>
                         <span className="font-semibold text-white">R$ 149,90</span>
                       </div>
                       <div className="flex items-center justify-between rounded-lg border border-[#164654] bg-[#171F26] px-3 py-2">
                         <span className="flex items-center gap-2 text-slate-200">
                           <span className="flex h-6 w-6 items-center justify-center rounded-full bg-purple-500 text-[10px] font-bold text-white">
-                            MI
+                            CA
                           </span>
-                          Ajustou Saldo Real
+                          Carlos ajustou Saldo Real
                         </span>
                         <span className="font-semibold text-emerald-300">Auditado</span>
                       </div>
@@ -845,13 +845,12 @@ export function LandingPage(): JSX.Element {
       {/* FOOTER INSTITUCIONAL */}
       <footer className="border-t border-[#164654] bg-[#0A262E] py-10">
         <div className="container mx-auto flex flex-col items-center justify-between gap-6 px-4 md:flex-row">
-          <div className="flex flex-col items-center gap-2 md:items-start">
+          <div className="flex items-center justify-center md:justify-start">
             <img
               src="/logo-by-aksurim-dark.png"
               alt="PROSPERAKS by Aksurim Software"
-              className="h-9 w-auto object-contain"
+              className="h-11 sm:h-12 w-auto object-contain"
             />
-            <span className="text-xs text-slate-300">Organize hoje. Prospere sempre!</span>
           </div>
 
           <div className="space-y-1.5 text-center text-sm text-slate-300 md:text-right">

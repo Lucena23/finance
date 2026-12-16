@@ -210,7 +210,7 @@ export function HeroProductShowcase(): JSX.Element {
       <div className="mt-3 hidden items-center justify-between rounded-xl border border-[#164654] bg-[#0A262E]/95 px-4 py-2.5 text-xs shadow-lg sm:flex">
         <span className="flex items-center gap-2 font-medium text-emerald-300">
           <CheckCircle2 className="h-4 w-4 shrink-0" />
-          MIRIA quitou Energia Elétrica · R$ 189,90 (baixa sincronizada para todo o grupo)
+          Maria quitou Energia Elétrica · R$ 189,90 (baixa sincronizada para todo o grupo)
         </span>
         <span className="flex items-center gap-1 font-semibold text-[#DAF043]">
           <Sparkles className="h-3.5 w-3.5" />

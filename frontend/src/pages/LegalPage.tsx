@@ -40,7 +40,7 @@ export function LegalPage(): JSX.Element {
             Voltar
           </Button>
           <span className="text-xs text-muted-foreground">
-            Aksurim Software · Versão 1.3 (Vigência: Nov/2026)
+            PROSPERAKS (by Aksurim Software) · Versão 1.5 (Vigência: Dez/2026)
           </span>
         </div>
 
