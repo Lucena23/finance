@@ -172,7 +172,7 @@ export function MonthRolloverModal({
       }}
     >
       <DialogContent
-        className="max-h-[90vh] overflow-y-auto sm:max-w-[480px]"
+        className="max-h-[90vh] max-w-[calc(100vw-2rem)] overflow-x-hidden overflow-y-auto sm:max-w-[500px]"
         data-testid="month-rollover-modal"
       >
         <DialogHeader>
@@ -198,7 +198,7 @@ export function MonthRolloverModal({
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+        <form onSubmit={handleSubmit} className="flex min-w-0 flex-col gap-3">
           {/* Opção 1: Manter saldo anterior */}
           <button
             type="button"

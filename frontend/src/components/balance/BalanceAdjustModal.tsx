@@ -116,7 +116,7 @@ export function BalanceAdjustModal({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        className="max-h-[90vh] overflow-y-auto sm:max-w-[440px]"
+        className="max-h-[90vh] max-w-[calc(100vw-2rem)] overflow-x-hidden overflow-y-auto sm:max-w-[500px]"
         data-testid="balance-adjust-modal"
       >
         <DialogHeader>
@@ -131,7 +131,7 @@ export function BalanceAdjustModal({
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+        <form onSubmit={handleSubmit} className="flex min-w-0 flex-col gap-4">
           <div className="flex flex-col gap-2">
             <div className="flex items-center justify-between gap-2">
               <Label htmlFor={amountId}>Novo saldo real (R$)</Label>
@@ -211,7 +211,7 @@ export function BalanceAdjustModal({
           {lastAdjustment ? (
             <div
               data-testid="balance-last-adjustment"
-              className="border-border bg-muted/40 flex items-center gap-2.5 rounded-md border p-2.5 text-xs"
+              className="border-border bg-muted/40 flex min-w-0 items-center gap-2.5 overflow-hidden rounded-md border p-2.5 text-xs"
             >
               <span
                 aria-hidden="true"
@@ -222,12 +222,12 @@ export function BalanceAdjustModal({
               >
                 {lastAdjustment.adjustedBy.initials}
               </span>
-              <div className="flex min-w-0 flex-col">
+              <div className="flex min-w-0 flex-1 flex-col">
                 <span className="text-foreground flex items-center gap-1 font-medium">
                   <History aria-hidden="true" className="h-3 w-3 shrink-0" />
                   Último ajuste por {lastAdjustment.adjustedBy.name}
                 </span>
-                <span className="text-muted-foreground truncate">
+                <span className="text-muted-foreground break-words">
                   {formatCurrency(lastAdjustment.previousBalance)} →{' '}
                   {formatCurrency(lastAdjustment.newBalance)}
                   {lastAdjustment.notes ? ` · ${lastAdjustment.notes}` : ''}

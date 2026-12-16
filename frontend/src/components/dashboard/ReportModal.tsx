@@ -153,7 +153,7 @@ export function ReportModal(): JSX.Element {
                   type="date"
                   value={startDate}
                   onChange={(e) => setStartDate(e.target.value)}
-                  className="bg-slate-900/80 border-slate-700 text-slate-200 text-xs"
+                  className="bg-background border-input text-foreground text-xs [color-scheme:dark]"
                 />
               </div>
               <div className="flex flex-col gap-1.5">
@@ -165,7 +165,7 @@ export function ReportModal(): JSX.Element {
                   type="date"
                   value={endDate}
                   onChange={(e) => setEndDate(e.target.value)}
-                  className="bg-slate-900/80 border-slate-700 text-slate-200 text-xs"
+                  className="bg-background border-input text-foreground text-xs [color-scheme:dark]"
                 />
               </div>
             </div>

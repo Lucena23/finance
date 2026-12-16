@@ -275,6 +275,7 @@ export function MonthlyIncomeList({
                             />
                             {item.income.category.name}
                           </span>
+                          <span aria-hidden="true">·</span>
                           <span>Previsto: {formatDate(item.dueDate)}</span>
                         </div>
                       </div>
@@ -354,6 +355,9 @@ export function MonthlyIncomeList({
                           <div className="text-muted-foreground flex flex-wrap items-center gap-x-2 text-[11px]">
                             {item.receivedBy ? (
                               <span>Por {item.receivedBy.name}</span>
+                            ) : null}
+                            {item.receivedBy && item.receivedAt ? (
+                              <span aria-hidden="true">·</span>
                             ) : null}
                             {item.receivedAt ? (
                               <span>em {formatDate(item.receivedAt)}</span>

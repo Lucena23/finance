@@ -63,6 +63,26 @@ export type UpdateAvailableHandler = (
 export async function registerServiceWorker(
   onUpdateAvailable?: UpdateAvailableHandler,
 ): Promise<ServiceWorkerRegistration | null> {
+  if (import.meta.env.DEV) {
+    if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
+      try {
+        const registrations = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(registrations.map((reg) => reg.unregister()));
+        if ('caches' in window) {
+          const cacheNames = await caches.keys();
+          await Promise.all(
+            cacheNames
+              .filter((name) => name.startsWith('aksurim-'))
+              .map((name) => caches.delete(name)),
+          );
+        }
+      } catch {
+        // Ignora falha de limpeza em desenvolvimento
+      }
+    }
+    return null;
+  }
+
   if (!isServiceWorkerSupported()) {
     return null;
   }

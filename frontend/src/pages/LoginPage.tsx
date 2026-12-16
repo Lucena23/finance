@@ -113,7 +113,8 @@ export function LoginPage(): JSX.Element {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-muted/40 p-4 flex-col">
+    <>
+      <main className="flex min-h-screen items-center justify-center bg-muted/40 p-4 flex-col">
       <Card className="w-full max-w-sm">
         <CardHeader className="space-y-4 text-center">
           <div className="flex justify-center">
@@ -227,9 +228,10 @@ export function LoginPage(): JSX.Element {
         <p>&copy; 2024 - {new Date().getFullYear()} Aksurim Software.</p>
         <p>Marca Registrada. Todos os direitos reservados.</p>
       </footer>
-
-      {/* Widget IA-ksurim Suporte */}
-      <IaKsurimWidget isPublic />
     </main>
+
+      {/* Widget IA-ksurim Suporte fora do flex centralizado */}
+      <IaKsurimWidget isPublic />
+    </>
   );
 }
