@@ -43,8 +43,8 @@
   - Aplicados logos, favicon, ícones PWA, paleta Dark-UI (`#11161A` / `#171F26` / `#0A262E` / `#DAF043`), e-mails, PDFs, assistente **Prosper IA** e trial padrão de `7 dias Premium`.
 - 🟩 **Documentação Principal, Catálogo da Prosper IA e SemVer `1.5.0`:**
   - Atualizados `docs/BLUEPRINT.md`, `docs/ARCHITECTURE.md`, `docs/REGRAS.md`, `docs/IA_KSURIM_CATALOGO_CONHECIMENTO.md`, `backend/src/support/deepseek.service.ts` (menus `Resumo`, `Pagamentos`, `Lançamentos`, `Categorias`, Receitas, Horizonte de Saldos, Dispensa pontual e PDF Consultivo), `README.md`, `CHANGELOG.md` e bump para `1.5.0`.
-- ⬜ **Etapa 5B — Nova FrontPage Comercial PROSPERAKS (`LandingPage.tsx`):**
-  - Página inicial focada 100% em vendas, conversão e desejo de adesão/assinatura (`7 dias Premium`, zero menção a cartão e zero menção a changelog).
+- 🟩 **Etapa 5B — Nova FrontPage Comercial PROSPERAKS (`LandingPage.tsx`):**
+  - Página inicial focada 100% em vendas, conversão e desejo de adesão/assinatura (`7 dias de acesso Premium`, vitrine `HeroProductShowcase`, comparativo "Pode Comparar", 4 pilares com slots de mídia em `landing-media.ts`, alternador de planos, FAQ interativo, zero menção a cartão e zero menção a changelog).
 - ⬜ **Etapa 5C — Guia Passo a Passo de Prints Reais + Prompts de Imagens e Vídeos:**
   - Roteiro de captura das telas reais no app já com identidade **PROSPERAKS** + prompts prontos de imagens e vídeos para publicação e divulgação.
 - ⬜ **Complemento Pós-5B — Registro da Nova FrontPage no `CHANGELOG.md`:**
