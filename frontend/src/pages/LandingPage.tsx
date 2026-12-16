@@ -169,7 +169,7 @@ function PillarMediaFrame({ media, fallback }: PillarPreviewProps): JSX.Element 
           loop
           muted
           playsInline
-          className="h-44 w-full object-cover"
+          className="aspect-video w-full object-cover"
         />
       </div>
     );
@@ -183,7 +183,7 @@ function PillarMediaFrame({ media, fallback }: PillarPreviewProps): JSX.Element 
           alt={media.alt}
           loading="lazy"
           decoding="async"
-          className="h-44 w-full object-cover transition-transform duration-500 group-hover:scale-105"
+          className="aspect-video w-full object-cover transition-transform duration-500 group-hover:scale-105"
         />
       </div>
     );

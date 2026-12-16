@@ -24,13 +24,13 @@ export const LANDING_MEDIA: Record<
     alt: 'Painel Visão Geral e Horizonte de Saldos do PROSPERAKS',
   },
   horizon: {
-    imageSrc: null,
+    imageSrc: '/images/landing/pillar-horizon.jpg',
     videoSrc: null,
     posterSrc: null,
     alt: 'Horizonte de Saldos Diários para 3 e 6 meses',
   },
   payments: {
-    imageSrc: null,
+    imageSrc: '/images/landing/pillar-payments.jpg',
     videoSrc: null,
     posterSrc: null,
     alt: 'Central de Pagamentos e Entradas em 1 toque',
