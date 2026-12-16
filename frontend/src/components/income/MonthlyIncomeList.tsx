@@ -343,67 +343,71 @@ export function MonthlyIncomeList({
               return (
                 <li key={item.id}>
                   <Card data-testid="monthly-income-pending-card">
-                    <CardContent className="flex items-center justify-between gap-3 p-3">
-                      <div className="flex min-w-0 flex-col gap-0.5">
-                        <span className="truncate text-sm font-semibold">
+                    <CardContent className="flex flex-col gap-2.5 p-3 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+                      <div className="flex min-w-0 flex-col gap-1">
+                        <span className="break-words text-sm font-semibold sm:truncate">
                           {item.income.title}
                           {item.income.type === IncomeType.INSTALLMENT &&
                           item.totalInstallments > 1
                             ? ` (${item.installmentNumber}/${item.totalInstallments})`
                             : ''}
                         </span>
-                        <div className="text-muted-foreground flex flex-wrap items-center gap-x-2 text-xs">
-                          <span className="inline-flex items-center gap-1">
+                        <div className="text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs">
+                          <span className="inline-flex items-center gap-1.5">
                             <span
                               aria-hidden="true"
-                              className="h-2 w-2 rounded-full"
+                              className="h-2 w-2 shrink-0 rounded-full"
                               style={{
                                 backgroundColor: item.income.category.color,
                               }}
                             />
-                            {item.income.category.name}
+                            <span>{item.income.category.name}</span>
                           </span>
                           <span aria-hidden="true">·</span>
-                          <span>Previsto: {formatDate(item.dueDate)}</span>
+                          <span className="whitespace-nowrap">
+                            Previsto: {formatDate(item.dueDate)}
+                          </span>
                         </div>
                       </div>
 
-                      <div className="flex shrink-0 items-center gap-2">
+                      <div className="flex items-center justify-between gap-2 border-t border-border/50 pt-2 sm:shrink-0 sm:justify-end sm:border-0 sm:pt-0">
                         <span className="text-sm font-bold text-emerald-400 tabular-nums">
                           +{formatCurrency(item.expectedAmount)}
                         </span>
-                        <Button
-                          type="button"
-                          size="sm"
-                          disabled={isItemBusy}
-                          onClick={() => openReceiveDialog(item)}
-                          data-testid="income-item-receive-button"
-                          className="h-7 bg-emerald-600 px-2.5 text-xs font-semibold text-white hover:bg-emerald-500"
-                        >
-                          {isItemBusy ? (
-                            <Loader2
-                              aria-hidden="true"
-                              className="h-3.5 w-3.5 animate-spin"
-                            />
-                          ) : (
-                            <CheckCircle2
-                              aria-hidden="true"
-                              className="h-3.5 w-3.5"
-                            />
-                          )}
-                          Receber
-                        </Button>
-                        <button
-                          type="button"
-                          aria-label={`Remover ou dispensar ${item.income.title}`}
-                          title="Dispensar neste mês ou excluir"
-                          disabled={isItemBusy}
-                          onClick={() => openSkipDialog(item)}
-                          data-testid="income-item-skip-button"
-                          className="text-muted-foreground hover:bg-destructive/15 hover:text-destructive rounded p-1 transition-colors"
-                        >
-                          <Trash2 aria-hidden="true" className="h-3.5 w-3.5" />
-                        </button>
+                        <div className="flex items-center gap-2">
+                          <Button
+                            type="button"
+                            size="sm"
+                            disabled={isItemBusy}
+                            onClick={() => openReceiveDialog(item)}
+                            data-testid="income-item-receive-button"
+                            className="h-7 bg-emerald-600 px-2.5 text-xs font-semibold text-white hover:bg-emerald-500"
+                          >
+                            {isItemBusy ? (
+                              <Loader2
+                                aria-hidden="true"
+                                className="h-3.5 w-3.5 animate-spin"
+                              />
+                            ) : (
+                              <CheckCircle2
+                                aria-hidden="true"
+                                className="h-3.5 w-3.5"
+                              />
+                            )}
+                            Receber
+                          </Button>
+                          <button
+                            type="button"
+                            aria-label={`Remover ou dispensar ${item.income.title}`}
+                            title="Dispensar neste mês ou excluir"
+                            disabled={isItemBusy}
+                            onClick={() => openSkipDialog(item)}
+                            data-testid="income-item-skip-button"
+                            className="text-muted-foreground hover:bg-destructive/15 hover:text-destructive rounded p-1 transition-colors"
+                          >
+                            <Trash2 aria-hidden="true" className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
                       </div>
                     </CardContent>
                   </Card>
@@ -446,12 +450,12 @@ export function MonthlyIncomeList({
                 return (
                   <li key={item.id}>
                     <Card className="opacity-85">
-                      <CardContent className="flex items-center justify-between gap-3 p-3">
+                      <CardContent className="flex flex-col gap-2.5 p-3 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
                         <div className="flex min-w-0 flex-col gap-0.5">
-                          <span className="truncate text-sm font-medium">
+                          <span className="break-words text-sm font-medium sm:truncate">
                             {item.income.title}
                           </span>
-                          <div className="text-muted-foreground flex flex-wrap items-center gap-x-2 text-[11px]">
+                          <div className="text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px]">
                             {item.receivedBy ? (
                               <span>Por {item.receivedBy.name}</span>
                             ) : null}
@@ -459,12 +463,14 @@ export function MonthlyIncomeList({
                               <span aria-hidden="true">·</span>
                             ) : null}
                             {item.receivedAt ? (
-                              <span>em {formatDate(item.receivedAt)}</span>
+                              <span className="whitespace-nowrap">
+                                em {formatDate(item.receivedAt)}
+                              </span>
                             ) : null}
                           </div>
                         </div>
 
-                        <div className="flex shrink-0 items-center gap-2">
+                        <div className="flex items-center justify-between gap-2 border-t border-border/50 pt-2 sm:shrink-0 sm:justify-end sm:border-0 sm:pt-0">
                           <span className="text-sm font-semibold text-emerald-400 tabular-nums">
                             +{formatCurrency(amount)}
                           </span>

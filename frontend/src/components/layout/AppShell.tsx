@@ -31,8 +31,8 @@ export function AppShell(): JSX.Element {
     <div className="bg-background flex min-h-screen flex-col overflow-x-hidden">
       <Header />
 
-      {/* Conteúdo principal — pb-24 reserva espaço para o BottomNav mobile */}
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-4 pb-24 md:py-6 md:pb-8">
+      {/* Conteúdo principal — pb-32 reserva espaço confortável para BottomNav e botão Prosper IA no mobile */}
+      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-4 pb-32 md:py-6 md:pb-8">
         <Outlet />
       </main>
 
@@ -40,7 +40,7 @@ export function AppShell(): JSX.Element {
       <PremiumModal />
       <AnnouncementModal />
       <MonthRolloverModal />
-      <IaKsurimWidget className="bottom-20 md:bottom-5" />
+      <IaKsurimWidget className="right-3 bottom-[68px] md:bottom-5 md:right-5" />
     </div>
   );
 }
