@@ -50,7 +50,9 @@ import { PlanGuard } from './plan/plan.guard';
             },
           },
           defaults: {
-            from: '"PROSPERAKS" <nao-responda@aksurim.com>',
+            from:
+              config.get<string>('SMTP_FROM') ||
+              '"PROSPERAKS" <nao-responda@aksurim.com>',
           },
         };
       },

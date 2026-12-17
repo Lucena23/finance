@@ -59,7 +59,8 @@ exports.AppModule = AppModule = __decorate([
                             },
                         },
                         defaults: {
-                            from: '"PROSPERAKS" <nao-responda@aksurim.com>',
+                            from: config.get('SMTP_FROM') ||
+                                '"PROSPERAKS" <nao-responda@aksurim.com>',
                         },
                     };
                 },
