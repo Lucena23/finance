@@ -1,0 +1,1 @@
+import{j as a,l as n,i as r}from"./index-DvR7Qzaa.js";function t({className:e,label:i="Carregando…",size:s=16}){return a.jsxs("span",{role:"status","aria-live":"polite",className:"inline-flex",children:[a.jsx(n,{"aria-hidden":"true",className:r("animate-spin",e),style:{width:s,height:s}}),a.jsx("span",{className:"sr-only",children:i})]})}export{t as S};

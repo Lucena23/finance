@@ -10,12 +10,7 @@
 export const APP_VERSION = '1.5.0';
 
 /** Prefixo global da API REST (ARCHITECTURE §3.2). */
-const rawApiBaseUrl =
-  (
-    import.meta.env.VITE_API_BASE_URL ||
-    import.meta.env.VITE_API_URL ||
-    '/api/v1'
-  ).trim();
+const rawApiBaseUrl = (import.meta.env.VITE_API_BASE_URL || '/api/v1').trim();
 export const API_BASE_URL: string =
   rawApiBaseUrl.replace(/\/+$/, '') || '/api/v1';
 
