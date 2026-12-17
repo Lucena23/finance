@@ -31,7 +31,8 @@
 
 ## 3. Inspeções Pendentes
 - 🟩 **Inspeção Desktop concluída:** Telas operacionais, `Nova Receita`, `Horizonte de Saldos` em `R$`, logout e fluxo `Dispensar neste mês` validados no PC.
-- ⬜ **Inspeção Geral Mobile & Polimento Fino (após Etapa 5D):** Validar responsividade mobile ponta a ponta nas telas operacionais e Landing Page, além de eventual ajuste na barra de rolagem escura e altura da janela da **Prosper IA**.
+- 🟩 **Inspeção Mobile Android & Polimento Fino concluídos (`ada2b9c`):** Ordem dos cards de planos na FrontPage (Premium primeiro), alinhamento mobile do card Saldo Atual, faixa de alerta inline no Horizonte de Saldos, botão Voltar nativo (`<`) fechando 100% dos modais/drawers/chat (`useModalBackHandler`), pulso vivo na Prosper IA logada (`!isPublic`) e correção dos textos residuais PWA (`PROSPERAKS`).
+- ⬜ **Validação Real em iPhone / iOS (Safari + PWA — dependente de aparelho de terceiros):** Testar em iPhone físico antes ou logo após a publicação: (1) instalação via Compartilhar → Adicionar à Tela de Início e fundo opaco do `apple-touch-icon`; (2) inputs de data/texto nos formulários (conferir se o Safari não aciona auto-zoom em fontes < 16px); (3) `safe-area` superior/notch e barra inferior no modo standalone; (4) Web Push no iOS 16.4+.
 
 ---
 
@@ -60,7 +61,7 @@
   - **Qualys SSL Labs** (`https://www.ssllabs.com/ssltest/`): Auditoria de certificado HTTPS e protocolo TLS 1.2/1.3 no domínio final.
   - **LinkedIn Post Inspector** (`https://www.linkedin.com/post-inspector/`): Validação de Open Graph / card de preview ao compartilhar o link após publicação do domínio final.
 - ⬜ **Fechamento, Alinhamento de Domínio (Cloudflare + Redirect) e Deploy em Produção:**
-  - Seguir ordem fechada: **1) Inspeção Geral Mobile & Polimento Fino → 2) Alinhamento Cloudflare/Domínio & Cabeçalhos de Segurança → 3) Auditoria Pré/Pós-Deploy e Deploy**.
+  - Seguir ordem fechada: **1) Alinhamento Cloudflare/Domínio & Cabeçalhos de Segurança → 2) Pré-Auditoria (Testes/Lint/Lighthouse) → 3) Deploy & 4 Testes Online (+ Validação iPhone)**.
   - Rodar 100% das suítes de testes + lint + builds finais (`backend` e `frontend`).
   - Alinhar estratégia de domínio (`prosperaks.com.br` + Cloudflare + redirecionamento do subdomínio atual para não quebrar clientes ativos).
   - **Remover `BRANCH_CHECKLIST_v1.5.0.md`** antes do merge.
