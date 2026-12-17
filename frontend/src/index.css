@@ -86,6 +86,9 @@
   .animate-prosperaks-ambient-glow {
     animation: prosperaks-ambient-glow 7s ease-in-out infinite;
   }
+  .animate-prosperaks-ai-pulse {
+    animation: prosperaks-ai-pulse 2.6s ease-out infinite;
+  }
 }
 
 @keyframes prosperaks-hero-drift {
@@ -107,9 +110,22 @@
   }
 }
 
+@keyframes prosperaks-ai-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  70%,
+  100% {
+    transform: scale(1.42);
+    opacity: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-prosperaks-hero-drift,
-  .animate-prosperaks-ambient-glow {
+  .animate-prosperaks-ambient-glow,
+  .animate-prosperaks-ai-pulse {
     animation: none !important;
     transform: none !important;
   }

@@ -224,31 +224,49 @@ export function SummaryCards({ month, year }: SummaryCardsProps): JSX.Element {
         data-testid="summary-card-balance"
       >
         <CardContent className="flex flex-col gap-3 p-4">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div className="flex flex-col gap-0.5">
-              <span className="text-muted-foreground flex items-center gap-1.5 text-xs font-medium">
-                <Wallet
-                  aria-hidden="true"
-                  className="text-primary h-3.5 w-3.5"
-                />
-                Saldo Atual
-              </span>
-              <p
-                data-testid="summary-current-balance"
-                className={cn(
-                  'text-2xl font-bold tracking-tight tabular-nums sm:text-3xl',
-                  currentRealBalance >= 0
-                    ? 'text-emerald-400'
-                    : 'text-rose-400',
-                )}
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex flex-col gap-0.5">
+                <span className="text-muted-foreground flex items-center gap-1.5 text-xs font-medium">
+                  <Wallet
+                    aria-hidden="true"
+                    className="text-primary h-3.5 w-3.5"
+                  />
+                  Saldo Atual
+                </span>
+                <p
+                  data-testid="summary-current-balance"
+                  className={cn(
+                    'text-2xl font-bold tracking-tight tabular-nums sm:text-3xl',
+                    currentRealBalance >= 0
+                      ? 'text-emerald-400'
+                      : 'text-rose-400',
+                  )}
+                >
+                  {formatCurrency(currentRealBalance)}
+                </p>
+              </div>
+
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={handleOpenAdjust}
+                data-testid="summary-adjust-balance-button-mobile"
+                className="h-8 shrink-0 gap-1 px-2.5 text-xs sm:hidden"
               >
-                {formatCurrency(currentRealBalance)}
-              </p>
+                {isReadOnlyMember ? (
+                  <Lock aria-hidden="true" className="h-3 w-3 text-amber-400" />
+                ) : (
+                  <PencilLine aria-hidden="true" className="h-3.5 w-3.5" />
+                )}
+                Ajustar
+              </Button>
             </div>
 
-            <div className="flex items-center gap-2">
-              <div className="flex flex-col items-end">
-                <span className="text-muted-foreground text-[11px]">
+            <div className="border-border/50 flex items-center justify-between gap-2 border-t pt-2.5 sm:border-t-0 sm:pt-0 sm:justify-end">
+              <div className="flex w-full items-center justify-between sm:w-auto sm:flex-col sm:items-end">
+                <span className="text-muted-foreground text-xs sm:text-[11px]">
                   Previsto Fim do Mês
                 </span>
                 <span
@@ -270,7 +288,7 @@ export function SummaryCards({ month, year }: SummaryCardsProps): JSX.Element {
                 size="sm"
                 onClick={handleOpenAdjust}
                 data-testid="summary-adjust-balance-button"
-                className="h-8 gap-1 px-2.5 text-xs"
+                className="hidden h-8 shrink-0 gap-1 px-2.5 text-xs sm:inline-flex"
               >
                 {isReadOnlyMember ? (
                   <Lock aria-hidden="true" className="h-3 w-3 text-amber-400" />

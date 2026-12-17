@@ -306,33 +306,39 @@ export function BalanceHorizonMatrix(): JSX.Element {
             {data.firstNegativeDate ? (
               <div
                 data-testid="horizon-negative-alert"
-                className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs text-rose-300"
+                className="flex flex-col gap-1.5 rounded-md border border-rose-500/40 bg-rose-500/10 px-3 py-2.5 text-xs text-rose-300 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:py-2"
               >
-                <span className="flex items-center gap-1.5 font-medium">
+                <div className="flex items-start gap-2 font-medium sm:items-center">
                   <AlertTriangle
                     aria-hidden="true"
-                    className="h-4 w-4 shrink-0"
+                    className="mt-0.5 h-4 w-4 shrink-0 sm:mt-0"
                   />
-                  Atenção: projeção fica negativa em{' '}
-                  <strong>{formatBrDateFromIso(data.firstNegativeDate)}</strong>
-                </span>
-                <span className="font-semibold tabular-nums">
+                  <span className="leading-snug">
+                    Atenção: projeção fica negativa em{' '}
+                    <strong className="whitespace-nowrap font-bold text-rose-200">
+                      {formatBrDateFromIso(data.firstNegativeDate)}
+                    </strong>
+                  </span>
+                </div>
+                <span className="pl-6 font-semibold tabular-nums sm:pl-0">
                   Menor saldo: {formatCurrency(data.lowestProjectedBalance)}
                 </span>
               </div>
             ) : (
               <div
                 data-testid="horizon-positive-banner"
-                className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-300"
+                className="flex flex-col gap-1.5 rounded-md border border-emerald-500/30 bg-emerald-500/10 px-3 py-2.5 text-xs text-emerald-300 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:py-2"
               >
-                <span className="flex items-center gap-1.5 font-medium">
+                <div className="flex items-start gap-2 font-medium sm:items-center">
                   <CheckCircle2
                     aria-hidden="true"
-                    className="h-4 w-4 shrink-0"
+                    className="mt-0.5 h-4 w-4 shrink-0 sm:mt-0"
                   />
-                  Caixa positivo nos próximos {monthsCount} meses
-                </span>
-                <span className="font-semibold tabular-nums">
+                  <span className="leading-snug">
+                    Caixa positivo nos próximos {monthsCount} meses
+                  </span>
+                </div>
+                <span className="pl-6 font-semibold tabular-nums sm:pl-0">
                   Menor saldo: {formatCurrency(data.lowestProjectedBalance)}
                 </span>
               </div>

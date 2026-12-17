@@ -2,9 +2,41 @@ import * as React from "react"
 import * as DialogPrimitive from "@radix-ui/react-dialog"
 import { X } from "lucide-react"
 
+import { useModalBackHandler } from "@/hooks/useModalBackHandler"
 import { cn } from "@/lib/cn"
 
-const Dialog = DialogPrimitive.Root
+type DialogProps = React.ComponentPropsWithoutRef<typeof DialogPrimitive.Root>
+
+function Dialog({
+  open,
+  defaultOpen = false,
+  onOpenChange,
+  ...props
+}: DialogProps): JSX.Element {
+  const [uncontrolledOpen, setUncontrolledOpen] = React.useState<boolean>(defaultOpen)
+  const isControlled = open !== undefined
+  const isOpen = isControlled ? open : uncontrolledOpen
+
+  const handleOpenChange = React.useCallback(
+    (nextOpen: boolean) => {
+      if (!isControlled) {
+        setUncontrolledOpen(nextOpen)
+      }
+      onOpenChange?.(nextOpen)
+    },
+    [isControlled, onOpenChange],
+  )
+
+  useModalBackHandler(isOpen, () => handleOpenChange(false))
+
+  return (
+    <DialogPrimitive.Root
+      open={isOpen}
+      onOpenChange={handleOpenChange}
+      {...props}
+    />
+  )
+}
 
 const DialogTrigger = DialogPrimitive.Trigger
 

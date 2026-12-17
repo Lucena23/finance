@@ -281,7 +281,7 @@ function parsePushPayload(event: PushEvent): PushPayload {
 self.addEventListener('push', (event: PushEvent): void => {
   const payload = parsePushPayload(event);
 
-  const title = payload.title ?? 'Finanças Aksurim';
+  const title = payload.title ?? 'PROSPERAKS';
   const body =
     payload.body ?? 'Você possui compromissos financeiros pendentes.';
 

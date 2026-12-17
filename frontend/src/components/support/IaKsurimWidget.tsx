@@ -15,6 +15,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { AuthContext } from '@/contexts/AuthContext';
+import { useModalBackHandler } from '@/hooks/useModalBackHandler';
 import {
   ChatTurnPayload,
   supportApi,
@@ -221,6 +222,7 @@ export function IaKsurimWidget({
 }: IaKsurimWidgetProps): JSX.Element {
   const navigate = useNavigate();
   const [isOpen, setIsOpen] = useState(false);
+  useModalBackHandler(isOpen, () => setIsOpen(false));
   const [viewMode, setViewMode] = useState<'chat' | 'form'>('chat');
   const [inputMessage, setInputMessage] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -807,6 +809,13 @@ export function IaKsurimWidget({
         )}
         aria-label="Atendimento Prosper IA"
       >
+        {!isPublic && !isOpen && (
+          <span
+            data-testid="prosper-ia-live-pulse"
+            aria-hidden="true"
+            className="pointer-events-none absolute -inset-1 rounded-full border-2 border-[#DAF043]/75 bg-[#06777F]/20 animate-prosperaks-ai-pulse"
+          />
+        )}
         {isOpen ? (
           <X className="h-6 w-6 text-white" />
         ) : (

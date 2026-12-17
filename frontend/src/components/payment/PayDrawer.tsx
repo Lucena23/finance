@@ -31,6 +31,7 @@ import { useEffect, useId, useMemo, useState, type FormEvent } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { useModalBackHandler } from '@/hooks/useModalBackHandler';
 import {
   ApiError,
   paymentItemsApi,
@@ -110,6 +111,8 @@ export function PayDrawer({
   >('INTEREST');
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
+
+  useModalBackHandler(open && Boolean(item), () => onOpenChange(false));
 
   // Pré-preenche o formulário sempre que um novo item é aberto.
   useEffect(() => {

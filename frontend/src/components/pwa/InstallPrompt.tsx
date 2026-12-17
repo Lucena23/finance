@@ -47,7 +47,7 @@ export function InstallPrompt(): JSX.Element | null {
       <Download aria-hidden="true" className="h-5 w-5 shrink-0" />
 
       <div className="flex-1">
-        <p className="text-sm font-medium">Instale o Finanças Aksurim</p>
+        <p className="text-sm font-medium">Instale o PROSPERAKS</p>
         <p className="text-muted-foreground text-xs">
           Acesse rapidamente pela tela inicial, como um aplicativo.
         </p>

@@ -70,4 +70,26 @@ describe('IaKsurimWidget (Prosper IA)', () => {
     expect(screen.getByText('Abertura de Chamado Formal')).toBeInTheDocument();
     expect(screen.getByPlaceholderText('Ex: Carlos Eduardo')).toBeInTheDocument();
   });
+
+  it('exibe pulso vivo apenas quando logado (isPublic=false) e oculta ao abrir o chat', async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(
+      <MemoryRouter>
+        <IaKsurimWidget isPublic />
+      </MemoryRouter>,
+    );
+
+    expect(screen.queryByTestId('prosper-ia-live-pulse')).not.toBeInTheDocument();
+
+    rerender(
+      <MemoryRouter>
+        <IaKsurimWidget isPublic={false} />
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByTestId('prosper-ia-live-pulse')).toBeInTheDocument();
+
+    await user.click(screen.getByLabelText('Atendimento Prosper IA'));
+    expect(screen.queryByTestId('prosper-ia-live-pulse')).not.toBeInTheDocument();
+  });
 });

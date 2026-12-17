@@ -666,44 +666,8 @@ export function LandingPage(): JSX.Element {
               </div>
             </div>
 
-            {/* GRID COMPARATIVO DE PLANOS */}
+            {/* GRID COMPARATIVO DE PLANOS (Premium primeiro para refletir troca de ciclo no mobile) */}
             <div className="mx-auto grid max-w-4xl gap-6 md:grid-cols-2">
-              {/* PLANO GRATUITO */}
-              <div className="flex flex-col justify-between rounded-2xl border border-[#164654] bg-[#171F26] p-6 sm:p-8">
-                <div>
-                  <span className="inline-block rounded-full border border-[#164654] bg-[#11161A] px-3 py-1 text-xs font-semibold text-slate-300">
-                    Para começar a se organizar
-                  </span>
-                  <h3 className="mt-4 text-2xl font-extrabold text-white">Plano Gratuito</h3>
-                  <div className="mt-3 flex items-baseline gap-1.5">
-                    <span className="text-4xl font-extrabold text-white">R$ 0</span>
-                    <span className="text-sm text-slate-400">/ para sempre</span>
-                  </div>
-                  <p className="mt-2 text-sm text-slate-400">
-                    Controle essencial do mês atual e próximo, com preservação total dos seus
-                    lançamentos.
-                  </p>
-
-                  <ul className="mt-6 space-y-3 border-t border-[#164654] pt-6">
-                    {FREE_FEATURES.map((feat) => (
-                      <li key={feat} className="flex items-start gap-2.5 text-sm text-slate-300">
-                        <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#06777F]" />
-                        <span>{feat}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <Link to="/register" className="mt-8 block">
-                  <Button
-                    variant="outline"
-                    className="h-12 w-full rounded-full border-[#164654] bg-[#11161A] text-sm font-bold text-white hover:border-[#06777F] hover:bg-[#0A262E]"
-                  >
-                    Criar conta gratuita
-                  </Button>
-                </Link>
-              </div>
-
               {/* PLANO PREMIUM */}
               <div className="relative flex flex-col justify-between rounded-2xl border-2 border-[#DAF043]/70 bg-[#0A262E] p-6 shadow-[0_24px_70px_rgba(6,119,127,0.3)] sm:p-8">
                 <div>
@@ -752,6 +716,42 @@ export function LandingPage(): JSX.Element {
                     em até 7 dias (CDC).
                   </p>
                 </div>
+              </div>
+
+              {/* PLANO GRATUITO */}
+              <div className="flex flex-col justify-between rounded-2xl border border-[#164654] bg-[#171F26] p-6 sm:p-8">
+                <div>
+                  <span className="inline-block rounded-full border border-[#164654] bg-[#11161A] px-3 py-1 text-xs font-semibold text-slate-300">
+                    Para começar a se organizar
+                  </span>
+                  <h3 className="mt-4 text-2xl font-extrabold text-white">Plano Gratuito</h3>
+                  <div className="mt-3 flex items-baseline gap-1.5">
+                    <span className="text-4xl font-extrabold text-white">R$ 0</span>
+                    <span className="text-sm text-slate-400">/ para sempre</span>
+                  </div>
+                  <p className="mt-2 text-sm text-slate-400">
+                    Controle essencial do mês atual e próximo, com preservação total dos seus
+                    lançamentos.
+                  </p>
+
+                  <ul className="mt-6 space-y-3 border-t border-[#164654] pt-6">
+                    {FREE_FEATURES.map((feat) => (
+                      <li key={feat} className="flex items-start gap-2.5 text-sm text-slate-300">
+                        <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#06777F]" />
+                        <span>{feat}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <Link to="/register" className="mt-8 block">
+                  <Button
+                    variant="outline"
+                    className="h-12 w-full rounded-full border-[#164654] bg-[#11161A] text-sm font-bold text-white hover:border-[#06777F] hover:bg-[#0A262E]"
+                  >
+                    Criar conta gratuita
+                  </Button>
+                </Link>
               </div>
             </div>
           </div>
