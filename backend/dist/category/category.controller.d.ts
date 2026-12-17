@@ -7,7 +7,7 @@ import { UpdateCategoryDto } from './dto/update-category.dto';
 export declare class CategoryController {
     private readonly categoryService;
     constructor(categoryService: CategoryService);
-    findAll(scope: FamilyScope): Promise<Category[]>;
+    findAll(scope: FamilyScope, type?: string): Promise<Category[]>;
     create(scope: FamilyScope, user: AuthenticatedUser, dto: CreateCategoryDto): Promise<Category>;
     update(scope: FamilyScope, user: AuthenticatedUser, id: string, dto: UpdateCategoryDto): Promise<Category>;
     remove(scope: FamilyScope, user: AuthenticatedUser, id: string): Promise<void>;

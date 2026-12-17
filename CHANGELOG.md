@@ -1,8 +1,29 @@
 📜 CHANGELOG.md
-Histórico Oficial do Projeto — Aksurim Software
+Histórico Oficial do Projeto — PROSPERAKS by Aksurim Software
 
 
 ## REGISTROS RECENTES
+
+Data: 2026-12-17
+Versão: 1.5.0
+Tipo: MAJOR ENHANCEMENT / BRAND / FINOPS / UX / SECURITY / PERFORMANCE
+Origem: Identidade Visual PROSPERAKS, Módulo de Receitas, Horizonte de Saldos, Dispensa Pontual, Relatórios Consultivos, Modelo 2 e Blindagem de Cibersegurança
+Descrição: Marco evolutivo v1.5.0 unindo rebrand oficial para **PROSPERAKS** (*by Aksurim Software* — "Organize hoje. Prospere sempre!") com reformulação completa da experiência de uso, previsibilidade financeira, relatórios consultivos, otimização extrema de performance e arquitetura pronta para produção no Modelo 2:
+  - Identidade Visual PROSPERAKS: Nova paleta Dark-UI oficial (`#11161A` Obsidiana Petróleo, `#171F26` Grafite Petróleo, `#0A262E` Petróleo Profundo, `#164654` Petróleo Médio, `#06777F` Ciano Petróleo e `#DAF043` Limão Elétrico), novos logotipos, favicons, ícones PWA (incluindo Android maskable e badge monocromática), templates de e-mail, PDFs e assistente virtual renomeada para **Prosper IA** (com período padrão de experiência ajustado para **7 dias de acesso Premium**).
+  - Módulo Completo de Receitas (Entradas), Saldo Auditável e Virada de Mês: Suporte nativo a categorias de entrada (`CategoryType`), lançamentos de receitas (`Income` / `IncomeItem`) avulsas, parceladas e recorrentes com recebimento em 1 toque, ajuste manual auditável de Saldo Real (`BalanceAdjustment` com autor e motivo) e Modal de Virada de Mês (`CARRY_OVER`, `ADJUST`, `RESET`).
+  - Horizonte de Saldos Diários (3 e 6 meses) & Nova Navegação em 4 Abas: Reestruturação limpa para `Resumo | Pagamentos | Lançamentos | Categorias` com destaque visual em `Pagamentos`, matriz diária `BalanceHorizonMatrix` exibindo valores reais legíveis (`R$ X.XXX`), gráficos integrados com Entradas e remoção integral de anúncios em contas Premium e Trial.
+  - Fluxo de Dispensa Pontual no Mês (`SKIPPED`): Lixeira nos cards de Pagamentos com escolha entre dispensar apenas a ocorrência do mês (preservando parcelas futuras/passadas e isolando de gráficos, horizonte e relatórios) ou excluir o lançamento completo, além de subseção recolhível **"Dispensadas neste mês"** com motivo, responsável e botão **Restaurar**.
+  - Upgrade Consultivo dos Relatórios (PDF & CSV): PDF enriquecido com **Raio-X Consultivo do Período** (% de comprometimento da renda, perfil das saídas e histórico de saldo/ajustes), percentuais explícitos nas barras por categoria, nova seção **Origem das Entradas por Categoria** e vocabulário padronizado (*"Participante"*). CSV 100% humanizado em pt-BR (`Avulsa`/`Parcelada`/`Recorrente`, `Mensal`/`Única`).
+  - Polimento Desktop & Mobile / UX Nativa PWA: Correção de cache do Service Worker em modo dev, logout resiliente com timeout, limpeza dos nomes PWA (`PROSPERAKS` em `service-worker.ts` e `InstallPrompt.tsx`), ordem dos planos Premium-first no mobile, alinhamento responsivo do card `Saldo Atual` e faixa de alerta do Horizonte, hook `useModalBackHandler` fazendo o botão Voltar (`<`) do celular fechar modais/drawers/chat sem sair da rota ou encerrar o PWA, e pulso vivo exclusivo da **Prosper IA** em sessões logadas.
+  - Nova FrontPage Comercial PROSPERAKS (`LandingPage.tsx`), Kit Visual 16:9 & Performance Lighthouse: Página inicial focada em conversão (`HeroProductShowcase`, comparativo "Pode Comparar", 4 pilares ilustrados com artes `.webp` anonimizadas, planos com **7 dias de acesso Premium**, FAQ e metatags Open Graph / Twitter Card). Otimização completa com `robots.txt`, conversão `.webp` (~91%–99% de redução), *code-splitting* por rota (`React.lazy` — entrada principal `374,90 kB`), carregamento assíncrono de fontes e área de toque >= 24px, alcançando **Lighthouse Mobile `94/100/100/100`** e **Desktop `100/100/100/100`**.
+  - Preparação Modelo 2 (Cloudflare Pages + `api.prosperaks.com.br`) & Blindagem de Cibersegurança: Arquivos `_headers` (6 Security Headers + CSP compatível com checkout Mercado Pago + cache granular) e `_redirects`, `API_BASE_URL` estrito para `VITE_API_BASE_URL`, `ThrottlerGuard` global + `@Throttle` em `/auth/*` + `trust proxy`, CORS restrito em produção, Webhook Mercado Pago HMAC *fail-closed* com teste unitário dedicado, `SMTP_FROM` configurável via `.env`, atualização segura de `follow-redirects` e auditoria completa em `deploy/SECURITY-AUDIT.md`.
+Arquivos alterados principais:
+  - docs/brand-kit/*, frontend/public/*, frontend/public/images/landing/*, frontend/public/_headers, frontend/public/_redirects, frontend/public/robots.txt, frontend/index.html, frontend/public/manifest.json, frontend/src/App.tsx, frontend/src/main.tsx, frontend/src/index.css, frontend/tailwind.config.ts
+  - backend/prisma/schema.prisma, backend/prisma/migrations/20261130101500_add_incomes_and_balance/, backend/prisma/migrations/20261216084500_add_skipped_status/
+  - backend/src/main.ts, backend/src/app.module.ts, backend/src/income/*, backend/src/balance/*, backend/src/dashboard/*, backend/src/payment-item/*, backend/src/reports/*, backend/src/support/*, backend/src/auth/*, backend/src/plan/*, backend/.env.example
+  - frontend/src/pages/*, frontend/src/hooks/useModalBackHandler.ts, frontend/src/components/landing/*, frontend/src/components/balance/*, frontend/src/components/dashboard/*, frontend/src/components/income/*, frontend/src/components/payment/*, frontend/src/components/layout/*, frontend/src/components/support/*, frontend/src/components/ui/dialog.tsx, frontend/.env.example
+  - deploy/SECURITY-AUDIT.md, package.json, backend/package.json, frontend/package.json, frontend/src/lib/constants.ts, README.md, CHANGELOG.md
+Responsável: Joannderson Lucena (Aksurim Software)
 
 Data: 2026-11-26
 Versão: 1.4.1

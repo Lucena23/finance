@@ -54,8 +54,8 @@ let PlanReminderCron = PlanReminderCron_1 = class PlanReminderCron {
                     continue;
                 const isGrace = computed.status === 'GRACE';
                 const subject = isGrace
-                    ? `⚠️ Seu acesso Premium encerra em ${computed.daysLeft} dia(s) — Aksurim Controle`
-                    : `👑 Faltam ${computed.daysLeft} dia(s) do seu teste Premium — Aksurim Controle`;
+                    ? `⚠️ Seu acesso Premium encerra em ${computed.daysLeft} dia(s) — PROSPERAKS`
+                    : `👑 Faltam ${computed.daysLeft} dia(s) do seu acesso Premium — PROSPERAKS`;
                 await this.mailerService
                     .sendMail({
                     to: owner.email,

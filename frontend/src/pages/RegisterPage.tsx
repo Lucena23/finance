@@ -146,7 +146,7 @@ export function RegisterPage(): JSX.Element {
         familyName: form.familyName.trim(),
         ownerCpf: form.ownerCpf,
       });
-      navigate('/queue', { replace: true });
+      navigate('/dashboard', { replace: true });
     } catch (error) {
       if (error instanceof ApiError) {
         setApiError(
@@ -167,8 +167,11 @@ export function RegisterPage(): JSX.Element {
       <Card className="w-full max-w-md">
         <CardHeader className="space-y-4 text-center">
           <div className="flex justify-center">
-            {/* Aqui usamos a logo-icon.png que é apenas o ícone/logo sem o texto */}
-            <img src="/logo-icon.png" alt="Aksurim Logo" className="h-12 w-12 object-contain" />
+            <img
+              src="/logo-full.png"
+              alt="PROSPERAKS — Organize hoje. Prospere sempre!"
+              className="h-12 sm:h-[58px] w-auto max-w-full object-contain"
+            />
           </div>
           <div>
             <CardTitle className="text-2xl">Criar conta</CardTitle>
@@ -391,7 +394,7 @@ export function RegisterPage(): JSX.Element {
 
       {/* Direitos Autorais e Marca Registrada */}
       <footer className="mt-8 text-center text-xs text-muted-foreground/60">
-        <p>&copy; 2024 - {new Date().getFullYear()} Aksurim Software.</p>
+        <p>PROSPERAKS &copy; 2024 - {new Date().getFullYear()} by Aksurim Software.</p>
         <p>Marca Registrada. Todos os direitos reservados.</p>
       </footer>
     </main>

@@ -1,5 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -7,40 +5,40 @@
 @layer base {
   :root {
     /* ═══════════════════════════════════════════
-       IDENTIDADE VISUAL OFICIAL AKSURIM (RN-13)
-       Paleta: #06777F | #FB4629 | #DAF043 | #282828
+       IDENTIDADE VISUAL OFICIAL PROSPERAKS (by Aksurim Software)
+       Paleta: #0A262E | #164654 | #06777F | #DAF043 | #11161A | #171F26
        Dark Theme nativo por padrão.
        ═══════════════════════════════════════════ */
 
-    /* Fundo escuro Aksurim (#282828) -> HSL: 0 0% 16% */
-    --background: 0 0% 16%;
-    --foreground: 0 0% 98%;
+    /* Fundo escuro Obsidiana Petróleo (#11161A) */
+    --background: 207 21% 8%;
+    --foreground: 0 0% 100%;
 
-    /* Cards ligeiramente mais claros que o fundo */
-    --card: 0 0% 20%;
-    --card-foreground: 0 0% 98%;
+    /* Superfície / Cards Grafite Petróleo (#171F26) */
+    --card: 208 25% 12%;
+    --card-foreground: 0 0% 100%;
 
-    /* Primary: Aksurim Ciano (#06777F) -> HSL: 184 91% 26% */
+    /* Primary: Ciano Petróleo (#06777F) -> HSL: 184 91% 26% */
     --primary: 184 91% 26%;
     --primary-foreground: 0 0% 98%;
 
-    /* Secondary: tom neutro escuro */
-    --secondary: 0 0% 24%;
+    /* Secondary: tom petróleo intermediário */
+    --secondary: 203 28% 16%;
     --secondary-foreground: 0 0% 98%;
 
-    --muted: 0 0% 24%;
-    --muted-foreground: 0 0% 65%;
+    --muted: 203 28% 16%;
+    --muted-foreground: 218 11% 65%;
 
-    /* Accent: Aksurim Destaque Amarelo-Verde (#DAF043) -> HSL: 68 85% 60% */
+    /* Accent: Limão Elétrico (#DAF043) -> HSL: 68 85% 60% */
     --accent: 68 85% 60%;
-    --accent-foreground: 0 0% 16%;
+    --accent-foreground: 193 64% 11%;
 
-    /* Destructive: Aksurim Aviso Vermelho-Laranja (#FB4629) -> HSL: 8 96% 57% */
+    /* Destructive: Alerta Vermelho-Laranja (#FB4629) -> HSL: 8 96% 57% */
     --destructive: 8 96% 57%;
     --destructive-foreground: 0 0% 98%;
 
-    --border: 0 0% 28%;
-    --input: 0 0% 28%;
+    --border: 196 50% 21%;
+    --input: 196 50% 21%;
     --ring: 184 91% 26%;
     --radius: 0.75rem;
   }
@@ -80,6 +78,56 @@
   }
   .scrollbar-hide::-webkit-scrollbar {
     display: none;
+  }
+  .animate-prosperaks-hero-drift {
+    animation: prosperaks-hero-drift 16s ease-in-out infinite alternate;
+    will-change: transform;
+  }
+  .animate-prosperaks-ambient-glow {
+    animation: prosperaks-ambient-glow 7s ease-in-out infinite;
+  }
+  .animate-prosperaks-ai-pulse {
+    animation: prosperaks-ai-pulse 2.6s ease-out infinite;
+  }
+}
+
+@keyframes prosperaks-hero-drift {
+  0% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  100% {
+    transform: scale(1.032) translate3d(0, -4px, 0);
+  }
+}
+
+@keyframes prosperaks-ambient-glow {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+@keyframes prosperaks-ai-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  70%,
+  100% {
+    transform: scale(1.42);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-prosperaks-hero-drift,
+  .animate-prosperaks-ambient-glow,
+  .animate-prosperaks-ai-pulse {
+    animation: none !important;
+    transform: none !important;
   }
 }
 

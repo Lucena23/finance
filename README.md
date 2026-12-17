@@ -1,110 +1,163 @@
 <div align="center">
-  <img src="./frontend/public/logo-dark.png" alt="Aksurim Software" width="350" />
-  <h1>Aksurim Controle</h1>
-  <p><b>Plataforma SaaS & PWA de Gestão e Inteligência Financeira Individual e Compartilhada</b></p>
+  <img src="./frontend/public/logo-dark.png" alt="PROSPERAKS by Aksurim Software" width="360" />
+  <h1>PROSPERAKS</h1>
+  <p><b>Organize hoje. Prospere sempre! — Plataforma SaaS & PWA de Gestão Financeira Individual e Compartilhada (by Aksurim Software)</b></p>
 
-  <img src="https://img.shields.io/badge/Release-v1.4.1%20AI%20Support-06777F?style=for-the-badge" alt="Version 1.4.1" />
-  <img src="https://img.shields.io/badge/Payments-PCI--DSS%20Tokenized-0EA5E9?style=for-the-badge" alt="PCI-DSS Tokenized" />
-  <img src="https://img.shields.io/badge/Architecture-Mobile%20First%20PWA-06777F?style=for-the-badge" alt="Mobile First" />
-  <img src="https://img.shields.io/badge/Security-OWASP%20Hardened-FB4629?style=for-the-badge" alt="Security" />
-  <img src="https://img.shields.io/badge/LGPD%20%26%20CDC-Compliant-10B981?style=for-the-badge" alt="LGPD & CDC Compliant" />
-  <img src="https://img.shields.io/badge/Tech-React%20%7C%20NestJS-282828?style=for-the-badge" alt="Tech Stack" />
+  <p>
+    <img src="https://img.shields.io/badge/Release-v1.5.0%20PROSPERAKS-0A262E?style=for-the-badge" alt="Version 1.5.0" />
+    <img src="https://img.shields.io/badge/Lighthouse%20Desktop-100%2F100%2F100%2F100-DAF043?style=for-the-badge&labelColor=0A262E" alt="Lighthouse Desktop 100" />
+    <img src="https://img.shields.io/badge/Lighthouse%20Mobile-94%20Perf%20%7C%20100%20A11y%2FBP%2FSEO-06777F?style=for-the-badge" alt="Lighthouse Mobile" />
+    <img src="https://img.shields.io/badge/Tests-204%20Passing-10B981?style=for-the-badge" alt="204 Automated Tests Passing" />
+    <img src="https://img.shields.io/badge/Payments-PCI--DSS%20Tokenized-0EA5E9?style=for-the-badge" alt="PCI-DSS Tokenized" />
+    <img src="https://img.shields.io/badge/Security-OWASP%20Hardened-FB4629?style=for-the-badge" alt="OWASP Hardened" />
+    <img src="https://img.shields.io/badge/LGPD%20%26%20CDC-Compliant-10B981?style=for-the-badge" alt="LGPD & CDC Compliant" />
+  </p>
 </div>
 
 <br/>
 
+<div align="center">
+  <img src="./frontend/public/images/landing/hero-showcase.webp" alt="Painel Visão Geral e Central de Pagamentos do PROSPERAKS" width="900" />
+  <p><sub><b>Visão Geral (Desktop) & Central de Pagamentos (Mobile-First)</b> — Dark-UI Nativa PROSPERAKS</sub></p>
+</div>
+
+---
+
 ## 🚀 VISÃO EXECUTIVA E POSICIONAMENTO DE MERCADO
 
-O **Aksurim Controle** é um aplicativo web progressivo (**PWA**) de alto padrão, desenvolvido sob arquitetura **Mobile-First** e **Dark-UI Nativa** para o ecossistema SaaS FinTech. Projetado, construído e mantido pela **Aksurim Software**, este produto atua tanto como uma solução comercial escalável quanto como o **Portfólio Oficial de Engenharia de Software** da empresa para clientes corporativos, parceiros estratégicos e investidores.
+O **PROSPERAKS** (*by Aksurim Software*) é uma plataforma SaaS e aplicativo web progressivo (**PWA**) desenvolvido sob arquitetura **Mobile-First** e **Dark-UI Nativa** (`#11161A` Obsidiana Petróleo, `#171F26` Grafite Petróleo, `#0A262E` Petróleo Profundo, `#06777F` Ciano Petróleo e `#DAF043` Limão Elétrico).
 
-Diferente de planilhas estáticas ou aplicativos pessoais isolados, o **Aksurim Controle** resolve a desorganização financeira e a inadimplência em **qualquer núcleo de despesas compartilhadas ou individuais**:
-- 🏠 **Famílias e Casais:** Visibilidade transparente das contas da residência sem atritos.
-- 🎓 **Repúblicas Estudantis e Colegas de Apartamento:** Rateio claro e rastreabilidade exata de quem quitou cada despesa do mês.
-- 🎉 **Comissões de Formatura, Viagens e Eventos entre Amigos:** Controle centralizado de caixa com múltiplos participantes auditáveis.
-- 💼 **Profissionais Autônomos e Gestão Individual:** Previsibilidade de fluxo de caixa mensal e anual em tempo real.
+Projetado e mantido pela **Aksurim Software**, resolve a desorganização de planilhas manuais, o esquecimento de boletos e a falta de previsibilidade de caixa em qualquer rotina **individual ou compartilhada**:
 
-### Pilares Operacionais
-1. **Fila Operacional Inteligente:** Ordenação algorítmica de compromissos por criticidade (`Atrasadas` → `Vencendo Hoje` → `Próximas` → `Pagas`), com rolagem automática de pendências vencidas para o mês corrente.
-2. **Rastreabilidade Compartilhada (Multi-Membros):** Identificação visual imediata por avatar e histórico detalhado de qual participante realizou cada baixa parcial ou integral.
-3. **Prevenção de Juros e Multas:** Alertas inteligentes via **Web Push Notifications** e notificações transacionais automatizadas antes do vencimento.
+- 🏠 **Famílias e Casais:** Visibilidade transparente das entradas, saídas, saldo atual e previsão real até o fim do mês.
+- 🎓 **Repúblicas Estudantis e Colegas de Apartamento:** Divisão clara por participante com histórico auditável de quem quitou, recebeu, dispensou ou ajustou o saldo.
+- 🎉 **Comissões, Viagens e Projetos em Grupo:** Centralização de compromissos com permissões colaborativas e prestação de contas em PDF em 1 clique.
+- 💼 **Autônomos e Uso Individual:** **Horizonte de Saldos Diários (3 e 6 meses)** para enxergar com antecedência o dia exato em que a conta pode ficar negativa antes de pagar juros.
 
 ---
 
-## 👑 MOTOR DE MONETIZAÇÃO HÍBRIDO: SAAS FREEMIUM + CHECKOUT TRANSPARENTE PCI-DSS (v1.3)
+## ✨ OS 4 PILARES DO PRODUTO (v1.5.0)
 
-Na versão **1.3**, o **Aksurim Controle** opera sob uma arquitetura de monetização dupla altamente escalável: **Assinaturas Digitais com Checkout Transparente Nativo (👑 Premium)** combinadas com **Mídia Nativa de Patrocínio (AdTech)**.
+<div align="center">
+  <table>
+    <tr>
+      <td align="center" width="50%">
+        <img src="./frontend/public/images/landing/pillar-horizon.webp" alt="Horizonte de Saldos Diários para 3 e 6 meses" width="420" />
+        <br/><b>1. Horizonte de Saldos Diários (3 e 6 meses)</b>
+        <br/><sub>Matriz diária em Reais (<code>R$ X.XXX</code>) cruzando saldo real, receitas previstas e contas a vencer, com alerta imediato do menor saldo e primeira data negativa.</sub>
+      </td>
+      <td align="center" width="50%">
+        <img src="./frontend/public/images/landing/pillar-payments.webp" alt="Central de Pagamentos e Entradas em 1 toque" width="420" />
+        <br/><b>2. Pagamentos e Entradas em 1 Toque</b>
+        <br/><sub>Baixas instantâneas, quitação parcial, desconto, juros/reajuste e dispensa pontual (<code>SKIPPED</code>) apenas no mês sem apagar parcelas futuras.</sub>
+      </td>
+    </tr>
+    <tr>
+      <td align="center" width="50%">
+        <img src="./frontend/public/images/landing/pillar-shared.webp" alt="Gestão Financeira Compartilhada Auditável" width="420" />
+        <br/><b>3. Gestão Compartilhada Auditável</b>
+        <br/><sub>Espaço único para múltiplos participantes com registro de quem quitou cada despesa, recebeu cada receita, ajustou o saldo ou confirmou a virada de mês.</sub>
+      </td>
+      <td align="center" width="50%">
+        <img src="./frontend/public/images/landing/pillar-reports.webp" alt="Relatórios Consultivos PDF e Prosper IA" width="420" />
+        <br/><b>4. Relatórios Consultivos + Prosper IA 24/7</b>
+        <br/><sub>PDF Executivo com Raio-X de comprometimento da renda (<code>%</code>) e origem das receitas, CSV humanizado em pt-BR e atendimento imediato via <b>Prosper IA</b>.</sub>
+      </td>
+    </tr>
+  </table>
+</div>
 
-### Engenharia de Pagamentos e Experiência de Assinatura (FinTech-Grade)
-- **Checkout Transparente Nativo (*Zero-Redirect UX*):** Contratação 100% integrada em modal executivo sem redirecionamentos externos, oferecendo **Pix Instantâneo** (QR Code dinâmico e Copia e Cola com *live polling* e liberação automática em segundos) e **Cartão de Crédito** com detecção inteligente de bandeira e parcelamento.
-- **Tokenização Criptográfica Direta (Padrão PCI-DSS Nível 1):** Os dados sensíveis do cartão são criptografados diretamente no navegador do cliente e enviados ao cofre certificado do gateway de pagamento, gerando apenas um *token* descartável de uso único (*Zero-Knowledge Card Architecture*).
-- **Degustação Automática no Onboarding:** Todo novo cadastro inicia automaticamente com período de experiência **👑 Premium gratuito**, sem exigir cartão de crédito no cadastro.
-- **Ciclos Flexíveis:** Planos **Mensal**, **Semestral** e **Anual** com economia progressiva e validação estrita de preços no servidor.
-- **Autoatendimento Legal Automatizado (CDC Art. 49):** Direito de arrependimento em até 7 dias corridos com solicitação e estorno integral automatizados em 1 clique diretamente pela interface do cliente, além de console administrativo executivo para gestão financeira e auditoria de transações.
-- **Retenção sem Perda de Dados:** No plano gratuito, **nenhum lançamento futuro, parcelado, recorrente ou histórico é excluído**. As restrições atuam exclusivamente na camada de visualização e produtividade avançada, preservando 100% do patrimônio de dados do cliente.
+### Topografia Limpa em 4 Abas + Experiência Nativa Mobile
+1. **`Resumo` (`/dashboard`):** Cards de *Saldo Atual*, *Previsto Fim do Mês*, *Entradas do Mês*, *Saídas do Mês*, *Radar de Juros & Economia*, *Divisão por Participante*, gráficos por categoria/evolução, **Horizonte de Saldos Diários** e emissão unificada de relatórios (`Emitir Relatório`).
+2. **`Pagamentos` (`/queue`):** Centro operacional mensal destacado em ciano/esmeralda com carrossel compacto de meses (`MonthCarousel`), recebimento de entradas em 1 toque, contas agrupadas por urgência, subseção recolhível **"Dispensadas neste mês"** com motivo/autor e **Modal de Virada de Mês** (`CARRY_OVER`, `ADJUST` ou `RESET`).
+3. **`Lançamentos` (`/expenses`):** Gestão unificada de **Saídas** e **Entradas** nos modos Avulso, Parcelado (aritmética exata sem perda de centavos) e Recorrente.
+4. **`Categorias` (`/categories`):** Categorias personalizadas separadas por **Saídas** e **Entradas** com ícone e cor dedicados.
+5. **UX Nativa de Aplicativo (PWA Android & iOS):** Suporte a `safe-area`, instalação guiada na tela inicial, Web Push VAPID e hook dedicado de navegação (`useModalBackHandler`) para que o botão **Voltar (`<`)** do celular feche modais, gavetas e o chat sem sair da tela ou encerrar o app.
 
-### Comparativo de Recursos: Plano Free vs. 👑 Premium
+---
 
-| Recurso / Módulo | Plano Free | 👑 Plano Premium |
+## 👑 MONETIZAÇÃO: SAAS FREEMIUM + CHECKOUT TRANSPARENTE PCI-DSS
+
+O **PROSPERAKS** oferece plano gratuito funcional permanente e assinatura **👑 Premium** acessível (**menos de R$ 0,25 por dia** no ciclo anual):
+
+- **Degustação Completa no Onboarding:** Toda nova conta inicia com **7 dias de acesso Premium** para explorar todos os recursos sem restrições e **sem anúncios**.
+- **Checkout Transparente Nativo (*Zero-Redirect UX*):** Pagamento integrado na própria interface via **Pix Instantâneo** (QR Code dinâmico e Copia e Cola com confirmação por webhook e polling) e **Cartão de Crédito** com tokenização criptográfica **PCI-DSS Nível 1** via Mercado Pago.
+- **Ciclos Flexíveis:** **Mensal (`R$ 12,95`)**, **Semestral (`R$ 62,90` — até 2x)** e **Anual (`R$ 89,90` — até 3x, economia de 42%)**.
+- **Direito ao Arrependimento Automatizado (Art. 49 CDC):** Garantia de reembolso integral em até 7 dias corridos diretamente pela plataforma.
+- **Zero Perda de Histórico:** Mesmo no plano gratuito, lançamentos passados, futuros e parcelados nunca são apagados.
+
+| Recurso / Módulo | Plano Gratuito | 👑 Plano Premium |
 | :--- | :--- | :--- |
-| **Fila Operacional & Painel** | Mês atual + próximo mês liberados | **Todos os meses passados e futuros liberados** |
-| **Histórico e Meses Futuros** | Visualização em *Glassmorphism/Blur* com resumo de itens | **Desbloqueio total instantâneo** |
-| **Rolagem de Contas Atrasadas** | Contas vencidas aparecem normalmente no mês atual para baixa | Histórico completo + visão mensal detalhada |
-| **Gráfico de Evolução Anual (12 Meses)** | Meses fora da janela exibidos com indicador Premium | **Comparativo analítico completo dos 12 meses** |
-| **Categorias Personalizadas** | Até **5 categorias** ativas | **Categorias ilimitadas** |
-| **Membros e Participantes** | Membros convidados em modo **Somente Leitura** | **Acesso colaborativo completo** (criar, editar, categorizar e quitar) |
-| **Relatórios Executivos em PDF** | Exclusivo 👑 Premium | **Relatórios Sintético e Analítico com gráficos vetoriais** |
-| **Portabilidade de Dados (CSV — LGPD)** | **Liberado gratuitamente para o Titular** | **Liberado para Titular e Membros** |
-| **Suporte & Mídia de Parceiros** | Acesso total ao suporte e ofertas de parceiros | Acesso total ao suporte e ofertas de parceiros |
+| **Experiência Inicial** | Plano gratuito permanente | **7 dias de acesso Premium ao criar sua conta** |
+| **Ambiente Livre de Anúncios** | Banners discretos de parceiros | **Zero anúncios (100% limpo no Trial e Premium)** |
+| **Meses Liberados (`Pagamentos` e `Resumo`)** | Mês atual + próximo mês | **Todos os meses passados e futuros ilimitados** |
+| **Horizonte de Saldos Diários (3 e 6 meses)** | Exclusivo 👑 Premium | **Projeção diária completa em Reais** |
+| **Categorias Personalizadas** | Até **5 de Saída** e **3 de Entrada** | **Categorias ilimitadas** |
+| **Participantes Compartilhados** | Convidados em modo **Somente Leitura** | **Colaboração completa** (quitar, receber, ajustar saldo e dispensar com auditoria) |
+| **Relatórios PDF Consultivos (Sintético e Analítico)** | Exclusivo 👑 Premium | **Raio-X de Renda %, Perfil das Saídas e Origem das Receitas** |
+| **Planilha CSV Humanizada (LGPD)** | **Liberado gratuitamente para o Titular** | **Liberado para Titular e Participantes** |
+| **Atendimento & Suporte** | Formulário formal para nossa equipe técnica | **Prosper IA 24/7 + escalada prioritária para nossos especialistas** |
 
 ---
 
-## 🛡️ CIBERSEGURANÇA, PRIVACIDADE (LGPD) E GOVERNANÇA
+## ⚡ ARQUITETURA DE PRODUÇÃO & PERFORMANCE (LIGHTHOUSE VERIFICADO)
 
-O sistema foi arquitetado sob princípios de **Security by Design** e **Defense in Depth**, alinhado às diretrizes corporativas **OWASP Top 10**, ao padrão **PCI-DSS** e à **Lei Geral de Proteção de Dados (Lei nº 13.709/2018)**:
+O sistema adota topologia desacoplada **Modelo 2** orientada à máxima velocidade de conversão, disponibilidade e segurança de borda:
 
-- **Isolamento Criptográfico Multi-Tenant:** Acesso 100% segregado por conta/núcleo diretamente na camada de sessão autenticada, impedindo qualquer vazamento horizontal de dados entre diferentes grupos (*Zero-Trust Tenant Isolation*).
-- **Blindagem de Transações e Webhooks Bancários:** Validação de assinaturas digitais via `HMAC-SHA256` em tempo constante (`timingSafeEqual`), chaves de idempotência (`X-Idempotency-Key`), reconciliação ativa de transações pendentes e bloqueio preventivo contra tentativas automatizadas de fraude (*Anti-Carding Rate Limiting*).
-- **Higiene de Sessão Padrão FinTech:** Controle ativo de ciclo de vida de sessão com expiração automática por inatividade (*Idle Timeout*) em navegadores e PWAs instalados, revogação imediata em caso de invalidação de credenciais e sincronização reativa de permissões em tempo real.
-- **Validação em Dupla Camada:** Todas as regras de negócio, precificação em centavos, limites operacionais e controles de assinatura são auditados e validados no servidor, independentemente da interface cliente.
-- **Hardening de API & Criptografia:** Proteção de cabeçalhos HTTP de segurança, políticas estritas de origem cruzada (CORS), sanitização rigorosa de payloads contra injeção de código (SQLi / XSS), hashing criptográfico de credenciais e controle de frequência (*Cooldown / Rate-Limiting*) em fluxos sensíveis.
-- **Conformidade LGPD & CDC Nativa:** Garantia do direito de **Portabilidade de Dados (Art. 18, V da LGPD)** com exportação estruturada em CSV, transparência contratual integrada (`/termos`, `/privacidade`, `/reembolso`) e cumprimento automatizado do **Art. 49 do Código de Defesa do Consumidor**.
+- **Frontend (Edge CDN):** SPA + PWA distribuído globalmente via **Cloudflare Pages** (`prosperaks.com.br`), com *code-splitting* por rota (`React.lazy` — chunk inicial de entrada de `374,90 kB` / `120,36 kB` gzip), imagens comerciais em **`.webp`**, fontes carregadas de forma não-bloqueante, `robots.txt` e metatags **Open Graph / Twitter Card** completas.
+- **Backend (API REST + Cron):** API modular em **NestJS + Prisma ORM + MySQL 8** (`api.prosperaks.com.br`), com validação estrita de DTOs, engine PDFKit, integração Mercado Pago e Web Push VAPID.
 
----
+### Métricas Reais Medidas via Google Lighthouse (Build de Produção)
 
-## 💎 DIFERENCIAIS TÉCNICOS (FinTech-Grade)
-
-- **Design System Dark-First Nativo:** Interface imersiva de alto contraste construída com foco em ergonomia mobile, microinterações fluidas e carregamento instantâneo.
-- **Motor Nativo de Relatórios Vetoriais (PDF):** Geração server-side de relatórios executivos sintéticos e analíticos em alta resolução, com gráficos desenhados matematicamente em memória.
-- **Dashboard Gerencial Analítico:** Cruzamento em tempo real de indicadores financeiros (KPIs), distribuição percentual por categoria e evolução anual de adimplência.
-- **Ecossistema de Mídia Patrocinada (AdTech):** Módulo nativo de banners promocionais não-intrusivos integrado à experiência do usuário, conectando marcas parceiras ao público da plataforma.
-- **Arquitetura PWA Instalável & Push Resiliente:** Experiência de aplicativo nativo em **Android, iOS e Desktop**, com auto-renovação silenciosa de inscrições Web Push pós-deploys e central in-app de novidades e comunicados do sistema com 100% de alcance.
-- **Central Executiva de Comunicados e Novidades:** Módulo administrativo em `/admin` para redação, pré-visualização em tempo real e broadcast auditável de notas de versão e melhorias para toda a base com push opcional.
+| Categoria | Mobile (4G simulado) | Desktop |
+| :--- | :---: | :---: |
+| **Desempenho (Performance)** | **94** (`FCP 1.5 s` · `LCP 2.6 s` · `CLS 0.084`) | **100** (`FCP 0.4 s` · `LCP 0.6 s` · `TBT 0 ms`) |
+| **Acessibilidade (Accessibility)** | **100** | **100** |
+| **Práticas Recomendadas (Best Practices)** | **100** | **100** |
+| **SEO** | **100** | **100** |
 
 ---
 
-## 🛠️ STACK TECNOLÓGICA PRINCIPAL
+## 🛡️ CIBERSEGURANÇA, PRIVACIDADE (LGPD) E QUALIDADE VERIFICADA
 
-- **Frontend (PWA):** React 18, TypeScript, Vite, Tailwind CSS, Shadcn UI, Recharts, Service Workers & Web Push API.
-- **Backend (API):** NestJS, TypeScript (Strict Mode), ORM Relacional Tipado, Autenticação JWT, Integração de Pagamentos PCI-DSS, Motor Gráfico PDF e Mensageria Transacional.
-- **Qualidade & Confiabilidade:** Suíte automatizada de testes unitários e de regressão cobrindo regras financeiras, segurança criptográfica de webhooks, idempotência e ciclo de vida de planos.
+Projetado sob **Security by Design** e **Defense in Depth**, alinhado a **OWASP Top 10**, **PCI-DSS** e **LGPD (Lei nº 13.709/2018)**:
+
+- **Rate Limiting & Anti-Força Bruta:** `ThrottlerModule` + `ThrottlerGuard` globais (`120 req/min` por IP) e limites estritos nas rotas de autenticação (`@Throttle`: `10 req/min` em login/cadastro/recuperação; `5 req/min` em reenvio de verificação), com `trust proxy` para leitura exata do IP atrás de proxy reverso.
+- **Webhook Mercado Pago *Fail-Closed* (`HMAC-SHA256`):** Exige assinatura `x-signature` válida em tempo constante sempre que o segredo estiver configurado (rejeitando ausência ou assinatura inválida com `401 Unauthorized`) e garante idempotência financeira contra notificações repetidas.
+- **Headers HTTP & CSP Estrita:** `Helmet` ativo na API e política completa em `_headers` no Cloudflare Pages (`Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy` e `Content-Security-Policy` sem `'unsafe-inline'` em `script-src`, liberando estritamente origens da API e checkout oficial).
+- **CORS Estrito & Isolamento Multi-Tenant (*Zero-Trust*):** CORS fechado em produção para as origens oficiais do frontend e `FamilyScopeInterceptor` global extraindo `familyAccountId` exclusivamente do JWT em todas as consultas.
+- **Aritmética Monetária em Centavos Inteiros (`Int`) & Higiene de Sessão:** Zero erros de ponto flutuante em valores financeiros; sessão JWT em `sessionStorage` com expiração por inatividade (*Idle Timeout* de 30 minutos) e logout resiliente.
+- **Qualidade Automatizada (100% Aprovada):** **204 testes automatizados** passando após todas as alterações finais (**151 testes / 14 suítes** em Jest no backend + **53 testes / 11 arquivos** em Vitest no frontend) e `tsc --noEmit` estrito com zero erros.
+
+---
+
+## 🛠️ STACK TECNOLÓGICA
+
+| Camada | Tecnologias |
+| :--- | :--- |
+| **Frontend (PWA)** | React 18, TypeScript (Strict), Vite 5, Tailwind CSS 3, Radix UI / Shadcn/UI, Recharts, Lucide React, Service Worker & Web Push |
+| **Backend (API)** | NestJS 10, Node.js 20 LTS, TypeScript (Strict), Prisma ORM 5, MySQL 8, JWT / Passport, Bcrypt, `@nestjs/throttler`, Helmet, PDFKit, Nodemailer (`SMTP_FROM` configurável) |
+| **Integrações** | Mercado Pago (Pix & Cartão PCI-DSS + Webhooks HMAC), DeepSeek (**Prosper IA**), Web Push (VAPID), Telegram (escalada para nossa equipe técnica) |
+| **Infraestrutura** | Cloudflare Pages (Frontend Edge + `_headers`/`_redirects`) + cPanel Node.js / MySQL 8 (API) |
 
 ---
 
 ## 🔖 GOVERNANÇA DE RELEASES E VERSIONAMENTO (SemVer)
 
-O **Aksurim Controle** adota o padrão internacional de **Versionamento Semântico (`MAJOR.MINOR.PATCH` — SemVer 2.0.0)**, com identificação da versão ativa diretamente na interface do aplicativo (`Configurações` → rodapé `v1.4.1`):
-- **MAJOR (`1.x.x`):** Arquitetura base de produção e contratos principais da plataforma.
-- **MINOR (`x.3.x`):** Ciclos de evolução funcional e de modelo de negócio (ex.: `v1.1` Atualizações Operacionais, `v1.2` Ecossistema Freemium & AdTech, `v1.3` Checkout Transparente PCI-DSS & Governança Financeira).
-- **PATCH (`x.x.0`):** Correções cirúrgicas (*hotfixes*), refinamentos de compatibilidade multi-plataforma (iOS/WebKit, Android PWA) e melhorias de estabilidade sem quebra de compatibilidade.
+O **PROSPERAKS** adota **Versionamento Semântico (`MAJOR.MINOR.PATCH` — SemVer 2.0.0)**, exibindo a versão ativa no rodapé de `Configurações` (`v1.5.0`):
+- **MAJOR (`1.x.x`):** Arquitetura base de produção e contratos principais.
+- **MINOR (`x.5.x`):** Ciclos evolutivos (`v1.2` Freemium, `v1.3` Checkout PCI-DSS, `v1.4` Suporte IA 24/7, **`v1.5` Identidade PROSPERAKS, Receitas, Saldo Auditável, Horizonte de Saldos, Relatórios Consultivos & Modelo 2**).
+- **PATCH (`x.x.y`):** Hotfixes cirúrgicos e melhorias de estabilidade sem quebra de compatibilidade.
 
 ---
 
 ## 🔒 PROPRIEDADE INTELECTUAL E SEGURANÇA OPERACIONAL
 
-Este software é de propriedade exclusiva da **Aksurim Software**. Por políticas de **Segurança Operacional (OpSec)** e proteção dos dados de nossos clientes comerciais, detalhes de infraestrutura, topologia de banco de dados, variáveis de ambiente e procedimentos internos de deploy são mantidos em documentação privada restrita à equipe de engenharia autorizada.
+Este software é de propriedade exclusiva da **Aksurim Software**. Por políticas de **Segurança Operacional (OpSec)** e proteção dos dados de nossos clientes, credenciais, topologia privada de servidores, variáveis de ambiente e documentação estratégica interna são mantidos sob acesso restrito à engenharia autorizada.
 
 <div align="center">
   <br/>
+  <p><b>PROSPERAKS</b> — Organize hoje. Prospere sempre!</p>
   <p>Desenvolvido com excelência técnica, segurança e visão de produto por <b>Aksurim Software</b>.</p>
-  <p>© 2026 Aksurim Software — Todos os direitos reservados.</p>
+  <p>© 2024 - 2026 Aksurim Software — Todos os direitos reservados.</p>
 </div>

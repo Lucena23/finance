@@ -46,7 +46,7 @@ const config: Config = {
           foreground: 'hsl(var(--card-foreground))',
         },
         // ═══════════════════════════════════════════
-        // IDENTIDADE VISUAL OFICIAL AKSURIM (RN-13)
+        // IDENTIDADE VISUAL OFICIAL PROSPERAKS / AKSURIM (RN-13)
         // ═══════════════════════════════════════════
         aksurim: {
           // Primária / Ciano
@@ -55,8 +55,16 @@ const config: Config = {
           warning: '#FB4629',
           // Destaque / Amarelo-Verde
           highlight: '#DAF043',
-          // Fundo Escuro / Texto
-          dark: '#282828',
+          // Fundo Escuro Obsidiana Petróleo
+          dark: '#11161A',
+        },
+        prosperaks: {
+          deep: '#0A262E',
+          border: '#164654',
+          cyan: '#06777F',
+          lime: '#DAF043',
+          bg: '#11161A',
+          surface: '#171F26',
         },
         // Indicadores de urgência da fila (RN-06 / §8.5)
         urgency: {

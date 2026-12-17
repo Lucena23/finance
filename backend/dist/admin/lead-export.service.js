@@ -16,7 +16,7 @@ const AKSURIM_COLORS = {
     primary: '#06777F',
     warning: '#FB4629',
     highlight: '#DAF043',
-    dark: '#282828',
+    dark: '#0A262E',
     light: '#F5F7F8',
     border: '#D9DEE2',
 };
@@ -65,8 +65,8 @@ let LeadExportService = class LeadExportService {
                 layout: 'landscape',
                 margin: 40,
                 info: {
-                    Title: 'Relatório de Leads — Aksurim Controle',
-                    Author: 'Aksurim Software',
+                    Title: 'Relatório de Leads — PROSPERAKS',
+                    Author: 'PROSPERAKS by Aksurim Software',
                     Subject: 'Extração de leads comerciais',
                 },
             });
@@ -99,7 +99,7 @@ let LeadExportService = class LeadExportService {
                     .fillColor(AKSURIM_COLORS.highlight)
                     .fontSize(20)
                     .font('Helvetica-Bold')
-                    .text('AKSURIM', margin, 22, { continued: true })
+                    .text('PROSPERAKS', margin, 22, { continued: true })
                     .fillColor('#FFFFFF')
                     .font('Helvetica')
                     .text('  ·  Painel Administrativo');

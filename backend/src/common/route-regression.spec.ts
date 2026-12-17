@@ -3,10 +3,13 @@ import { RequestMethod } from '@nestjs/common';
 
 import { AdminController } from '../admin/admin.controller';
 import { AuthController } from '../auth/auth.controller';
+import { BalanceController } from '../balance/balance.controller';
 import { CategoryController } from '../category/category.controller';
 import { DashboardController } from '../dashboard/dashboard.controller';
 import { ExpenseController } from '../expense/expense.controller';
 import { FamilyAccountController } from '../family-account/family-account.controller';
+import { IncomeItemController } from '../income/income-item.controller';
+import { IncomeController } from '../income/income.controller';
 import { NotificationController } from '../notification/notification.controller';
 import { PaymentItemController } from '../payment-item/payment-item.controller';
 import { PlanController } from '../plan/plan.controller';
@@ -156,8 +159,11 @@ const EXPECTED_ROUTES: Record<string, string[]> = {
   PaymentItemController: [
     'GET /payment-items/history',
     'GET /payment-items/queue',
+    'GET /payment-items/skipped',
     'PATCH /payment-items/:id',
     'PATCH /payment-items/:id/pay',
+    'PATCH /payment-items/:id/restore',
+    'PATCH /payment-items/:id/skip',
     'PATCH /payment-items/:id/undo-pay',
   ],
   DashboardController: [
@@ -203,6 +209,28 @@ const EXPECTED_ROUTES: Record<string, string[]> = {
     'GET /reports/csv',
     'GET /reports/pdf',
   ],
+  IncomeController: [
+    'DELETE /incomes/:id',
+    'GET /incomes',
+    'GET /incomes/:id',
+    'PATCH /incomes/:id',
+    'POST /incomes',
+    'POST /incomes/:id/cancel-recurrence',
+  ],
+  IncomeItemController: [
+    'GET /income-items/month',
+    'PATCH /income-items/:id',
+    'PATCH /income-items/:id/receive',
+    'PATCH /income-items/:id/restore',
+    'PATCH /income-items/:id/skip',
+    'PATCH /income-items/:id/undo-receive',
+  ],
+  BalanceController: [
+    'GET /balance/horizon',
+    'GET /balance/summary',
+    'POST /balance/adjust',
+    'POST /balance/rollover',
+  ],
 };
 
 describe('Regressão de Rotas (TAREFA 29) — contrato REST §3.2', () => {
@@ -222,6 +250,9 @@ describe('Regressão de Rotas (TAREFA 29) — contrato REST §3.2', () => {
     { name: 'AdminController', controller: AdminController },
     { name: 'PlanController', controller: PlanController },
     { name: 'ReportsController', controller: ReportsController },
+    { name: 'IncomeController', controller: IncomeController },
+    { name: 'IncomeItemController', controller: IncomeItemController },
+    { name: 'BalanceController', controller: BalanceController },
   ];
 
   it.each(controllers)(

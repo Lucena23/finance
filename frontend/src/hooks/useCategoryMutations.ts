@@ -12,6 +12,7 @@
 import { useCallback, useState } from 'react';
 
 import { ApiError, categoriesApi, type Category } from '@/lib/api';
+import type { CategoryType } from '@/lib/constants';
 
 /**
  * Payload de criação de categoria.
@@ -20,6 +21,7 @@ export interface CreateCategoryInput {
   name: string;
   color: string;
   icon: string;
+  type?: CategoryType;
 }
 
 /**

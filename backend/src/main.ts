@@ -19,16 +19,26 @@ async function bootstrap(): Promise<void> {
   // Prefixo global da API (ARCHITECTURE §3.2).
   app.setGlobalPrefix('api/v1');
 
+  // Confiança de proxy reverso (Cloudflare / cPanel Passenger) para identificar IP real em rate limiting.
+  const expressApp = app.getHttpAdapter().getInstance() as {
+    set?: (setting: string, val: unknown) => void;
+  };
+  expressApp.set?.('trust proxy', 1);
+
   // Segurança: Helmet protege os HTTP headers contra ataques comuns
   app.use(helmet());
 
-  // Segurança: Controle estrito de Cross-Origin (CORS)
+  // Segurança: Controle estrito de Cross-Origin (CORS) — fechado em produção
+  const defaultCorsOrigins =
+    process.env.NODE_ENV === 'production'
+      ? ['https://prosperaks.com.br', 'https://www.prosperaks.com.br']
+      : '*';
   const corsOrigins = process.env.CORS_ORIGIN
     ? process.env.CORS_ORIGIN.split(',').map((o) => o.trim()).filter(Boolean)
-    : '*';
+    : defaultCorsOrigins;
   app.enableCors({
     origin: corsOrigins,
-    methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
+    methods: 'GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS',
     credentials: true,
   });
 

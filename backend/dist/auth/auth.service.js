@@ -110,9 +110,12 @@ let AuthService = class AuthService {
             });
             await tx.category.createMany({
                 data: [
-                    { name: 'Moradia', color: '#3b82f6', icon: 'Home', familyAccountId: family.id },
-                    { name: 'Alimentação', color: '#f59e0b', icon: 'ShoppingCart', familyAccountId: family.id },
-                    { name: 'Transporte', color: '#10b981', icon: 'CarFront', familyAccountId: family.id },
+                    { name: 'Moradia', color: '#3b82f6', icon: 'Home', type: client_1.CategoryType.EXPENSE, familyAccountId: family.id },
+                    { name: 'Alimentação', color: '#f59e0b', icon: 'ShoppingCart', type: client_1.CategoryType.EXPENSE, familyAccountId: family.id },
+                    { name: 'Transporte', color: '#10b981', icon: 'CarFront', type: client_1.CategoryType.EXPENSE, familyAccountId: family.id },
+                    { name: 'Salário', color: '#10b981', icon: 'Briefcase', type: client_1.CategoryType.INCOME, familyAccountId: family.id },
+                    { name: 'Renda Extra', color: '#06b6d4', icon: 'Sparkles', type: client_1.CategoryType.INCOME, familyAccountId: family.id },
+                    { name: 'Outros Ganhos', color: '#84cc16', icon: 'Wallet', type: client_1.CategoryType.INCOME, familyAccountId: family.id },
                 ],
             });
             const user = await tx.user.create({
@@ -136,7 +139,7 @@ let AuthService = class AuthService {
         const emailHtml = (0, email_templates_1.getWelcomeEmailHtml)(dto.name.trim(), verifyLink, frontendUrl);
         await this.mailerService.sendMail({
             to: email,
-            subject: 'Bem-vindo ao Aksurim Controle! Confirme seu e-mail.',
+            subject: 'Bem-vindo ao PROSPERAKS! Confirme seu e-mail.',
             html: emailHtml,
             attachments: [(0, email_templates_1.getLogoCidAttachment)()],
         }).catch((err) => console.error('Erro ao enviar e-mail de boas vindas:', err));
@@ -147,18 +150,18 @@ let AuthService = class AuthService {
     }
     getFrontendUrl() {
         if (process.env.FRONTEND_URL) {
-            return process.env.FRONTEND_URL;
+            return process.env.FRONTEND_URL.trim().replace(/\/$/, '');
         }
         return process.env.NODE_ENV === 'production'
-            ? 'https://controle.aksurim.com'
+            ? 'https://prosperaks.com.br'
             : 'http://localhost:5173';
     }
     getBackendUrl() {
         if (process.env.BACKEND_URL) {
-            return process.env.BACKEND_URL;
+            return process.env.BACKEND_URL.trim().replace(/\/$/, '');
         }
         return process.env.NODE_ENV === 'production'
-            ? 'https://controle.aksurim.com'
+            ? 'https://api.prosperaks.com.br'
             : 'http://localhost:3000';
     }
     async resendVerificationEmail(userId) {
@@ -198,7 +201,7 @@ let AuthService = class AuthService {
         const emailHtml = (0, email_templates_1.getWelcomeEmailHtml)(user.name, verifyLink, frontendUrl);
         await this.mailerService.sendMail({
             to: user.email,
-            subject: 'Confirme seu e-mail — Aksurim Controle',
+            subject: 'Confirme seu e-mail — PROSPERAKS',
             html: emailHtml,
             attachments: [(0, email_templates_1.getLogoCidAttachment)()],
         });
@@ -209,11 +212,15 @@ let AuthService = class AuthService {
         };
     }
     async verifyEmail(token) {
+        const frontendUrl = this.getFrontendUrl();
+        if (!token || !token.trim()) {
+            return (0, email_templates_1.getVerificationErrorHtml)(frontendUrl);
+        }
         const user = await this.prisma.user.findFirst({
             where: { verifyToken: token },
         });
         if (!user) {
-            throw new common_1.UnauthorizedException('Token inválido ou expirado.');
+            return (0, email_templates_1.getVerificationErrorHtml)(frontendUrl);
         }
         await this.prisma.user.update({
             where: { id: user.id },
@@ -222,7 +229,6 @@ let AuthService = class AuthService {
                 verifyToken: null,
             },
         });
-        const frontendUrl = this.getFrontendUrl();
         return (0, email_templates_1.getVerificationSuccessHtml)(frontendUrl);
     }
     async login(dto) {
@@ -261,34 +267,34 @@ let AuthService = class AuthService {
             where: { id: user.id },
             data: { resetToken, resetTokenExpires },
         });
-        const frontendUrl = process.env.FRONTEND_URL || 'https://controle.aksurim.com';
+        const frontendUrl = this.getFrontendUrl();
         const resetUrl = `${frontendUrl}/reset-password?token=${resetToken}`;
         await this.mailerService.sendMail({
             to: user.email,
-            subject: 'Recuperação de Senha - Aksurim Controle',
+            subject: 'Recuperação de Senha — PROSPERAKS',
             attachments: [(0, email_templates_1.getLogoCidAttachment)()],
             html: `
-        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #eaeaea; border-radius: 10px; background-color: #1C1F22; color: #FFFFFF;">
+        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; border: 1px solid #164654; border-radius: 10px; background-color: #171F26; color: #FFFFFF;">
           <div style="text-align: center; margin-bottom: 20px;">
-            <img src="cid:aksurim-logo" alt="Aksurim Logo" style="height: 42px; display: inline-block;" />
+            <img src="cid:aksurim-logo" alt="PROSPERAKS — Organize hoje. Prospere sempre!" style="height: 62px; max-width: 100%; width: auto; display: inline-block;" />
           </div>
-          <h2 style="color: #111827; text-align: center;">Olá, ${user.name}</h2>
-          <p style="color: #4b5563; font-size: 16px; line-height: 1.5; text-align: center;">
-            Você solicitou a recuperação de senha da sua conta no <strong>Aksurim Controle</strong>.
+          <h2 style="color: #FFFFFF; text-align: center;">Olá, ${user.name}</h2>
+          <p style="color: #D1D5DB; font-size: 16px; line-height: 1.5; text-align: center;">
+            Você solicitou a recuperação de senha da sua conta no <strong>PROSPERAKS</strong>.
           </p>
           <div style="text-align: center; margin: 30px 0;">
-            <a href="${resetUrl}" style="background-color: #D9F924; color: #111827; padding: 12px 24px; text-decoration: none; font-weight: bold; border-radius: 6px; display: inline-block;">
+            <a href="${resetUrl}" style="background-color: #DAF043; color: #0A262E; padding: 12px 24px; text-decoration: none; font-weight: bold; border-radius: 6px; display: inline-block;">
               Criar Nova Senha
             </a>
           </div>
-          <p style="color: #6b7280; font-size: 14px; text-align: center;">
+          <p style="color: #9CA3AF; font-size: 14px; text-align: center;">
             Este link é seguro e válido por 1 hora.<br/>
             Se você não solicitou essa alteração, ignore este e-mail.
           </p>
-          <hr style="border: none; border-top: 1px solid #eaeaea; margin: 20px 0;" />
-          <p style="color: #9ca3af; font-size: 12px; text-align: center;">
-            Descubra mais soluções inteligentes em <a href="https://aksurim.com" style="color: #111827; font-weight: bold; text-decoration: none;">aksurim.com</a><br/>
-            &copy; ${new Date().getFullYear()} Aksurim Software. Marca Registrada.
+          <hr style="border: none; border-top: 1px solid #164654; margin: 20px 0;" />
+          <p style="color: #9CA3AF; font-size: 12px; text-align: center;">
+            PROSPERAKS — Organize hoje. Prospere sempre!<br/>
+            &copy; ${new Date().getFullYear()} by <a href="https://aksurim.com" style="color: #DAF043; font-weight: bold; text-decoration: none;">Aksurim Software</a>. Marca Registrada.
           </p>
         </div>
       `,

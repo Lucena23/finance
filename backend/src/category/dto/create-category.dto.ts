@@ -1,12 +1,15 @@
+import { CategoryType } from '@prisma/client';
 import {
+  IsEnum,
   IsNotEmpty,
+  IsOptional,
   IsString,
   Matches,
   MaxLength,
 } from 'class-validator';
 
 /**
- * CreateCategoryDto — payload de criação de uma categoria de gastos.
+ * CreateCategoryDto — payload de criação de uma categoria de gastos ou receitas.
  * ARCHITECTURE §3.2 — MÓDULO CATEGORIES — TAREFA 17.
  *
  * O familyAccountId NÃO é aceito aqui: o escopo é derivado exclusivamente
@@ -30,4 +33,9 @@ export class CreateCategoryDto {
   @IsNotEmpty()
   @MaxLength(50)
   icon!: string;
+
+  /** Tipo da categoria (EXPENSE ou INCOME). Padrão: EXPENSE. */
+  @IsOptional()
+  @IsEnum(CategoryType, { message: 'type deve ser EXPENSE ou INCOME.' })
+  type?: CategoryType;
 }

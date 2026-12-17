@@ -4,6 +4,7 @@ import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { ScheduleModule } from '@nestjs/schedule';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { MailerModule } from '@nestjs-modules/mailer';
 
 import { AdminModule } from './admin/admin.module';
@@ -11,12 +12,14 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { AuthModule } from './auth/auth.module';
 import { JwtAuthGuard } from './auth/jwt-auth.guard';
+import { BalanceModule } from './balance/balance.module';
 import { CategoryModule } from './category/category.module';
 import { FamilyScopeInterceptor } from './common/interceptors/family-scope.interceptor';
 import { RolesGuard } from './common/guards/roles.guard';
 import { DashboardModule } from './dashboard/dashboard.module';
 import { ExpenseModule } from './expense/expense.module';
 import { FamilyAccountModule } from './family-account/family-account.module';
+import { IncomeModule } from './income/income.module';
 import { NotificationModule } from './notification/notification.module';
 import { PaymentItemModule } from './payment-item/payment-item.module';
 import { PrismaModule } from './prisma/prisma.module';
@@ -48,7 +51,9 @@ import { PlanGuard } from './plan/plan.guard';
             },
           },
           defaults: {
-            from: '"Aksurim Controle" <nao-responda@aksurim.com>',
+            from:
+              config.get<string>('SMTP_FROM') ||
+              '"PROSPERAKS" <nao-responda@aksurim.com>',
           },
         };
       },
@@ -56,6 +61,8 @@ import { PlanGuard } from './plan/plan.guard';
     }),
     // Agendador de tarefas — habilita o Cron Job de Web Push (TAREFA 33).
     ScheduleModule.forRoot(),
+    // Rate Limiting global anti-força bruta e flood (120 req/min por IP; auth mais restrito).
+    ThrottlerModule.forRoot([{ ttl: 60_000, limit: 120 }]),
     PlanModule,
     ReportsModule,
     PrismaModule,
@@ -64,6 +71,8 @@ import { PlanGuard } from './plan/plan.guard';
     FamilyAccountModule,
     CategoryModule,
     ExpenseModule,
+    IncomeModule,
+    BalanceModule,
     PaymentItemModule,
     DashboardModule,
     NotificationModule,
@@ -75,6 +84,11 @@ import { PlanGuard } from './plan/plan.guard';
   controllers: [AppController],
   providers: [
     AppService,
+    // Guard global de Rate Limiting (anti-força bruta / abuso).
+    {
+      provide: APP_GUARD,
+      useClass: ThrottlerGuard,
+    },
     // Guard global de autenticação (TAREFA 11) — exceto rotas @Public().
     {
       provide: APP_GUARD,

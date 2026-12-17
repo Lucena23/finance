@@ -132,7 +132,7 @@ export function SettingsPage(): JSX.Element {
   return (
     <section className="flex flex-col gap-6 pb-8">
       <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-bold tracking-tight bg-gradient-to-r from-primary to-emerald-600 bg-clip-text text-transparent">
+        <h1 className="text-xl font-bold tracking-tight text-foreground">
           Configurações
         </h1>
         <p className="text-muted-foreground text-sm">
@@ -346,7 +346,7 @@ export function SettingsPage(): JSX.Element {
       {/* Rodapé discreto com versão e acesso aos documentos legais */}
       <div className="pt-1 text-center text-xs text-muted-foreground/70 space-y-1">
         <div>
-          Aksurim Controle <span className="font-mono font-semibold">v{APP_VERSION}</span>
+          PROSPERAKS <span className="font-mono font-semibold">v{APP_VERSION}</span> · by Aksurim Software
         </div>
         <div>
           <Link to="/termos" className="underline-offset-4 hover:underline">

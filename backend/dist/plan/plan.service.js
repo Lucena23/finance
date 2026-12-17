@@ -134,13 +134,19 @@ let PlanService = class PlanService {
             throw new plan_required_exception_1.PlanRequiredException(plan_constants_1.PremiumFeature.MONTH_HISTORY, 'Visualizar este mês é exclusivo do plano Premium.');
         }
     }
-    async assertCanCreateCategory(familyAccountId) {
+    async assertCanCreateCategory(familyAccountId, type = 'EXPENSE') {
         if (await this.hasPremiumAccess(familyAccountId)) {
             return;
         }
-        const count = await this.prisma.category.count({ where: { familyAccountId } });
-        if (count >= this.freeMaxCategories) {
-            throw new plan_required_exception_1.PlanRequiredException(plan_constants_1.PremiumFeature.CATEGORY_LIMIT, `O plano Free permite até ${this.freeMaxCategories} categorias. Seja Premium para criar categorias ilimitadas.`);
+        const limit = type === 'INCOME'
+            ? plan_constants_1.DEFAULT_FREE_MAX_INCOME_CATEGORIES
+            : this.freeMaxCategories;
+        const count = await this.prisma.category.count({
+            where: { familyAccountId, type },
+        });
+        if (count >= limit) {
+            const label = type === 'INCOME' ? 'receitas' : 'despesas';
+            throw new plan_required_exception_1.PlanRequiredException(plan_constants_1.PremiumFeature.CATEGORY_LIMIT, `O plano Free permite até ${limit} categorias de ${label}. Seja Premium para criar categorias ilimitadas.`);
         }
     }
     async assertMemberCanWrite(familyAccountId, role) {

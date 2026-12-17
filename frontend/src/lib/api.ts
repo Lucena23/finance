@@ -32,11 +32,16 @@ import axios, {
 import {
   API_BASE_URL,
   AUTH_TOKEN_STORAGE_KEY,
+  CategoryType,
   ExpenseRecurrenceStatus,
   ExpenseType,
   HTTP_TIMEOUT_MS,
+  IncomeRecurrenceStatus,
+  IncomeStatus,
+  IncomeType,
   PaymentStatus,
   Role,
+  RolloverAction,
 } from './constants';
 
 // ═══════════════════════════════════════════
@@ -85,6 +90,7 @@ export interface Category {
   name: string;
   color: string;
   icon: string;
+  type?: CategoryType;
   familyAccountId: string;
   createdAt: string;
   updatedAt: string;
@@ -101,6 +107,9 @@ export interface PaymentItem {
   paidAt: string | null;
   paidById: string | null;
   status: PaymentStatus;
+  skippedAt?: string | null;
+  skippedById?: string | null;
+  skippedReason?: string | null;
   notes: string | null;
   createdAt: string;
   updatedAt: string;
@@ -121,6 +130,27 @@ export interface PayerBadge {
 
 export interface PaymentItemWithPayer extends PaymentItem {
   paidBy: PayerBadge | null;
+}
+
+export interface SkippedPaymentItemWithDetails extends PaymentItem {
+  expense: {
+    id: string;
+    title: string;
+    categoryId: string;
+    type: string;
+    category: {
+      id: string;
+      name: string;
+      color: string;
+      icon: string;
+    };
+  };
+  skippedBy: {
+    id: string;
+    name: string;
+    initials: string;
+    avatarColor: string;
+  } | null;
 }
 
 export interface Expense {
@@ -189,6 +219,10 @@ export interface DashboardSummary {
   discountCount?: number;
   overdueCount?: number;
   totalOverdueMonth?: number;
+  totalReceivedIncomeMonth?: number;
+  totalPendingIncomeMonth?: number;
+  currentRealBalance?: number;
+  projectedEndOfMonthBalance?: number;
   memberBreakdown: {
     userId: string;
     name: string;
@@ -210,6 +244,7 @@ export interface MonthlyEvolution {
   month: number;
   totalPaid: number;
   totalPending: number;
+  totalIncome?: number;
 }
 
 export interface PushSubscriptionPayload {
@@ -291,6 +326,7 @@ export type PremiumFeature =
   | 'YEARLY_ANALYTICS'
   | 'CATEGORY_LIMIT'
   | 'MEMBERS'
+  | 'BALANCE_HORIZON'
   | 'FAMILY_PLAN_EXPIRED';
 
 export interface MonthPeriod {
@@ -655,11 +691,13 @@ export const usersApi = {
 };
 
 export const categoriesApi = {
-  list: (): Promise<Category[]> => get<Category[]>('/categories'),
+  list: (type?: CategoryType): Promise<Category[]> =>
+    get<Category[]>('/categories', type ? { params: { type } } : undefined),
   create: (payload: {
     name: string;
     color: string;
     icon: string;
+    type?: CategoryType;
   }): Promise<Category> => post<Category>('/categories', payload),
   update: (
     id: string,
@@ -728,6 +766,15 @@ export const paymentItemsApi = {
     expectedAmount: number,
   ): Promise<PaymentItem> =>
     patch<PaymentItem>(`/payment-items/${id}`, { expectedAmount }),
+  skipped: (params?: {
+    month?: number;
+    year?: number;
+  }): Promise<SkippedPaymentItemWithDetails[]> =>
+    get<SkippedPaymentItemWithDetails[]>('/payment-items/skipped', { params }),
+  skip: (id: string, payload?: { reason?: string }): Promise<PaymentItem> =>
+    patch<PaymentItem>(`/payment-items/${id}/skip`, payload ?? {}),
+  restore: (id: string): Promise<PaymentItem> =>
+    patch<PaymentItem>(`/payment-items/${id}/restore`, {}),
 };
 
 export const dashboardApi = {
@@ -857,8 +904,8 @@ export const reportsApi = {
         : '';
     const filename =
       startDate && endDate
-        ? `Dados_Aksurim_${startDate}_a_${endDate}.csv`
-        : 'Dados_Aksurim_Controle.csv';
+        ? `Dados_PROSPERAKS_${startDate}_a_${endDate}.csv`
+        : 'Dados_PROSPERAKS.csv';
     return downloadFile(`/reports/csv${params}`, filename);
   },
 };
@@ -926,6 +973,224 @@ export const adminApi = {
     ),
 };
 
+export interface Income {
+  id: string;
+  title: string;
+  description: string | null;
+  type: IncomeType;
+  totalAmount: number;
+  statusRecurrence: IncomeRecurrenceStatus;
+  categoryId: string;
+  familyAccountId: string;
+  createdById: string;
+  deletedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface IncomeItem {
+  id: string;
+  incomeId: string;
+  dueDate: string;
+  installmentNumber: number;
+  totalInstallments: number;
+  expectedAmount: number;
+  receivedAmount: number | null;
+  receivedAt: string | null;
+  receivedById: string | null;
+  status: IncomeStatus;
+  skippedAt?: string | null;
+  skippedById?: string | null;
+  skippedReason?: string | null;
+  notes: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type IncomeWithItems = Income & { incomeItems: IncomeItem[] };
+
+export interface IncomeItemWithDetails extends IncomeItem {
+  income: {
+    title: string;
+    categoryId: string;
+    type: IncomeType;
+    category: {
+      id: string;
+      name: string;
+      color: string;
+      icon: string;
+    };
+  };
+  receivedBy: {
+    id: string;
+    name: string;
+    initials: string;
+    avatarColor: string;
+  } | null;
+  skippedBy?: {
+    id: string;
+    name: string;
+    initials: string;
+    avatarColor: string;
+  } | null;
+}
+
+export interface MonthlyIncomeItems {
+  pending: IncomeItemWithDetails[];
+  received: IncomeItemWithDetails[];
+  skipped?: IncomeItemWithDetails[];
+}
+
+export interface PaginatedIncomes {
+  data: Income[];
+  total: number;
+  page: number;
+}
+
+export interface BalanceAdjustmentInfo {
+  id: string;
+  previousBalance: number;
+  newBalance: number;
+  deltaAmount: number;
+  notes: string | null;
+  createdAt: string;
+  adjustedBy: {
+    id: string;
+    name: string;
+    initials: string;
+    avatarColor: string;
+  };
+}
+
+export interface BalanceSummary {
+  year: number;
+  month: number;
+  openingBalance: number;
+  totalReceivedMonth: number;
+  totalPendingIncomeMonth: number;
+  totalPaidMonth: number;
+  totalPendingExpenseMonth: number;
+  totalAdjustmentsMonth: number;
+  currentRealBalance: number;
+  projectedEndOfMonthBalance: number;
+  needsRolloverConfirmation: boolean;
+  previousPeriod: { month: number; year: number } | null;
+  previousMonthClosingBalance: number;
+  lastAdjustment: BalanceAdjustmentInfo | null;
+}
+
+export interface HorizonDayCell {
+  day: number;
+  date: string;
+  dayIncome: number;
+  dayExpense: number;
+  projectedBalance: number;
+  isNegative: boolean;
+  isPast: boolean;
+  isToday: boolean;
+}
+
+export interface HorizonMonthColumn {
+  year: number;
+  month: number;
+  days: HorizonDayCell[];
+}
+
+export interface BalanceHorizonResponse {
+  startingBalance: number;
+  generatedAt: string;
+  firstNegativeDate: string | null;
+  lowestProjectedBalance: number;
+  months: HorizonMonthColumn[];
+}
+
+export const incomesApi = {
+  list: (params?: {
+    type?: IncomeType;
+    categoryId?: string;
+    page?: number;
+    limit?: number;
+  }): Promise<PaginatedIncomes> =>
+    get<PaginatedIncomes>('/incomes', { params }),
+  getById: (id: string): Promise<IncomeWithItems> =>
+    get<IncomeWithItems>(`/incomes/${id}`),
+  create: (payload: {
+    title: string;
+    description?: string;
+    type: IncomeType;
+    totalAmount: number;
+    categoryId: string;
+    dueDate: string;
+    totalInstallments?: number;
+    markAsReceived?: boolean;
+  }): Promise<IncomeWithItems> => post<IncomeWithItems>('/incomes', payload),
+  update: (
+    id: string,
+    payload: {
+      title?: string;
+      description?: string;
+      categoryId?: string;
+      totalAmount?: number;
+    },
+  ): Promise<Income> => patch<Income>(`/incomes/${id}`, payload),
+  remove: (id: string): Promise<void> => del<void>(`/incomes/${id}`),
+  cancelRecurrence: (id: string): Promise<Income> =>
+    post<Income>(`/incomes/${id}/cancel-recurrence`),
+};
+
+export const incomeItemsApi = {
+  listMonth: (params: {
+    month: number;
+    year: number;
+  }): Promise<MonthlyIncomeItems> =>
+    get<MonthlyIncomeItems>('/income-items/month', { params }),
+  receive: (
+    id: string,
+    payload: {
+      receivedAmount: number;
+      receivedAt?: string;
+      notes?: string;
+    },
+  ): Promise<IncomeItemWithDetails> =>
+    patch<IncomeItemWithDetails>(`/income-items/${id}/receive`, payload),
+  undoReceive: (id: string): Promise<IncomeItem> =>
+    patch<IncomeItem>(`/income-items/${id}/undo-receive`),
+  update: (
+    id: string,
+    payload: { expectedAmount?: number; dueDate?: string; notes?: string },
+  ): Promise<IncomeItem> => patch<IncomeItem>(`/income-items/${id}`, payload),
+  skip: (id: string, payload?: { reason?: string }): Promise<IncomeItem> =>
+    patch<IncomeItem>(`/income-items/${id}/skip`, payload ?? {}),
+  restore: (id: string): Promise<IncomeItem> =>
+    patch<IncomeItem>(`/income-items/${id}/restore`, {}),
+};
+
+export const balanceApi = {
+  summary: (params?: {
+    month?: number;
+    year?: number;
+  }): Promise<BalanceSummary> =>
+    get<BalanceSummary>('/balance/summary', params ? { params } : undefined),
+  adjust: (payload: {
+    newBalance: number;
+    month?: number;
+    year?: number;
+    notes?: string;
+  }): Promise<BalanceSummary> => post<BalanceSummary>('/balance/adjust', payload),
+  rollover: (payload: {
+    action: RolloverAction;
+    customBalance?: number;
+    month?: number;
+    year?: number;
+  }): Promise<BalanceSummary> =>
+    post<BalanceSummary>('/balance/rollover', payload),
+  horizon: (months?: number): Promise<BalanceHorizonResponse> =>
+    get<BalanceHorizonResponse>(
+      '/balance/horizon',
+      months ? { params: { months } } : undefined,
+    ),
+};
+
 /**
  * Barrel de conveniência — acesso unificado à API tipada.
  */
@@ -935,6 +1200,9 @@ export const api = {
   categories: categoriesApi,
   expenses: expensesApi,
   paymentItems: paymentItemsApi,
+  incomes: incomesApi,
+  incomeItems: incomeItemsApi,
+  balance: balanceApi,
   dashboard: dashboardApi,
   notifications: notificationsApi,
   support: supportApi,

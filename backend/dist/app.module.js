@@ -12,18 +12,21 @@ const common_1 = require("@nestjs/common");
 const config_1 = require("@nestjs/config");
 const core_1 = require("@nestjs/core");
 const schedule_1 = require("@nestjs/schedule");
+const throttler_1 = require("@nestjs/throttler");
 const mailer_1 = require("@nestjs-modules/mailer");
 const admin_module_1 = require("./admin/admin.module");
 const app_controller_1 = require("./app.controller");
 const app_service_1 = require("./app.service");
 const auth_module_1 = require("./auth/auth.module");
 const jwt_auth_guard_1 = require("./auth/jwt-auth.guard");
+const balance_module_1 = require("./balance/balance.module");
 const category_module_1 = require("./category/category.module");
 const family_scope_interceptor_1 = require("./common/interceptors/family-scope.interceptor");
 const roles_guard_1 = require("./common/guards/roles.guard");
 const dashboard_module_1 = require("./dashboard/dashboard.module");
 const expense_module_1 = require("./expense/expense.module");
 const family_account_module_1 = require("./family-account/family-account.module");
+const income_module_1 = require("./income/income.module");
 const notification_module_1 = require("./notification/notification.module");
 const payment_item_module_1 = require("./payment-item/payment-item.module");
 const prisma_module_1 = require("./prisma/prisma.module");
@@ -57,13 +60,15 @@ exports.AppModule = AppModule = __decorate([
                             },
                         },
                         defaults: {
-                            from: '"Aksurim Controle" <nao-responda@aksurim.com>',
+                            from: config.get('SMTP_FROM') ||
+                                '"PROSPERAKS" <nao-responda@aksurim.com>',
                         },
                     };
                 },
                 inject: [config_1.ConfigService],
             }),
             schedule_1.ScheduleModule.forRoot(),
+            throttler_1.ThrottlerModule.forRoot([{ ttl: 60_000, limit: 120 }]),
             plan_module_1.PlanModule,
             reports_module_1.ReportsModule,
             prisma_module_1.PrismaModule,
@@ -72,6 +77,8 @@ exports.AppModule = AppModule = __decorate([
             family_account_module_1.FamilyAccountModule,
             category_module_1.CategoryModule,
             expense_module_1.ExpenseModule,
+            income_module_1.IncomeModule,
+            balance_module_1.BalanceModule,
             payment_item_module_1.PaymentItemModule,
             dashboard_module_1.DashboardModule,
             notification_module_1.NotificationModule,
@@ -81,6 +88,10 @@ exports.AppModule = AppModule = __decorate([
         controllers: [app_controller_1.AppController],
         providers: [
             app_service_1.AppService,
+            {
+                provide: core_1.APP_GUARD,
+                useClass: throttler_1.ThrottlerGuard,
+            },
             {
                 provide: core_1.APP_GUARD,
                 useClass: jwt_auth_guard_1.JwtAuthGuard,

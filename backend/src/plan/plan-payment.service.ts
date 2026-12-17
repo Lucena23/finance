@@ -434,10 +434,10 @@ export class PlanPaymentService implements OnModuleInit {
         accessToken,
         {
           transaction_amount: amountReais,
-          description: `Aksurim Controle Premium — Plano ${cycleLabel}`,
+          description: `PROSPERAKS Premium — Plano ${cycleLabel}`,
           payment_method_id: 'pix',
           external_reference: txId,
-          statement_descriptor: 'AKSURIM',
+          statement_descriptor: 'PROSPERAKS',
           notification_url: `${backendUrl}/api/payments/webhook`,
           payer: {
             email: dbUser.email,
@@ -499,14 +499,14 @@ export class PlanPaymentService implements OnModuleInit {
         {
           transaction_amount: amountReais,
           token: dto.cardToken.trim(),
-          description: `Aksurim Controle Premium — Plano ${cycleLabel}`,
+          description: `PROSPERAKS Premium — Plano ${cycleLabel}`,
           installments,
           ...(dto.paymentMethodId
             ? { payment_method_id: dto.paymentMethodId.trim() }
             : {}),
           ...(dto.issuerId ? { issuer_id: dto.issuerId.trim() } : {}),
           external_reference: txId,
-          statement_descriptor: 'AKSURIM',
+          statement_descriptor: 'PROSPERAKS',
           notification_url: `${backendUrl}/api/payments/webhook`,
           payer: {
             email: dbUser.email,
@@ -520,9 +520,9 @@ export class PlanPaymentService implements OnModuleInit {
           additional_info: {
             items: [
               {
-                id: `AKSURIM-${dto.billingCycle}`,
-                title: `Aksurim Controle Premium — Plano ${cycleLabel}`,
-                description: `Assinatura Aksurim Controle Premium (${cycleLabel})`,
+                id: `PROSPERAKS-${dto.billingCycle}`,
+                title: `PROSPERAKS Premium — Plano ${cycleLabel}`,
+                description: `Assinatura PROSPERAKS Premium (${cycleLabel})`,
                 category_id: 'services',
                 quantity: 1,
                 unit_price: amountReais,
@@ -603,7 +603,7 @@ export class PlanPaymentService implements OnModuleInit {
     ) {
       try {
         const preapproval = await this.createMpPreapproval(accessToken, {
-          reason: 'Aksurim Controle Premium — Assinatura Mensal',
+          reason: 'PROSPERAKS Premium — Assinatura Mensal',
           external_reference: txId,
           payer_email: dbUser.email,
           auto_recurring: {
@@ -646,9 +646,9 @@ export class PlanPaymentService implements OnModuleInit {
     const preference = await this.createMpPreference(accessToken, {
       items: [
         {
-          id: `AKSURIM-${dto.billingCycle}`,
-          title: `Aksurim Controle Premium — Plano ${cycleLabel}`,
-          description: `Acesso completo ao Aksurim Controle Premium (${cycleLabel})`,
+          id: `PROSPERAKS-${dto.billingCycle}`,
+          title: `PROSPERAKS Premium — Plano ${cycleLabel}`,
+          description: `Acesso completo ao PROSPERAKS Premium (${cycleLabel})`,
           quantity: 1,
           currency_id: 'BRL',
           unit_price: amountReais,
@@ -659,7 +659,7 @@ export class PlanPaymentService implements OnModuleInit {
         email: dbUser.email,
       },
       external_reference: txId,
-      statement_descriptor: 'AKSURIM',
+      statement_descriptor: 'PROSPERAKS',
       notification_url: `${backendUrl}/api/payments/webhook`,
       back_urls: {
         success: `${frontendUrl}/plans?payment=success&tx=${txId}`,
@@ -779,7 +779,14 @@ export class PlanPaymentService implements OnModuleInit {
       '';
 
     const secret = (this.config.get<string>('MP_WEBHOOK_SECRET') ?? '').trim();
-    if (secret && params.xSignature) {
+    if (secret) {
+      if (!params.xSignature) {
+        this.logger.warn(
+          `Webhook Mercado Pago rejeitado: assinatura x-signature ausente (dataId=${dataId}).`,
+        );
+        throw new UnauthorizedException('Assinatura de webhook ausente.');
+      }
+
       const isValid = this.validateWebhookSignature({
         xSignature: params.xSignature,
         xRequestId: params.xRequestId,
@@ -1713,7 +1720,7 @@ export class PlanPaymentService implements OnModuleInit {
     const configured = (this.config.get<string>('FRONTEND_URL') ?? '').trim();
     if (configured) return configured.replace(/\/$/, '');
     return this.config.get<string>('NODE_ENV') === 'production'
-      ? 'https://controle.aksurim.com'
+      ? 'https://prosperaks.com.br'
       : 'http://localhost:5173';
   }
 
@@ -1721,7 +1728,7 @@ export class PlanPaymentService implements OnModuleInit {
     const configured = (this.config.get<string>('BACKEND_URL') ?? '').trim();
     if (configured) return configured.replace(/\/$/, '');
     return this.config.get<string>('NODE_ENV') === 'production'
-      ? 'https://controle.aksurim.com'
+      ? 'https://api.prosperaks.com.br'
       : 'http://localhost:3000';
   }
 
@@ -1732,6 +1739,7 @@ export class PlanPaymentService implements OnModuleInit {
     cycle: BillingCycle,
     amountCents: number,
   ): Promise<void> {
+    const frontendUrl = this.resolveFrontendUrl();
     const formattedValue = `R$ ${(amountCents / 100).toFixed(2).replace('.', ',')}`;
     const cycleName =
       cycle === BillingCycle.MONTHLY
@@ -1743,16 +1751,16 @@ export class PlanPaymentService implements OnModuleInit {
     await this.mailerService
       .sendMail({
         to,
-        subject: '👑 Assinatura Premium Confirmada — Aksurim Controle',
+        subject: '👑 Assinatura Premium Confirmada — PROSPERAKS',
         html: `
           <p>Olá, <strong>${userName}</strong>!</p>
           <p>Seu pagamento de <strong>${formattedValue}</strong> referente ao plano <strong>👑 Premium (${cycleName})</strong> da conta <strong>${familyName}</strong> foi confirmado com sucesso.</p>
           <p>Todos os recursos exclusivos já estão liberados para você e para os membros do seu grupo.</p>
           <hr />
           <p style="font-size:12px;color:#64748b;">
-            Consulte a qualquer momento nossos <a href="https://controle.aksurim.com/termos">Termos de Uso</a>,
-            <a href="https://controle.aksurim.com/privacidade">Política de Privacidade</a> e
-            <a href="https://controle.aksurim.com/reembolso">Política de Cancelamento e Reembolso</a>.
+            Consulte a qualquer momento nossos <a href="${frontendUrl}/termos">Termos de Uso</a>,
+            <a href="${frontendUrl}/privacidade">Política de Privacidade</a> e
+            <a href="${frontendUrl}/reembolso">Política de Cancelamento e Reembolso</a>.
             Dúvidas: suporte@aksurim.com
           </p>
         `,
@@ -1771,7 +1779,7 @@ export class PlanPaymentService implements OnModuleInit {
     await this.mailerService
       .sendMail({
         to,
-        subject: 'Comprovante de Reembolso — Aksurim Controle',
+        subject: 'Comprovante de Reembolso — PROSPERAKS',
         html: `
           <p>Olá!</p>
           <p>Confirmamos o processamento do reembolso no valor de <strong>${formattedValue}</strong> referente à conta <strong>${familyName}</strong> junto ao Mercado Pago.</p>

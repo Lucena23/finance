@@ -16,13 +16,18 @@ async function bootstrap() {
         next();
     });
     app.setGlobalPrefix('api/v1');
+    const expressApp = app.getHttpAdapter().getInstance();
+    expressApp.set?.('trust proxy', 1);
     app.use((0, helmet_1.default)());
+    const defaultCorsOrigins = process.env.NODE_ENV === 'production'
+        ? ['https://prosperaks.com.br', 'https://www.prosperaks.com.br']
+        : '*';
     const corsOrigins = process.env.CORS_ORIGIN
         ? process.env.CORS_ORIGIN.split(',').map((o) => o.trim()).filter(Boolean)
-        : '*';
+        : defaultCorsOrigins;
     app.enableCors({
         origin: corsOrigins,
-        methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
+        methods: 'GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS',
         credentials: true,
     });
     app.useGlobalPipes(new common_1.ValidationPipe({

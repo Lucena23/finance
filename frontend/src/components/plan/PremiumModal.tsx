@@ -32,12 +32,17 @@ const FEATURE_TITLES: Record<PremiumFeature, { title: string; subtitle: string }
   CATEGORY_LIMIT: {
     title: 'Categorias Ilimitadas',
     subtitle:
-      'O plano Free permite até 5 categorias. Seja 👑 Premium para criar quantas categorias precisar.',
+      'O plano Free permite até 5 categorias de saída e 3 de entrada. Seja 👑 Premium para criar quantas categorias precisar.',
   },
   MEMBERS: {
     title: 'Adicione Membros e Participantes',
     subtitle:
       'No 👑 Premium você convida familiares, amigos, colegas de república ou parceiros para gerenciar e quitar contas em conjunto.',
+  },
+  BALANCE_HORIZON: {
+    title: 'Horizonte de Saldos Diários',
+    subtitle:
+      'Veja dia a dia quando o caixa ficará positivo ou negativo nos próximos 3 a 6 meses e antecipe decisões financeiras.',
   },
   FAMILY_PLAN_EXPIRED: {
     title: 'O plano Premium desta conta expirou',

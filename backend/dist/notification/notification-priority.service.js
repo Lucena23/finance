@@ -217,7 +217,7 @@ let NotificationPriorityService = NotificationPriorityService_1 = class Notifica
             },
         });
         const payload = JSON.stringify({
-            title: 'Aksurim Controle',
+            title: 'PROSPERAKS',
             body: message,
             priority,
             pendingCount,

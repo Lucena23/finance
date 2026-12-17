@@ -7,11 +7,12 @@
  */
 
 /** Versão semântica (SemVer) oficial da aplicação em produção. */
-export const APP_VERSION = '1.4.1';
+export const APP_VERSION = '1.5.0';
 
 /** Prefixo global da API REST (ARCHITECTURE §3.2). */
+const rawApiBaseUrl = (import.meta.env.VITE_API_BASE_URL || '/api/v1').trim();
 export const API_BASE_URL: string =
-  import.meta.env.VITE_API_BASE_URL ?? '/api/v1';
+  rawApiBaseUrl.replace(/\/+$/, '') || '/api/v1';
 
 /**
  * Chave de persistência do token JWT no sessionStorage (TAREFA 9).
@@ -75,8 +76,58 @@ export type ExpenseRecurrenceStatus =
 export const PaymentStatus = {
   PENDING: 'PENDING',
   PAID: 'PAID',
+  SKIPPED: 'SKIPPED',
 } as const;
 export type PaymentStatus = (typeof PaymentStatus)[keyof typeof PaymentStatus];
+
+/**
+ * Tipo de categoria financeira: despesa (Saída) ou receita (Entrada).
+ */
+export const CategoryType = {
+  EXPENSE: 'EXPENSE',
+  INCOME: 'INCOME',
+} as const;
+export type CategoryType = (typeof CategoryType)[keyof typeof CategoryType];
+
+/**
+ * Modalidade da receita (espelho do enum IncomeType do Prisma).
+ */
+export const IncomeType = {
+  SINGLE: 'SINGLE',
+  INSTALLMENT: 'INSTALLMENT',
+  RECURRENT: 'RECURRENT',
+} as const;
+export type IncomeType = (typeof IncomeType)[keyof typeof IncomeType];
+
+/**
+ * Status do contrato de recorrência de receita.
+ */
+export const IncomeRecurrenceStatus = {
+  ACTIVE: 'ACTIVE',
+  CANCELLED: 'CANCELLED',
+} as const;
+export type IncomeRecurrenceStatus =
+  (typeof IncomeRecurrenceStatus)[keyof typeof IncomeRecurrenceStatus];
+
+/**
+ * Status de recebimento da parcela/ocorrência de receita.
+ */
+export const IncomeStatus = {
+  PENDING: 'PENDING',
+  RECEIVED: 'RECEIVED',
+  SKIPPED: 'SKIPPED',
+} as const;
+export type IncomeStatus = (typeof IncomeStatus)[keyof typeof IncomeStatus];
+
+/**
+ * Ações disponíveis no modal de virada de mês (RN de saldo).
+ */
+export const RolloverAction = {
+  CARRY_OVER: 'CARRY_OVER',
+  ADJUST: 'ADJUST',
+  RESET: 'RESET',
+} as const;
+export type RolloverAction = (typeof RolloverAction)[keyof typeof RolloverAction];
 
 /**
  * Agrupamentos visuais da fila de pagamentos por urgência (RN-06 / §8.5).

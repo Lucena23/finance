@@ -8,43 +8,52 @@ datasource db {
 }
 
 model FamilyAccount {
-  id         String     @id @default(uuid())
-  name       String     @db.VarChar(100)
-  ownerCpf   String     @unique @db.VarChar(14)
+  id                    String                  @id @default(uuid())
+  name                  String                  @db.VarChar(100)
+  ownerCpf              String                  @unique @db.VarChar(14)
   // ─── Freemium (v1.2) — status efetivo calculado pelo PlanService ───
-  trialEndsAt   DateTime?     // Fim do teste Premium (cadastro + TRIAL_DAYS)
-  premiumEndsAt DateTime?     // Fim do período Premium pago/concedido
-  billingCycle  BillingCycle? // Ciclo da assinatura vigente
-  createdAt  DateTime   @default(now())
-  updatedAt  DateTime   @updatedAt
-  categories Category[]
-  expenses   Expense[]
-  users      User[]
+  trialEndsAt           DateTime?               // Fim do teste Premium (cadastro + TRIAL_DAYS)
+  premiumEndsAt         DateTime?               // Fim do período Premium pago/concedido
+  billingCycle          BillingCycle?           // Ciclo da assinatura vigente
+  createdAt             DateTime                @default(now())
+  updatedAt             DateTime                @updatedAt
+  categories            Category[]
+  expenses              Expense[]
+  incomes               Income[]
+  monthlyBalanceConfigs MonthlyBalanceConfig[]
+  balanceAdjustments    BalanceAdjustment[]
+  users                 User[]
 
   @@map("family_accounts")
 }
 
 model User {
-  id                String             @id @default(uuid())
-  name              String             @db.VarChar(100)
-  email             String             @unique @db.VarChar(255)
-  whatsapp          String?            @db.VarChar(20) // Adicionado para coleta de Leads B2B
-  isEmailVerified   Boolean            @default(false) // Controle de segurança
-  verifyToken       String?            @db.VarChar(255) // Token de verificação de e-mail
-  isGlobalAdmin     Boolean            @default(false) // Aksurim Admin Global (RN-15) — NÃO confundir com Role.ADMIN
-  resetToken        String?            @db.VarChar(255) // Token de recuperação de senha
-  resetTokenExpires DateTime?          // Data de expiração do token de recuperação
-  passwordHash      String             @db.VarChar(255)
-  role              Role               @default(MEMBER)
-  avatarColor       String             @db.VarChar(7)
-  initials          String             @db.VarChar(3)
-  familyAccountId   String
-  createdAt         DateTime           @default(now())
-  updatedAt         DateTime           @updatedAt
-  createdExpenses   Expense[]          @relation("CreatedBy")
-  paidItems         PaymentItem[]      @relation("PaidBy")
-  pushSubscriptions PushSubscription[]
-  familyAccount     FamilyAccount      @relation(fields: [familyAccountId], references: [id])
+  id                  String                 @id @default(uuid())
+  name                String                 @db.VarChar(100)
+  email               String                 @unique @db.VarChar(255)
+  whatsapp            String?                @db.VarChar(20) // Adicionado para coleta de Leads B2B
+  isEmailVerified     Boolean                @default(false) // Controle de segurança
+  verifyToken         String?                @db.VarChar(255) // Token de verificação de e-mail
+  isGlobalAdmin       Boolean                @default(false) // Aksurim Admin Global (RN-15) — NÃO confundir com Role.ADMIN
+  resetToken          String?                @db.VarChar(255) // Token de recuperação de senha
+  resetTokenExpires   DateTime?              // Data de expiração do token de recuperação
+  passwordHash        String                 @db.VarChar(255)
+  role                Role                   @default(MEMBER)
+  avatarColor         String                 @db.VarChar(7)
+  initials            String                 @db.VarChar(3)
+  familyAccountId     String
+  createdAt           DateTime               @default(now())
+  updatedAt           DateTime               @updatedAt
+  createdExpenses     Expense[]              @relation("CreatedBy")
+  paidItems           PaymentItem[]          @relation("PaidBy")
+  skippedPaymentItems PaymentItem[]          @relation("PaymentSkippedBy")
+  createdIncomes      Income[]               @relation("IncomeCreatedBy")
+  receivedIncomeItems IncomeItem[]           @relation("IncomeReceivedBy")
+  skippedIncomeItems  IncomeItem[]           @relation("IncomeSkippedBy")
+  balanceAdjustments  BalanceAdjustment[]    @relation("BalanceAdjustedBy")
+  confirmedRollovers  MonthlyBalanceConfig[] @relation("RolloverConfirmedBy")
+  pushSubscriptions   PushSubscription[]
+  familyAccount       FamilyAccount          @relation(fields: [familyAccountId], references: [id])
 
   @@index([familyAccountId])
   @@index([email])
@@ -56,13 +65,16 @@ model Category {
   name            String        @db.VarChar(60)
   color           String        @db.VarChar(7)
   icon            String        @db.VarChar(50)
+  type            CategoryType  @default(EXPENSE)
   familyAccountId String
   createdAt       DateTime      @default(now())
   updatedAt       DateTime      @updatedAt
   familyAccount   FamilyAccount @relation(fields: [familyAccountId], references: [id])
   expenses        Expense[]
+  incomes         Income[]
 
   @@index([familyAccountId])
+  @@index([familyAccountId, type])
   @@map("categories")
 }
 
@@ -102,17 +114,114 @@ model PaymentItem {
   paidAt            DateTime?
   paidById          String?
   status            PaymentStatus @default(PENDING)
+  skippedAt         DateTime?
+  skippedById       String?
+  skippedReason     String?       @db.VarChar(255)
   notes             String?       @db.Text
   createdAt         DateTime      @default(now())
   updatedAt         DateTime      @updatedAt
   expense           Expense       @relation(fields: [expenseId], references: [id])
   paidBy            User?         @relation("PaidBy", fields: [paidById], references: [id])
+  skippedBy         User?         @relation("PaymentSkippedBy", fields: [skippedById], references: [id])
 
   @@index([expenseId])
   @@index([dueDate])
   @@index([status])
   @@index([paidById])
+  @@index([skippedById])
   @@map("payment_items")
+}
+
+model Income {
+  id               String                 @id @default(uuid())
+  title            String                 @db.VarChar(150)
+  description      String?                @db.Text
+  type             IncomeType
+  totalAmount      Int
+  statusRecurrence IncomeRecurrenceStatus @default(ACTIVE)
+  categoryId       String
+  familyAccountId  String
+  createdById      String
+  createdAt        DateTime               @default(now())
+  updatedAt        DateTime               @updatedAt
+  deletedAt        DateTime?
+  category         Category               @relation(fields: [categoryId], references: [id])
+  createdBy        User                   @relation("IncomeCreatedBy", fields: [createdById], references: [id])
+  familyAccount    FamilyAccount          @relation(fields: [familyAccountId], references: [id])
+  incomeItems      IncomeItem[]
+
+  @@index([familyAccountId])
+  @@index([categoryId])
+  @@index([createdById])
+  @@index([deletedAt])
+  @@map("incomes")
+}
+
+model IncomeItem {
+  id                String       @id @default(uuid())
+  incomeId          String
+  dueDate           DateTime     @db.Date
+  installmentNumber Int
+  totalInstallments Int
+  expectedAmount    Int
+  receivedAmount    Int?
+  receivedAt        DateTime?
+  receivedById      String?
+  status            IncomeStatus @default(PENDING)
+  skippedAt         DateTime?
+  skippedById       String?
+  skippedReason     String?      @db.VarChar(255)
+  notes             String?      @db.Text
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+  income            Income       @relation(fields: [incomeId], references: [id])
+  receivedBy        User?        @relation("IncomeReceivedBy", fields: [receivedById], references: [id])
+  skippedBy         User?        @relation("IncomeSkippedBy", fields: [skippedById], references: [id])
+
+  @@index([incomeId])
+  @@index([dueDate])
+  @@index([status])
+  @@index([receivedById])
+  @@index([skippedById])
+  @@map("income_items")
+}
+
+model MonthlyBalanceConfig {
+  id                    String          @id @default(uuid())
+  familyAccountId       String
+  year                  Int
+  month                 Int
+  openingBalance        Int             @default(0)
+  rolloverAction        RolloverAction?
+  rolloverConfirmedAt   DateTime?
+  rolloverConfirmedById String?
+  createdAt             DateTime        @default(now())
+  updatedAt             DateTime        @updatedAt
+  familyAccount         FamilyAccount   @relation(fields: [familyAccountId], references: [id])
+  rolloverConfirmedBy   User?           @relation("RolloverConfirmedBy", fields: [rolloverConfirmedById], references: [id])
+
+  @@unique([familyAccountId, year, month])
+  @@index([familyAccountId])
+  @@map("monthly_balance_configs")
+}
+
+model BalanceAdjustment {
+  id              String        @id @default(uuid())
+  familyAccountId String
+  year            Int
+  month           Int
+  previousBalance Int
+  newBalance      Int
+  deltaAmount     Int
+  notes           String?       @db.VarChar(255)
+  createdById     String
+  createdAt       DateTime      @default(now())
+  familyAccount   FamilyAccount @relation(fields: [familyAccountId], references: [id])
+  createdBy       User          @relation("BalanceAdjustedBy", fields: [createdById], references: [id])
+
+  @@index([familyAccountId, year, month])
+  @@index([createdById])
+  @@map("balance_adjustments")
 }
 
 model PushSubscription {
@@ -133,6 +242,11 @@ enum Role {
   MEMBER
 }
 
+enum CategoryType {
+  EXPENSE
+  INCOME
+}
+
 enum ExpenseType {
   SINGLE
   INSTALLMENT
@@ -147,6 +261,30 @@ enum ExpenseRecurrenceStatus {
 enum PaymentStatus {
   PENDING
   PAID
+  SKIPPED
+}
+
+enum IncomeType {
+  SINGLE
+  INSTALLMENT
+  RECURRENT
+}
+
+enum IncomeRecurrenceStatus {
+  ACTIVE
+  CANCELLED
+}
+
+enum IncomeStatus {
+  PENDING
+  RECEIVED
+  SKIPPED
+}
+
+enum RolloverAction {
+  CARRY_OVER
+  ADJUST
+  RESET
 }
 
 enum BillingCycle {

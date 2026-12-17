@@ -54,7 +54,7 @@ export declare class PlanService {
     getPlanInfo(familyAccountId: string): Promise<PlanInfo>;
     assertPremium(familyAccountId: string, feature: PremiumFeature, message?: string): Promise<void>;
     assertMonthAccess(familyAccountId: string, month?: number, year?: number): Promise<void>;
-    assertCanCreateCategory(familyAccountId: string): Promise<void>;
+    assertCanCreateCategory(familyAccountId: string, type?: 'EXPENSE' | 'INCOME'): Promise<void>;
     assertMemberCanWrite(familyAccountId: string, role: 'ADMIN' | 'MEMBER'): Promise<void>;
     freeWindowEnd(now?: Date): Date;
     getLockedMonthSummary(familyAccountId: string, month: number, year: number): Promise<LockedMonthSummary>;

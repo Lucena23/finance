@@ -25,6 +25,7 @@ import { CalendarClock, CheckCircle2, MessageSquareText, User, X } from 'lucide-
 
 import { Button } from '@/components/ui/button';
 import { MemberBadge } from '@/components/member/MemberBadge';
+import { useModalBackHandler } from '@/hooks/useModalBackHandler';
 import type { PaymentItemWithPayer } from '@/lib/api';
 import { cn } from '@/lib/cn';
 import { formatCurrency, formatDate, formatDateTime } from '@/lib/utils';
@@ -83,6 +84,8 @@ export function PaidDetailsDrawer({
   const payer = item?.paidBy ?? null;
   const paidAmount = item?.paidAmount ?? item?.expectedAmount ?? 0;
   const hasNotes = Boolean(item?.notes && item.notes.trim().length > 0);
+
+  useModalBackHandler(open && Boolean(item), () => onOpenChange(false));
 
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>

@@ -30,7 +30,7 @@ let ReportsController = class ReportsController {
         const pdfDoc = await this.reportsService.generateFinancialReport(user, startDate, endDate, type);
         res.set({
             'Content-Type': 'application/pdf',
-            'Content-Disposition': `attachment; filename=Relatorio_Aksurim_${type}.pdf`,
+            'Content-Disposition': `attachment; filename=Relatorio_PROSPERAKS_${type}.pdf`,
         });
         pdfDoc.pipe(res);
         pdfDoc.end();
@@ -41,8 +41,8 @@ let ReportsController = class ReportsController {
         }
         const csvContent = await this.reportsService.generateCsvExport(scope.familyAccountId, startDate, endDate);
         const filename = startDate && endDate
-            ? `Dados_Aksurim_${startDate}_a_${endDate}.csv`
-            : 'Dados_Aksurim_Controle.csv';
+            ? `Dados_PROSPERAKS_${startDate}_a_${endDate}.csv`
+            : 'Dados_PROSPERAKS.csv';
         res.set({
             'Content-Type': 'text/csv; charset=utf-8',
             'Content-Disposition': `attachment; filename="${filename}"`,

@@ -6,7 +6,7 @@ import { PlanService } from '../plan/plan.service';
 import { DeepSeekService } from './deepseek.service';
 import { SupportService } from './support.service';
 
-describe('SupportService & IA-ksurim (v1.4.0)', () => {
+describe('SupportService & Prosper IA (v1.5.0)', () => {
   let service: SupportService;
   let mockConfigService: jest.Mocked<Partial<ConfigService>>;
   let mockDeepSeekService: jest.Mocked<Partial<DeepSeekService>>;
@@ -31,8 +31,8 @@ describe('SupportService & IA-ksurim (v1.4.0)', () => {
 
     mockDeepSeekService = {
       generateReply: jest.fn().mockResolvedValue({
-        reply: 'Olá! Sou a IA-ksurim. Como posso ajudar com o Aksurim Controle?',
-        quickReplies: ['💎 Conhecer Planos', '🚀 Testar Grátis'],
+        reply: 'Olá! Sou a Prosper IA. Como posso ajudar com o PROSPERAKS?',
+        quickReplies: ['💎 Conhecer Planos', '🚀 7 Dias Premium'],
       }),
     };
 
@@ -59,7 +59,7 @@ describe('SupportService & IA-ksurim (v1.4.0)', () => {
         '127.0.0.1',
       );
 
-      expect(res.reply).toContain('IA-ksurim');
+      expect(res.reply).toContain('Prosper IA');
       expect(mockDeepSeekService.generateReply).toHaveBeenCalledWith(
         'Como funciona o app?',
         [],

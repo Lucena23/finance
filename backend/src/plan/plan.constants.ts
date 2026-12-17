@@ -16,6 +16,8 @@ export enum PremiumFeature {
   REPORTS = 'REPORTS',
   /** Evolução anual / qualidade do histórico (12 meses). */
   YEARLY_ANALYTICS = 'YEARLY_ANALYTICS',
+  /** Horizonte de Saldos multi-meses (fluxo projetado dia a dia). */
+  BALANCE_HORIZON = 'BALANCE_HORIZON',
   /** Criar categorias além do limite Free. */
   CATEGORY_LIMIT = 'CATEGORY_LIMIT',
   /** Adicionar membros à família. */
@@ -27,9 +29,10 @@ export enum PremiumFeature {
 /** Código fixo do erro de plano (consumido pelo frontend). */
 export const PLAN_REQUIRED_CODE = 'PLAN_REQUIRED';
 
-export const DEFAULT_TRIAL_DAYS = 15;
+export const DEFAULT_TRIAL_DAYS = 7;
 export const DEFAULT_GRACE_DAYS = 3;
 export const DEFAULT_FREE_MAX_CATEGORIES = 5;
+export const DEFAULT_FREE_MAX_INCOME_CATEGORIES = 3;
 
 /** Quantidade de meses visíveis no Free: mês atual (0) + próximo (1). */
 export const FREE_MONTH_WINDOW = 2;

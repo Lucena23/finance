@@ -59,6 +59,8 @@ describe('PaymentItemService — fila e quitação inteligente', () => {
       expectedAmount: number;
       paidAmount: number | null;
       status: PaymentStatus;
+      skippedById: string | null;
+      skippedReason: string | null;
       notes: string | null;
       paidBy: { initials: string; avatarColor: string } | null;
     }> = {},
@@ -144,7 +146,7 @@ describe('PaymentItemService — fila e quitação inteligente', () => {
 
     it('ordena por urgência: atraso → mês atual → futuros (RN-06 / §8.5)', async () => {
       const overdueDate = daysFromToday(-10);
-      const currentDate = daysFromToday(1);
+      const currentDate = daysFromToday(0);
       const upcomingDate = daysFromToday(60);
 
       prisma.paymentItem.findMany.mockResolvedValue([
@@ -311,6 +313,46 @@ describe('PaymentItemService — fila e quitação inteligente', () => {
           paidAt: '2026-09-20T12:00:00.000Z',
         }),
       ).rejects.toBeInstanceOf(NotFoundException);
+    });
+
+    it('skip e restoreSkipped dispensam pontualmente no mês e restauram com auditoria', async () => {
+      prisma.paymentItem.findFirst.mockResolvedValueOnce(makeItem());
+      prisma.paymentItem.update.mockResolvedValueOnce(
+        makeItem({
+          status: PaymentStatus.SKIPPED,
+          skippedById: 'user-1',
+          skippedReason: 'Não utilizado em dezembro',
+        }),
+      );
+
+      const skipped = await service.skip(
+        'fam-1',
+        'item-1',
+        'user-1',
+        'Não utilizado em dezembro',
+      );
+      expect(skipped.status).toBe(PaymentStatus.SKIPPED);
+
+      prisma.paymentItem.findFirst.mockResolvedValueOnce(
+        makeItem({ status: PaymentStatus.SKIPPED }),
+      );
+      prisma.paymentItem.update.mockResolvedValueOnce(
+        makeItem({
+          status: PaymentStatus.PENDING,
+          skippedById: null,
+          skippedReason: null,
+        }),
+      );
+
+      const restored = await service.restoreSkipped('fam-1', 'item-1');
+      expect(restored.status).toBe(PaymentStatus.PENDING);
+
+      prisma.paymentItem.findFirst.mockResolvedValueOnce(
+        makeItem({ status: PaymentStatus.PAID }),
+      );
+      await expect(
+        service.skip('fam-1', 'item-1', 'user-1'),
+      ).rejects.toBeInstanceOf(BadRequestException);
     });
   });
 });

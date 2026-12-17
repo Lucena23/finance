@@ -57,9 +57,10 @@ const MONTH_LABELS: readonly string[] = [
 ];
 
 /**
- * Cores das séries do gráfico (pago = verde, pendente = laranja).
+ * Cores das séries do gráfico (entradas = verde, saídas pagas = azul-petróleo, a pagar = laranja).
  */
-const PAID_COLOR = '#10b981';
+const INCOME_COLOR = '#10b981';
+const PAID_COLOR = '#06b6d4';
 const PENDING_COLOR = '#f97316';
 
 /**
@@ -70,6 +71,8 @@ interface MonthlyBarPoint {
   label: string;
   /** Número do mês (1–12). */
   month: number;
+  /** Total de entradas (receitas) no mês, em centavos. */
+  totalIncome: number;
   /** Total pago no mês, em centavos. */
   totalPaid: number;
   /** Total pendente (a pagar) no mês, em centavos. */
@@ -94,6 +97,7 @@ function toBarPoints(evolution: MonthlyEvolution[]): MonthlyBarPoint[] {
     return {
       label,
       month,
+      totalIncome: entry?.totalIncome ?? 0,
       totalPaid: entry?.totalPaid ?? 0,
       totalPending: entry?.totalPending ?? 0,
     };
@@ -101,8 +105,7 @@ function toBarPoints(evolution: MonthlyEvolution[]): MonthlyBarPoint[] {
 }
 
 /**
- * Tooltip customizado exibindo o mês, o total pago e o total pendente,
- * ambos formatados via formatCurrency (§8.2).
+ * Tooltip customizado exibindo o mês, entradas, saídas pagas, a pagar e saldo líquido.
  */
 function MonthlyBarsTooltip({
   active,
@@ -119,6 +122,8 @@ function MonthlyBarsTooltip({
     return null;
   }
 
+  const net = point.totalIncome - (point.totalPaid + point.totalPending);
+
   return (
     <div className="bg-popover text-popover-foreground rounded-md border px-3 py-2 text-xs shadow-md">
       <p className="mb-1 font-medium">{label}</p>
@@ -126,9 +131,17 @@ function MonthlyBarsTooltip({
         <span
           aria-hidden="true"
           className="inline-block h-2.5 w-2.5 rounded-full"
+          style={{ backgroundColor: INCOME_COLOR }}
+        />
+        Entradas: {formatCurrency(point.totalIncome)}
+      </p>
+      <p className="flex items-center gap-2 tabular-nums">
+        <span
+          aria-hidden="true"
+          className="inline-block h-2.5 w-2.5 rounded-full"
           style={{ backgroundColor: PAID_COLOR }}
         />
-        Pago: {formatCurrency(point.totalPaid)}
+        Saídas pagas: {formatCurrency(point.totalPaid)}
       </p>
       <p className="flex items-center gap-2 tabular-nums">
         <span
@@ -137,6 +150,9 @@ function MonthlyBarsTooltip({
           style={{ backgroundColor: PENDING_COLOR }}
         />
         A pagar: {formatCurrency(point.totalPending)}
+      </p>
+      <p className="border-border/60 mt-1 border-t pt-1 font-semibold tabular-nums">
+        Saldo do mês: {formatCurrency(net)}
       </p>
     </div>
   );
@@ -170,7 +186,8 @@ export function MonthlyBars({ year }: MonthlyBarsProps): JSX.Element {
   const hasData = useMemo(
     () =>
       points.some(
-        (point) => point.totalPaid > 0 || point.totalPending > 0,
+        (point) =>
+          point.totalIncome > 0 || point.totalPaid > 0 || point.totalPending > 0,
       ),
     [points],
   );
@@ -301,8 +318,15 @@ export function MonthlyBars({ year }: MonthlyBarsProps): JSX.Element {
                 )}
               />
               <Bar
+                dataKey="totalIncome"
+                name="Entradas"
+                fill={INCOME_COLOR}
+                radius={[4, 4, 0, 0]}
+                isAnimationActive={false}
+              />
+              <Bar
                 dataKey="totalPaid"
-                name="Pago"
+                name="Saídas pagas"
                 fill={PAID_COLOR}
                 radius={[4, 4, 0, 0]}
                 isAnimationActive={false}

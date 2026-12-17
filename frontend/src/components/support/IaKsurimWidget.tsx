@@ -15,6 +15,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { AuthContext } from '@/contexts/AuthContext';
+import { useModalBackHandler } from '@/hooks/useModalBackHandler';
 import {
   ChatTurnPayload,
   supportApi,
@@ -221,10 +222,17 @@ export function IaKsurimWidget({
 }: IaKsurimWidgetProps): JSX.Element {
   const navigate = useNavigate();
   const [isOpen, setIsOpen] = useState(false);
+  useModalBackHandler(isOpen, () => setIsOpen(false));
   const [viewMode, setViewMode] = useState<'chat' | 'form'>('chat');
   const [inputMessage, setInputMessage] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const [showTooltip, setShowTooltip] = useState(true);
+  const [showTooltip, setShowTooltip] = useState<boolean>(() => {
+    try {
+      return sessionStorage.getItem('ia_ksurim_tooltip_seen') !== '1';
+    } catch {
+      return true;
+    }
+  });
 
   // Histórico de mensagens
   const [messages, setMessages] = useState<MessageItem[]>([
@@ -232,10 +240,10 @@ export function IaKsurimWidget({
       id: 'welcome',
       sender: 'assistant',
       text: isPublic
-        ? 'Olá! Sou a IA-ksurim, assistente de suporte e navegação do Aksurim Controle. Como posso ajudar com seus planos ou dúvidas sobre o app hoje?'
-        : 'Olá! Sou a IA-ksurim. Estou aqui para te ajudar a navegar e tirar qualquer dúvida sobre o sistema!',
+        ? 'Olá! Sou a Prosper IA, assistente de suporte e navegação do PROSPERAKS. Como posso ajudar com seus planos ou dúvidas sobre o app hoje?'
+        : 'Olá! Sou a Prosper IA. Estou aqui para te ajudar a navegar e tirar qualquer dúvida sobre o sistema!',
       quickReplies: isPublic
-        ? ['💎 Conhecer Planos e Preços', '🚀 Como Testar Grátis', '🔑 Problema de Acesso']
+        ? ['💎 Conhecer Planos e Preços', '🚀 7 Dias Premium', '🔑 Problema de Acesso']
         : ['📊 Dúvidas no Painel', '💳 Gestão de Assinatura', '📩 Abrir Chamado'],
     },
   ]);
@@ -267,8 +275,26 @@ export function IaKsurimWidget({
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    if (!showTooltip || isOpen) return;
+    const timer = setTimeout(() => {
+      setShowTooltip(false);
+      try {
+        sessionStorage.setItem('ia_ksurim_tooltip_seen', '1');
+      } catch {
+        // Ignora indisponibilidade de sessionStorage
+      }
+    }, 5000);
+    return () => clearTimeout(timer);
+  }, [showTooltip, isOpen]);
+
+  useEffect(() => {
     if (isOpen) {
       setShowTooltip(false);
+      try {
+        sessionStorage.setItem('ia_ksurim_tooltip_seen', '1');
+      } catch {
+        // Ignora indisponibilidade de sessionStorage
+      }
       const timer = setTimeout(() => {
         messagesEndRef.current?.scrollIntoView?.({ behavior: 'smooth' });
       }, 60);
@@ -350,7 +376,9 @@ export function IaKsurimWidget({
     }
     if (
       reply.includes('Criar Conta') ||
+      reply.includes('Começar 7 dias') ||
       reply.includes('Começar 15 dias') ||
+      reply.includes('7 Dias Premium') ||
       reply.includes('Testar') ||
       reply.includes('Cadastro')
     ) {
@@ -440,14 +468,19 @@ export function IaKsurimWidget({
           className="mb-2.5 flex items-center gap-2 rounded-2xl border border-[#06777F]/40 bg-slate-900/95 px-3.5 py-2 text-xs font-medium text-slate-200 shadow-2xl backdrop-blur-md transition-all hover:scale-105 cursor-pointer animate-in fade-in slide-in-from-bottom-2 duration-300"
         >
           <Sparkles className="h-4 w-4 text-[#DAF043] animate-pulse" />
-          <span>Dúvidas? Converse com a <b>IA-ksurim</b></span>
+          <span>Dúvidas? Converse com a <b>Prosper IA</b></span>
           <button
             type="button"
             onClick={(e) => {
               e.stopPropagation();
               setShowTooltip(false);
+              try {
+                sessionStorage.setItem('ia_ksurim_tooltip_seen', '1');
+              } catch {
+                // Ignora indisponibilidade de sessionStorage
+              }
             }}
-            className="ml-1 text-slate-400 hover:text-white"
+            className="ml-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-slate-400 hover:bg-slate-800 hover:text-white"
             aria-label="Fechar dica"
           >
             <X className="h-3 w-3" />
@@ -463,15 +496,17 @@ export function IaKsurimWidget({
             <div className="flex items-center gap-3">
               <div className="relative">
                 <img
-                  src="/images/ia-ksurim-avatar.jpg"
-                  alt="IA-ksurim"
+                  src="/images/ia-ksurim-avatar.webp"
+                  alt="Prosper IA"
+                  width={36}
+                  height={36}
                   className="h-9 w-9 rounded-full border-2 border-[#06777F] object-cover shadow-md"
                 />
                 <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-slate-950 bg-emerald-500" />
               </div>
               <div>
                 <div className="flex items-center gap-1.5">
-                  <h3 className="text-sm font-bold text-white tracking-wide">IA-ksurim</h3>
+                  <h3 className="text-sm font-bold text-white tracking-wide">Prosper IA</h3>
                   <span className="rounded bg-[#06777F]/30 px-1.5 py-0.2 text-[9px] font-semibold text-[#DAF043]">
                     SUPORTE
                   </span>
@@ -559,7 +594,7 @@ export function IaKsurimWidget({
                           <span>Exclusivo para Assinantes Premium</span>
                         </div>
                         <p className="mt-1 text-[11px] text-slate-300">
-                          Desbloqueie suporte 24/7 com a IA-ksurim, categorias ilimitadas e relatórios avançados.
+                          Desbloqueie suporte 24/7 com a Prosper IA, categorias ilimitadas e relatórios avançados.
                         </p>
                         <Button
                           size="sm"
@@ -576,9 +611,9 @@ export function IaKsurimWidget({
 
                     {m.isCommercialClose && (
                       <div className="mt-2.5 w-full rounded-xl border border-[#06777F]/40 bg-[#06777F]/10 p-2.5 text-center">
-                        <p className="font-semibold text-white text-[11px]">Gostou do Aksurim Controle?</p>
+                        <p className="font-semibold text-white text-[11px]">Gostou do PROSPERAKS?</p>
                         <p className="mt-0.5 text-[10px] text-slate-300">
-                          Crie sua conta em 30 segundos e comece com 15 dias de teste grátis sem compromisso.
+                          Crie sua conta em 30 segundos e aproveite 7 dias de acesso Premium.
                         </p>
                         <Button
                           size="sm"
@@ -588,7 +623,7 @@ export function IaKsurimWidget({
                           }}
                           className="mt-2 w-full bg-[#06777F] font-bold text-white hover:bg-[#06777F]/80 text-xs h-7"
                         >
-                          Começar Meu Teste Grátis <ExternalLink className="ml-1 h-3 w-3" />
+                          Começar 7 Dias Premium <ExternalLink className="ml-1 h-3 w-3" />
                         </Button>
                       </div>
                     )}
@@ -598,7 +633,7 @@ export function IaKsurimWidget({
                 {isLoading && (
                   <div className="flex items-center gap-2 text-slate-400 text-xs italic">
                     <Loader2 className="h-3.5 w-3.5 animate-spin text-[#DAF043]" />
-                    <span>IA-ksurim digitando...</span>
+                    <span>Prosper IA digitando...</span>
                   </div>
                 )}
                 <div ref={messagesEndRef} />
@@ -632,7 +667,7 @@ export function IaKsurimWidget({
                 </form>
 
                 <div className="mt-1.5 flex items-center justify-between px-1 text-[10px] text-slate-400">
-                  <span>IA-ksurim · Suporte da Plataforma</span>
+                  <span>Prosper IA · Suporte da Plataforma</span>
                   <button
                     type="button"
                     onClick={() => setViewMode('form')}
@@ -670,7 +705,7 @@ export function IaKsurimWidget({
                     }}
                     className="mt-4 bg-[#06777F] text-xs"
                   >
-                    Voltar para a IA-ksurim
+                    Voltar para a Prosper IA
                   </Button>
                 </div>
               ) : (
@@ -769,20 +804,29 @@ export function IaKsurimWidget({
         type="button"
         onClick={() => setIsOpen(!isOpen)}
         className={cn(
-          'group relative flex h-14 w-14 max-h-14 max-w-14 shrink-0 items-center justify-center rounded-full border-2 p-0.5 shadow-[0_8px_25px_rgba(6,119,127,0.5)] transition-all duration-300 hover:scale-110 active:scale-95',
+          'group relative flex h-11 w-11 max-h-11 max-w-11 sm:h-14 sm:w-14 sm:max-h-14 sm:max-w-14 shrink-0 items-center justify-center rounded-full border-2 p-0.5 shadow-[0_8px_25px_rgba(6,119,127,0.5)] transition-all duration-300 hover:scale-110 active:scale-95',
           isOpen
             ? 'border-slate-600 bg-slate-800'
             : 'border-[#DAF043] bg-gradient-to-tr from-[#06777F] to-slate-900'
         )}
-        aria-label="Atendimento IA-ksurim"
+        aria-label="Atendimento Prosper IA"
       >
+        {!isPublic && !isOpen && (
+          <span
+            data-testid="prosper-ia-live-pulse"
+            aria-hidden="true"
+            className="pointer-events-none absolute -inset-1 rounded-full border-2 border-[#DAF043]/75 bg-[#06777F]/20 animate-prosperaks-ai-pulse"
+          />
+        )}
         {isOpen ? (
           <X className="h-6 w-6 text-white" />
         ) : (
           <div className="relative flex h-full w-full items-center justify-center overflow-hidden rounded-full">
             <img
-              src="/images/ia-ksurim-avatar.jpg"
-              alt="IA-ksurim"
+              src="/images/ia-ksurim-avatar.webp"
+              alt="Prosper IA"
+              width={56}
+              height={56}
               className="h-full w-full object-cover rounded-full aspect-square pointer-events-none"
             />
             {/* Brilho neon de IA */}

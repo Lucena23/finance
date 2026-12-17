@@ -35,7 +35,7 @@ declare const self: ServiceWorkerGlobalScope;
  * Versão do cache. Incrementar este valor invalida todos os caches antigos
  * na ativação do novo Service Worker (cache busting de shell).
  */
-const CACHE_VERSION = 'v2';
+const CACHE_VERSION = 'v3';
 
 /** Nome do cache do app shell (HTML, manifest, ícones). */
 const SHELL_CACHE = `aksurim-shell-${CACHE_VERSION}`;
@@ -143,9 +143,20 @@ self.addEventListener('activate', (event: ExtendableEvent): void => {
  * candidato à estratégia cache-first.
  */
 function isStaticAsset(url: URL): boolean {
+  if (
+    url.pathname.startsWith('/src/') ||
+    url.pathname.startsWith('/@vite/') ||
+    url.pathname.startsWith('/@fs/') ||
+    url.pathname.startsWith('/@react-refresh') ||
+    url.pathname.startsWith('/node_modules/')
+  ) {
+    return false;
+  }
+
   return (
     url.pathname.startsWith('/assets/') ||
     url.pathname.startsWith('/icons/') ||
+    url.pathname.startsWith('/images/') ||
     /\.(?:css|js|png|jpg|jpeg|svg|webp|woff2?|ico)$/i.test(url.pathname)
   );
 }
@@ -270,7 +281,7 @@ function parsePushPayload(event: PushEvent): PushPayload {
 self.addEventListener('push', (event: PushEvent): void => {
   const payload = parsePushPayload(event);
 
-  const title = payload.title ?? 'Finanças Aksurim';
+  const title = payload.title ?? 'PROSPERAKS';
   const body =
     payload.body ?? 'Você possui compromissos financeiros pendentes.';
 

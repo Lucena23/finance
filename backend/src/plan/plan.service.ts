@@ -7,6 +7,7 @@ import {
   BILLING_CYCLE_MONTHS,
   DAY_MS,
   DEFAULT_FREE_MAX_CATEGORIES,
+  DEFAULT_FREE_MAX_INCOME_CATEGORIES,
   DEFAULT_GRACE_DAYS,
   DEFAULT_TRIAL_DAYS,
   FREE_MONTH_WINDOW,
@@ -259,18 +260,28 @@ export class PlanService {
     }
   }
 
-  /** Free: no máximo `FREE_MAX_CATEGORIES` categorias para CRIAR novas. */
-  async assertCanCreateCategory(familyAccountId: string): Promise<void> {
+  /** Free: no máximo `FREE_MAX_CATEGORIES` (5) de despesas ou 3 de receitas para CRIAR novas. */
+  async assertCanCreateCategory(
+    familyAccountId: string,
+    type: 'EXPENSE' | 'INCOME' = 'EXPENSE',
+  ): Promise<void> {
     if (await this.hasPremiumAccess(familyAccountId)) {
       return;
     }
 
-    const count = await this.prisma.category.count({ where: { familyAccountId } });
+    const limit =
+      type === 'INCOME'
+        ? DEFAULT_FREE_MAX_INCOME_CATEGORIES
+        : this.freeMaxCategories;
+    const count = await this.prisma.category.count({
+      where: { familyAccountId, type },
+    });
 
-    if (count >= this.freeMaxCategories) {
+    if (count >= limit) {
+      const label = type === 'INCOME' ? 'receitas' : 'despesas';
       throw new PlanRequiredException(
         PremiumFeature.CATEGORY_LIMIT,
-        `O plano Free permite até ${this.freeMaxCategories} categorias. Seja Premium para criar categorias ilimitadas.`,
+        `O plano Free permite até ${limit} categorias de ${label}. Seja Premium para criar categorias ilimitadas.`,
       );
     }
   }

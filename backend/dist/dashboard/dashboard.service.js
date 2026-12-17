@@ -8,16 +8,21 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
+var __param = (this && this.__param) || function (paramIndex, decorator) {
+    return function (target, key) { decorator(target, key, paramIndex); }
+};
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.DashboardService = void 0;
 const common_1 = require("@nestjs/common");
 const client_1 = require("@prisma/client");
+const balance_service_1 = require("../balance/balance.service");
 const prisma_service_1 = require("../prisma/prisma.service");
 const plan_service_1 = require("../plan/plan.service");
 let DashboardService = class DashboardService {
-    constructor(prisma, planService) {
+    constructor(prisma, planService, balanceService) {
         this.prisma = prisma;
         this.planService = planService;
+        this.balanceService = balanceService;
     }
     async getSummary(familyAccountId, query) {
         if (this.planService) {
@@ -110,9 +115,16 @@ let DashboardService = class DashboardService {
             avatarColor: member.avatarColor,
             totalPaid: paidByMember.get(member.id) ?? 0,
         }));
+        const balanceSnapshot = this.balanceService
+            ? await this.balanceService.computeMonthSnapshot(familyAccountId, year, month)
+            : null;
         return {
             totalPaidMonth,
             totalPendingMonth,
+            totalReceivedIncomeMonth: balanceSnapshot?.totalReceivedMonth ?? 0,
+            totalPendingIncomeMonth: balanceSnapshot?.totalPendingIncomeMonth ?? 0,
+            currentRealBalance: balanceSnapshot?.currentRealBalance ?? 0,
+            projectedEndOfMonthBalance: balanceSnapshot?.projectedEndOfMonthBalance ?? 0,
             totalInterestMonth,
             interestCount,
             interestItems,
@@ -133,6 +145,7 @@ let DashboardService = class DashboardService {
         const items = await this.prisma.paymentItem.findMany({
             where: {
                 dueDate: { gte: monthStart, lte: monthEnd },
+                status: { in: [client_1.PaymentStatus.PENDING, client_1.PaymentStatus.PAID] },
                 expense: { familyAccountId },
                 OR: [
                     { expense: { deletedAt: null } },
@@ -191,26 +204,47 @@ let DashboardService = class DashboardService {
         const now = new Date();
         const yearStart = new Date(Date.UTC(year, 0, 1));
         const yearEnd = new Date(Date.UTC(year, 11, 31, 23, 59, 59, 999));
-        const items = await this.prisma.paymentItem.findMany({
-            where: {
-                dueDate: { gte: yearStart, lte: yearEnd },
-                expense: { familyAccountId },
-                OR: [
-                    { expense: { deletedAt: null } },
-                    { status: client_1.PaymentStatus.PAID },
-                ],
-            },
-            select: {
-                status: true,
-                dueDate: true,
-                expectedAmount: true,
-                paidAmount: true,
-            },
-        });
+        const [items, incomeItems] = await Promise.all([
+            this.prisma.paymentItem.findMany({
+                where: {
+                    dueDate: { gte: yearStart, lte: yearEnd },
+                    status: { in: [client_1.PaymentStatus.PENDING, client_1.PaymentStatus.PAID] },
+                    expense: { familyAccountId },
+                    OR: [
+                        { expense: { deletedAt: null } },
+                        { status: client_1.PaymentStatus.PAID },
+                    ],
+                },
+                select: {
+                    status: true,
+                    dueDate: true,
+                    expectedAmount: true,
+                    paidAmount: true,
+                },
+            }),
+            this.prisma.incomeItem.findMany({
+                where: {
+                    dueDate: { gte: yearStart, lte: yearEnd },
+                    status: { in: [client_1.IncomeStatus.PENDING, client_1.IncomeStatus.RECEIVED] },
+                    income: { familyAccountId },
+                    OR: [
+                        { income: { deletedAt: null } },
+                        { status: client_1.IncomeStatus.RECEIVED },
+                    ],
+                },
+                select: {
+                    status: true,
+                    dueDate: true,
+                    expectedAmount: true,
+                    receivedAmount: true,
+                },
+            }),
+        ]);
         const evolution = Array.from({ length: 12 }, (_, i) => ({
             month: i + 1,
             totalPaid: 0,
             totalPending: 0,
+            totalIncome: 0,
         }));
         for (const item of items) {
             const itemMonth = item.dueDate.getUTCMonth();
@@ -223,6 +257,16 @@ let DashboardService = class DashboardService {
             else {
                 evolution[itemMonth].totalPending += item.expectedAmount;
             }
+        }
+        for (const inc of incomeItems) {
+            const itemMonth = inc.dueDate.getUTCMonth();
+            if (!hasPremium && !(0, plan_service_1.isPeriodAllowedForFree)({ month: itemMonth + 1, year }, now)) {
+                continue;
+            }
+            evolution[itemMonth].totalIncome +=
+                inc.status === client_1.IncomeStatus.RECEIVED
+                    ? (inc.receivedAmount ?? inc.expectedAmount)
+                    : inc.expectedAmount;
         }
         return evolution;
     }
@@ -243,7 +287,10 @@ let DashboardService = class DashboardService {
 exports.DashboardService = DashboardService;
 exports.DashboardService = DashboardService = __decorate([
     (0, common_1.Injectable)(),
+    __param(1, (0, common_1.Optional)()),
+    __param(2, (0, common_1.Optional)()),
     __metadata("design:paramtypes", [prisma_service_1.PrismaService,
-        plan_service_1.PlanService])
+        plan_service_1.PlanService,
+        balance_service_1.BalanceService])
 ], DashboardService);
 //# sourceMappingURL=dashboard.service.js.map

@@ -89,6 +89,18 @@ export function useDashboardSummary(
     void fetchSummary();
   }, [fetchSummary]);
 
+  useEffect(() => {
+    const handleSync = (): void => {
+      void fetchSummary();
+    };
+    window.addEventListener('balance-updated', handleSync);
+    window.addEventListener('payment-undone', handleSync);
+    return () => {
+      window.removeEventListener('balance-updated', handleSync);
+      window.removeEventListener('payment-undone', handleSync);
+    };
+  }, [fetchSummary]);
+
   return {
     summary,
     isLoading,

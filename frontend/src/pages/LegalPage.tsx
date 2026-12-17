@@ -40,7 +40,7 @@ export function LegalPage(): JSX.Element {
             Voltar
           </Button>
           <span className="text-xs text-muted-foreground">
-            Aksurim Software · Versão 1.3 (Vigência: Nov/2026)
+            PROSPERAKS (by Aksurim Software) · Versão 1.5 (Vigência: Dez/2026)
           </span>
         </div>
 
@@ -93,7 +93,7 @@ export function LegalPage(): JSX.Element {
               <article className="space-y-4">
                 <header className="border-b border-border pb-4">
                   <h1 className="text-xl font-bold text-foreground">
-                    Termos e Condições de Uso — Aksurim Controle
+                    Termos e Condições de Uso — PROSPERAKS
                   </h1>
                   <p className="mt-1 text-xs text-muted-foreground">
                     Operado por Aksurim Software · Atendimento oficial: suporte@aksurim.com
@@ -103,7 +103,7 @@ export function LegalPage(): JSX.Element {
                 <section className="space-y-2">
                   <h2 className="font-bold text-foreground">1. Objeto e Natureza do Serviço</h2>
                   <p>
-                    1.1. O <strong>Aksurim Controle</strong> é uma plataforma digital (SaaS / PWA) destinada ao registro, organização, fila de pagamentos, emissão de relatórios e lembretes de despesas individuais, familiares ou compartilhadas entre grupos.
+                    1.1. O <strong>PROSPERAKS</strong> (by Aksurim Software) é uma plataforma digital (SaaS / PWA) destinada ao registro, organização, fila de pagamentos, emissão de relatórios e lembretes de despesas e receitas individuais, familiares ou compartilhadas entre grupos.
                   </p>
                   <p>
                     1.2. <strong>Não somos instituição financeira:</strong> A Aksurim Software não é banco, instituição de pagamento nem consultoria de investimentos, e não realiza movimentações bancárias ou pagamento de boletos em nome do Usuário. Os registros lançados na plataforma possuem caráter estritamente organizacional.
@@ -123,7 +123,7 @@ export function LegalPage(): JSX.Element {
                 <section className="space-y-2">
                   <h2 className="font-bold text-foreground">3. Planos, Teste Gratuito e Valores</h2>
                   <p>
-                    3.1. <strong>Teste Gratuito (Trial):</strong> Novas contas recebem 15 (quinze) dias corridos de acesso gratuito ao Plano Premium, sem exigência prévia de cartão.
+                    3.1. <strong>Período de Experiência Premium (Trial):</strong> Novas contas recebem 7 (sete) dias corridos de acesso ao Plano Premium para experimentar os recursos avançados da plataforma.
                   </p>
                   <p>
                     3.2. <strong>Plano Gratuito (Free):</strong> Ao término do teste ou de uma assinatura, caso não haja renovação, a conta permanece ativa no Plano Gratuito (acesso ao mês vigente e ao próximo, até 5 categorias e preservação total dos dados cadastrados).

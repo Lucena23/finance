@@ -1,6 +1,6 @@
 import { Injectable, BadRequestException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-import { PaymentStatus } from '@prisma/client';
+import { IncomeStatus, PaymentStatus } from '@prisma/client';
 import PDFDocument = require('pdfkit');
 import * as path from 'path';
 import * as fs from 'fs';
@@ -8,6 +8,61 @@ import * as fs from 'fs';
 @Injectable()
 export class ReportsService {
   constructor(private prisma: PrismaService) {}
+
+  private formatTypeLabel(type?: string | null): string {
+    switch (type) {
+      case 'SINGLE':
+        return 'Avulsa';
+      case 'INSTALLMENT':
+        return 'Parcelada';
+      case 'RECURRENT':
+        return 'Recorrente';
+      default:
+        return type || 'Avulsa';
+    }
+  }
+
+  private formatInstallmentLabel(
+    type: string | null | undefined,
+    installmentNumber: number,
+    totalInstallments: number,
+  ): string {
+    if (type === 'RECURRENT' || totalInstallments === 0) {
+      return 'Mensal';
+    }
+    if (totalInstallments === 1) {
+      return 'Única';
+    }
+    return `${installmentNumber}/${totalInstallments}`;
+  }
+
+  private formatPercent(ratio: number): string {
+    const pct = Number.isFinite(ratio) ? ratio * 100 : 0;
+    return `${pct.toFixed(1).replace('.', ',')}%`;
+  }
+
+  private getMonthRangePairs(
+    startYear: number,
+    startMonth: number,
+    endYear: number,
+    endMonth: number,
+  ): { year: number; month: number }[] {
+    const pairs: { year: number; month: number }[] = [];
+    let year = startYear;
+    let month = startMonth;
+    while (
+      (year < endYear || (year === endYear && month <= endMonth)) &&
+      pairs.length < 36
+    ) {
+      pairs.push({ year, month });
+      month += 1;
+      if (month > 12) {
+        month = 1;
+        year += 1;
+      }
+    }
+    return pairs;
+  }
 
   async generateFinancialReport(
     user: any,
@@ -28,22 +83,64 @@ export class ReportsService {
     const endDate = new Date(Date.UTC(ey, em - 1, ed, 23, 59, 59, 999));
 
     const familyId = user.familyAccountId;
+    const monthPairs = this.getMonthRangePairs(sy, sm, ey, em);
 
-    const paymentItems = await this.prisma.paymentItem.findMany({
-      where: {
-        dueDate: { gte: startDate, lte: endDate },
-        expense: { familyAccountId: familyId },
-        OR: [
-          { expense: { deletedAt: null } },
-          { status: PaymentStatus.PAID },
-        ],
-      },
-      include: {
-        expense: { include: { category: true, createdBy: true } },
-        paidBy: true,
-      },
-      orderBy: { dueDate: 'asc' },
-    });
+    const [
+      paymentItems,
+      incomeItems,
+      balanceConfigs,
+      balanceAdjustments,
+    ] = await Promise.all([
+      this.prisma.paymentItem.findMany({
+        where: {
+          dueDate: { gte: startDate, lte: endDate },
+          status: { in: [PaymentStatus.PENDING, PaymentStatus.PAID] },
+          expense: { familyAccountId: familyId },
+          OR: [
+            { expense: { deletedAt: null } },
+            { status: PaymentStatus.PAID },
+          ],
+        },
+        include: {
+          expense: { include: { category: true, createdBy: true } },
+          paidBy: true,
+        },
+        orderBy: { dueDate: 'asc' },
+      }),
+      this.prisma.incomeItem.findMany({
+        where: {
+          dueDate: { gte: startDate, lte: endDate },
+          status: { in: [IncomeStatus.PENDING, IncomeStatus.RECEIVED] },
+          income: { familyAccountId: familyId },
+          OR: [
+            { income: { deletedAt: null } },
+            { status: IncomeStatus.RECEIVED },
+          ],
+        },
+        include: {
+          income: { include: { category: true } },
+          receivedBy: true,
+        },
+        orderBy: { dueDate: 'asc' },
+      }),
+      this.prisma.monthlyBalanceConfig?.findMany({
+        where: {
+          familyAccountId: familyId,
+          ...(monthPairs.length > 0 ? { OR: monthPairs } : {}),
+        },
+        include: { rolloverConfirmedBy: { select: { name: true } } },
+        orderBy: [{ year: 'asc' }, { month: 'asc' }],
+      }) ?? Promise.resolve([]),
+      this.prisma.balanceAdjustment?.findMany({
+        where: {
+          familyAccountId: familyId,
+          ...(monthPairs.length > 0 ? { OR: monthPairs } : {}),
+        },
+        include: { createdBy: { select: { name: true } } },
+        orderBy: { createdAt: 'desc' },
+        take: 5,
+      }) ?? Promise.resolve([]),
+    ]);
 
     const doc = new PDFDocument({ margin: 0, size: 'A4', bufferPages: true });
 
@@ -57,6 +154,7 @@ export class ReportsService {
       border: '#E5E7EB',
       danger: '#EF4444',
       success: '#10B981',
+      successLight: '#ECFDF5',
       warning: '#F59E0B',
       user1: '#8B5CF6',
       user2: '#EC4899',
@@ -82,23 +180,29 @@ export class ReportsService {
     // ==========================================
     // 1. CABEÇALHO PREMIUM
     // ==========================================
-    doc.rect(0, 0, 595.28, 12).fill(colors.primary);
+    doc.rect(0, 0, 595.28, 12).fill('#0A262E');
     doc.rect(0, 12, 595.28, 110).fill('#FAFAFA');
 
     let currentY = 40;
 
-    const logoPath = path.join(
+    const fullLogoPath = path.join(
+      process.cwd(),
+      '../frontend/public/logo-full-light.png',
+    );
+    const fallbackLogoPath = path.join(
       process.cwd(),
       '../frontend/public/logo-dark.png',
     );
-    if (fs.existsSync(logoPath)) {
-      doc.image(logoPath, margin, currentY, { height: 28 });
+    if (fs.existsSync(fullLogoPath)) {
+      doc.image(fullLogoPath, margin, currentY - 4, { height: 40 });
+    } else if (fs.existsSync(fallbackLogoPath)) {
+      doc.image(fallbackLogoPath, margin, currentY, { height: 28 });
     } else {
       doc
         .font('Helvetica-Bold')
         .fontSize(24)
-        .fillColor(colors.primary)
-        .text('AKSURIM', margin, currentY);
+        .fillColor('#0A262E')
+        .text('PROSPERAKS', margin, currentY);
     }
 
     doc
@@ -160,6 +264,15 @@ export class ReportsService {
     );
     const grandTotal = totalPaid + totalPending;
 
+    const totalIncomeReceived = incomeItems
+      .filter((i) => i.status === IncomeStatus.RECEIVED)
+      .reduce((acc, curr) => acc + (curr.receivedAmount ?? curr.expectedAmount), 0);
+    const totalIncomePending = incomeItems
+      .filter((i) => i.status === IncomeStatus.PENDING)
+      .reduce((acc, curr) => acc + curr.expectedAmount, 0);
+    const totalIncome = totalIncomeReceived + totalIncomePending;
+    const netBalance = totalIncome - grandTotal;
+
     let totalInterest = 0;
     let interestCount = 0;
     let totalDiscount = 0;
@@ -179,10 +292,50 @@ export class ReportsService {
       }
     }
 
+    const categoryTotals: Record<string, number> = {};
+    let recurrentTotal = 0;
+    let installmentTotal = 0;
+    let singleTotal = 0;
+
+    for (const item of paymentItems) {
+      const val =
+        item.status === PaymentStatus.PAID
+          ? item.paidAmount || item.expectedAmount
+          : item.expectedAmount;
+      const catName = item.expense.category.name;
+      categoryTotals[catName] = (categoryTotals[catName] || 0) + val;
+
+      if (item.expense.type === 'RECURRENT') {
+        recurrentTotal += val;
+      } else if (item.expense.type === 'INSTALLMENT') {
+        installmentTotal += val;
+      } else {
+        singleTotal += val;
+      }
+    }
+    const sortedCategories = Object.entries(categoryTotals).sort(
+      (a, b) => b[1] - a[1],
+    );
+
+    const incomeCategoryTotals: Record<string, number> = {};
+    for (const item of incomeItems) {
+      const val =
+        item.status === IncomeStatus.RECEIVED
+          ? (item.receivedAmount ?? item.expectedAmount)
+          : item.expectedAmount;
+      const catName = item.income.category.name;
+      incomeCategoryTotals[catName] =
+        (incomeCategoryTotals[catName] || 0) + val;
+    }
+    const sortedIncomeCategories = Object.entries(incomeCategoryTotals).sort(
+      (a, b) => b[1] - a[1],
+    );
+
     // ==========================================
-    // 3. CARDS DE RESUMO PREMIUM
+    // 3. CARDS DE RESUMO PREMIUM (2x2 Entradas vs Saídas)
     // ==========================================
-    const cardWidth = (contentWidth - 30) / 3;
+    const cardWidth = (contentWidth - 15) / 2;
+    const cardHeight = 58;
 
     const drawPremiumCard = (
       x: number,
@@ -190,55 +343,217 @@ export class ReportsService {
       title: string,
       value: string,
       accentColor: string,
+      subtitle?: string,
     ) => {
       doc
-        .roundedRect(x, y, cardWidth, 72, 8)
+        .roundedRect(x, y, cardWidth, cardHeight, 8)
         .lineWidth(1)
         .strokeColor(colors.border)
         .stroke();
-      doc.roundedRect(x, y, cardWidth, 72, 8).fill('#FFFFFF');
-      doc.roundedRect(x, y, 6, 72, 6).fill(accentColor);
-      doc.rect(x + 3, y, 3, 72).fill(accentColor);
+      doc.roundedRect(x, y, cardWidth, cardHeight, 8).fill('#FFFFFF');
+      doc.roundedRect(x, y, 6, cardHeight, 6).fill(accentColor);
+      doc.rect(x + 3, y, 3, cardHeight).fill(accentColor);
       doc
         .font('Helvetica')
-        .fontSize(11)
+        .fontSize(9.5)
         .fillColor(colors.gray)
-        .text(title, x + 20, y + 16);
+        .text(title, x + 16, y + 10);
       doc
         .font('Helvetica-Bold')
-        .fontSize(15)
+        .fontSize(14)
         .fillColor(colors.dark)
-        .text(value, x + 20, y + 40);
+        .text(value, x + 16, y + 25);
+      if (subtitle) {
+        doc
+          .font('Helvetica')
+          .fontSize(7.5)
+          .fillColor(colors.gray)
+          .text(subtitle, x + 16, y + 43);
+      }
     };
+
+    const col2X = margin + cardWidth + 15;
+    const row2Y = currentY + cardHeight + 12;
 
     drawPremiumCard(
       margin,
       currentY,
-      'Total Pago',
-      formatCurrency(totalPaid),
+      'Entradas (Receitas)',
+      formatCurrency(totalIncome),
       colors.success,
+      `Recebido: ${formatCurrency(totalIncomeReceived)} | A receber: ${formatCurrency(totalIncomePending)}`,
     );
     drawPremiumCard(
-      margin + cardWidth + 15,
+      col2X,
       currentY,
-      'Total a Pagar',
+      'Saídas Pagas',
+      formatCurrency(totalPaid),
+      colors.primary,
+      `${paidList.length} pagamento(s) quitado(s)`,
+    );
+    drawPremiumCard(
+      margin,
+      row2Y,
+      'Saídas a Pagar',
       formatCurrency(totalPending),
       colors.warning,
+      `Total de saídas: ${formatCurrency(grandTotal)}`,
     );
     drawPremiumCard(
-      margin + (cardWidth + 15) * 2,
-      currentY,
-      'Total do Período',
-      formatCurrency(grandTotal),
-      colors.primary,
+      col2X,
+      row2Y,
+      'Balanço do Período (Entradas - Saídas)',
+      formatCurrency(netBalance),
+      netBalance >= 0 ? colors.success : colors.danger,
+      netBalance >= 0 ? 'Saldo positivo previsto' : 'Déficit previsto no período',
     );
 
-    currentY += 95;
+    currentY += cardHeight * 2 + 30;
+
+    // ==========================================
+    // 3.0. RAIO-X CONSULTIVO DO PERÍODO
+    // ==========================================
+    if (currentY > 640) {
+      doc.addPage();
+      currentY = margin;
+    }
+
+    const firstConfig = balanceConfigs[0];
+    const hasBalanceInfo = Boolean(
+      (firstConfig &&
+        (firstConfig.openingBalance !== 0 || firstConfig.rolloverAction)) ||
+        balanceAdjustments.length > 0,
+    );
+    const boxHeight = hasBalanceInfo ? 106 : 78;
+
+    let diagnosticColor = colors.primary;
+    let commitmentLine =
+      'Comprometimento da Renda: cadastre suas receitas no período para ativar o diagnóstico de comprometimento.';
+
+    if (totalIncome > 0) {
+      const commitmentRatio = grandTotal / totalIncome;
+      const commitmentPct = commitmentRatio * 100;
+      let statusText = 'Equilibrado';
+      if (commitmentPct <= 70) {
+        diagnosticColor = colors.success;
+        statusText = 'Equilibrado';
+      } else if (commitmentPct <= 90) {
+        diagnosticColor = colors.warning;
+        statusText = 'Atenção — margem reduzida';
+      } else {
+        diagnosticColor = colors.danger;
+        statusText = 'Alerta — comprometimento elevado';
+      }
+      commitmentLine = `Comprometimento da Renda: ${this.formatPercent(commitmentRatio)} (${statusText})`;
+    }
+
+    doc
+      .roundedRect(margin, currentY, contentWidth, boxHeight, 6)
+      .fill('#F8FAFC');
+    doc
+      .roundedRect(margin, currentY, contentWidth, boxHeight, 6)
+      .lineWidth(1)
+      .strokeColor(colors.border)
+      .stroke();
+    doc
+      .roundedRect(margin, currentY, 4, boxHeight, 4)
+      .fill(diagnosticColor);
+    doc.rect(margin + 2, currentY, 2, boxHeight).fill(diagnosticColor);
+
+    doc
+      .font('Helvetica-Bold')
+      .fontSize(11)
+      .fillColor(colors.dark)
+      .text('Raio-X Consultivo do Período', margin + 14, currentY + 10);
+
+    doc
+      .font('Helvetica-Bold')
+      .fontSize(9.5)
+      .fillColor(totalIncome > 0 ? diagnosticColor : colors.gray)
+      .text(commitmentLine, margin + 14, currentY + 27, {
+        width: contentWidth - 28,
+      });
+
+    if (grandTotal > 0) {
+      doc
+        .font('Helvetica')
+        .fontSize(9)
+        .fillColor(colors.dark)
+        .text(
+          `Perfil das Saídas: Recorrentes ${this.formatPercent(recurrentTotal / grandTotal)}  |  Parceladas ${this.formatPercent(installmentTotal / grandTotal)}  |  Avulsas ${this.formatPercent(singleTotal / grandTotal)}`,
+          margin + 14,
+          currentY + 43,
+          { width: contentWidth - 28 },
+        );
+
+      if (sortedCategories.length > 0) {
+        const [topCatName, topCatVal] = sortedCategories[0];
+        doc
+          .font('Helvetica')
+          .fontSize(9)
+          .fillColor(colors.gray)
+          .text(
+            `Maior concentração: ${topCatName} (${this.formatPercent(topCatVal / grandTotal)} — ${formatCurrency(topCatVal)})`,
+            margin + 14,
+            currentY + 58,
+            { width: contentWidth - 28 },
+          );
+      }
+    } else {
+      doc
+        .font('Helvetica')
+        .fontSize(9)
+        .fillColor(colors.gray)
+        .text(
+          'Perfil das Saídas: nenhuma despesa registrada no período selecionado.',
+          margin + 14,
+          currentY + 43,
+          { width: contentWidth - 28 },
+        );
+    }
+
+    if (hasBalanceInfo) {
+      const balanceParts: string[] = [];
+      if (firstConfig && (firstConfig.openingBalance !== 0 || firstConfig.rolloverAction)) {
+        const confirmedBy = firstConfig.rolloverConfirmedBy?.name
+          ? ` (virada por ${firstConfig.rolloverConfirmedBy.name})`
+          : '';
+        balanceParts.push(
+          `Saldo de abertura: ${formatCurrency(firstConfig.openingBalance)}${confirmedBy}`,
+        );
+      }
+      if (balanceAdjustments.length > 0) {
+        const latestAdj = balanceAdjustments[0];
+        const sign = latestAdj.deltaAmount >= 0 ? '+' : '';
+        const author = latestAdj.createdBy?.name || 'Participante';
+        const rawNotes = latestAdj.notes?.trim() || '';
+        const notesSuffix = rawNotes
+          ? ` — ${rawNotes.length > 35 ? `${rawNotes.substring(0, 35)}...` : rawNotes}`
+          : '';
+        balanceParts.push(
+          `Último ajuste manual: ${sign}${formatCurrency(latestAdj.deltaAmount)} (Saldo ${formatCurrency(latestAdj.newBalance)}) por ${author}${notesSuffix}`,
+        );
+      }
+
+      doc
+        .font('Helvetica')
+        .fontSize(8.5)
+        .fillColor(colors.primary)
+        .text(balanceParts.join('  |  '), margin + 14, currentY + 75, {
+          width: contentWidth - 28,
+        });
+    }
+
+    currentY += boxHeight + 18;
 
     // ==========================================
     // 3.1. DEMONSTRATIVO DE JUROS E ECONOMIA (Exibido apenas quando há dados)
     // ==========================================
     if (totalInterest > 0 || totalDiscount > 0) {
+      if (currentY > 680) {
+        doc.addPage();
+        currentY = margin;
+      }
       doc
         .font('Helvetica-Bold')
         .fontSize(12)
@@ -315,25 +630,16 @@ export class ReportsService {
     // ==========================================
     // 4. GRÁFICO DE DISTRIBUIÇÃO POR CATEGORIA
     // ==========================================
+    if (currentY > 700) {
+      doc.addPage();
+      currentY = margin;
+    }
     doc
       .font('Helvetica-Bold')
       .fontSize(14)
       .fillColor(colors.dark)
       .text('Distribuição de Gastos por Categoria', margin, currentY);
     currentY += 25;
-
-    const categoryTotals: Record<string, number> = {};
-    for (const item of paymentItems) {
-      const catName = item.expense.category.name;
-      categoryTotals[catName] =
-        (categoryTotals[catName] || 0) +
-        (item.status === PaymentStatus.PAID
-          ? item.paidAmount || item.expectedAmount
-          : item.expectedAmount);
-    }
-    const sortedCategories = Object.entries(categoryTotals).sort(
-      (a, b) => b[1] - a[1],
-    );
 
     if (sortedCategories.length === 0) {
       doc
@@ -353,7 +659,7 @@ export class ReportsService {
           currentY = margin + 20;
         }
         const percentage = grandTotal > 0 ? total / grandTotal : 0;
-        const barMaxWidth = contentWidth - 210;
+        const barMaxWidth = contentWidth - 255;
         const barWidth = percentage * barMaxWidth;
 
         let displayCatName = catName;
@@ -381,13 +687,76 @@ export class ReportsService {
         }
         doc
           .font('Helvetica')
-          .fontSize(10)
+          .fontSize(9.5)
           .fillColor(colors.gray)
           .text(
-            formatCurrency(total),
+            `${formatCurrency(total)} (${this.formatPercent(percentage)})`,
             margin + 130 + barMaxWidth + 10,
             currentY + 3,
-            { width: 70, align: 'right' },
+            { width: 115, align: 'right' },
+          );
+
+        currentY += 28;
+      }
+    }
+
+    // ==========================================
+    // 4.1. ORIGEM DAS ENTRADAS POR CATEGORIA
+    // ==========================================
+    if (sortedIncomeCategories.length > 0) {
+      currentY += 10;
+      if (currentY > 680) {
+        doc.addPage();
+        currentY = margin;
+      }
+      doc
+        .font('Helvetica-Bold')
+        .fontSize(14)
+        .fillColor(colors.dark)
+        .text('Origem das Entradas por Categoria', margin, currentY);
+      currentY += 25;
+
+      for (const [catName, total] of sortedIncomeCategories) {
+        if (currentY > 700) {
+          doc.addPage();
+          currentY = margin + 20;
+        }
+        const percentage = totalIncome > 0 ? total / totalIncome : 0;
+        const barMaxWidth = contentWidth - 255;
+        const barWidth = percentage * barMaxWidth;
+
+        let displayCatName = catName;
+        if (displayCatName.length > 18)
+          displayCatName = displayCatName.substring(0, 18) + '...';
+
+        doc
+          .font('Helvetica-Bold')
+          .fontSize(10)
+          .fillColor(colors.dark)
+          .text(displayCatName, margin, currentY + 3);
+        doc
+          .roundedRect(margin + 130, currentY + 4, barMaxWidth, 10, 5)
+          .fill(colors.successLight);
+        if (barWidth > 0) {
+          doc
+            .roundedRect(
+              margin + 130,
+              currentY + 4,
+              Math.max(barWidth, 10),
+              10,
+              5,
+            )
+            .fill(colors.success);
+        }
+        doc
+          .font('Helvetica')
+          .fontSize(9.5)
+          .fillColor(colors.gray)
+          .text(
+            `${formatCurrency(total)} (${this.formatPercent(percentage)})`,
+            margin + 130 + barMaxWidth + 10,
+            currentY + 3,
+            { width: 115, align: 'right' },
           );
 
         currentY += 28;
@@ -401,12 +770,12 @@ export class ReportsService {
       doc.addPage();
       currentY = margin;
 
-      // -- GRÁFICO: PROPORÇÃO POR FAMILIAR --
+      // -- GRÁFICO: DIVISÃO POR PARTICIPANTE --
       doc
         .font('Helvetica-Bold')
         .fontSize(14)
         .fillColor(colors.dark)
-        .text('Proporção de Pagamentos por Familiar', margin, currentY);
+        .text('Divisão de Pagamentos por Participante', margin, currentY);
       currentY += 25;
 
       const userTotals: Record<string, number> = {};
@@ -470,7 +839,7 @@ export class ReportsService {
 
         for (let i = 0; i < sortedUsers.length; i++) {
           const [uName, uTotal] = sortedUsers[i];
-          const pct = (uTotal / totalPaidByUsers) * 100;
+          const pctStr = this.formatPercent(uTotal / totalPaidByUsers);
 
           if (legendX > margin + contentWidth - 120) {
             legendX = margin;
@@ -489,7 +858,7 @@ export class ReportsService {
             .font('Helvetica')
             .fontSize(9)
             .fillColor(colors.gray)
-            .text(` ${formatCurrency(uTotal)} (${pct.toFixed(1)}%)`);
+            .text(` ${formatCurrency(uTotal)} (${pctStr})`);
 
           legendX += 160;
         }
@@ -528,7 +897,7 @@ export class ReportsService {
         .fillColor('#FFFFFF')
         .text('Vencimento', cols.date + 10, currentY + 8)
         .text('Descrição', cols.desc, currentY + 8)
-        .text('Membro / Pagador', cols.payer, currentY + 8)
+        .text('Participante', cols.payer, currentY + 8)
         .text('Categoria', cols.cat, currentY + 8)
         .text('Status', cols.status, currentY + 8)
         .text('Valor (R$)', cols.val, currentY + 8);
@@ -696,6 +1065,127 @@ export class ReportsService {
           .stroke();
         currentY += rowHeight;
       }
+
+      // -- DETALHAMENTO DE ENTRADAS (RECEITAS) --
+      if (incomeItems.length > 0) {
+        currentY += 16;
+        if (currentY > 680) {
+          doc.addPage();
+          currentY = margin;
+        }
+
+        doc
+          .font('Helvetica-Bold')
+          .fontSize(14)
+          .fillColor(colors.dark)
+          .text('Detalhamento de Entradas (Receitas)', margin, currentY);
+        currentY += 22;
+
+        const drawIncomeTableHeader = () => {
+          doc
+            .roundedRect(margin, currentY, contentWidth, 24, 4)
+            .fill(colors.success);
+          doc
+            .font('Helvetica-Bold')
+            .fontSize(9.5)
+            .fillColor('#FFFFFF')
+            .text('Data Prev.', cols.date + 8, currentY + 7)
+            .text('Descrição', cols.desc, currentY + 7)
+            .text('Participante', cols.payer, currentY + 7)
+            .text('Categoria', cols.cat, currentY + 7)
+            .text('Status', cols.status, currentY + 7)
+            .text('Valor (R$)', cols.val, currentY + 7);
+          currentY += 30;
+        };
+
+        drawIncomeTableHeader();
+
+        for (let i = 0; i < incomeItems.length; i++) {
+          const item = incomeItems[i];
+          const rowHeight = item.notes ? 32 : 22;
+
+          if (currentY + rowHeight > 740) {
+            doc.addPage();
+            currentY = margin;
+            drawIncomeTableHeader();
+          }
+
+          if (i % 2 === 0) {
+            doc
+              .rect(margin, currentY - 3, contentWidth, rowHeight)
+              .fill('#F0FDF4');
+          }
+
+          const dateStr = item.dueDate.toLocaleDateString('pt-BR', {
+            timeZone: 'UTC',
+          });
+          let title = item.income.title;
+          if (title.length > 25) title = title.substring(0, 25) + '...';
+
+          let receiverName =
+            item.status === IncomeStatus.RECEIVED && item.receivedBy
+              ? item.receivedBy.name
+              : '--';
+          if (receiverName.length > 15) {
+            receiverName = receiverName.substring(0, 15) + '...';
+          }
+
+          let catStr = item.income.category.name;
+          if (catStr.length > 13) catStr = catStr.substring(0, 13) + '...';
+
+          const isReceived = item.status === IncomeStatus.RECEIVED;
+          const statusText = isReceived ? 'Recebido' : 'A receber';
+          const statusColor = isReceived ? colors.success : colors.warning;
+          const valCents = isReceived
+            ? (item.receivedAmount ?? item.expectedAmount)
+            : item.expectedAmount;
+
+          const textY = currentY + 2;
+          doc
+            .font('Helvetica-Bold')
+            .fontSize(9)
+            .fillColor(colors.dark)
+            .text(title, cols.desc, textY);
+
+          if (item.notes) {
+            let notesStr = `Obs: ${item.notes}`;
+            if (notesStr.length > 48) {
+              notesStr = notesStr.substring(0, 48) + '...';
+            }
+            doc
+              .font('Helvetica-Oblique')
+              .fontSize(7.5)
+              .fillColor(colors.gray)
+              .text(notesStr, cols.desc, textY + 11);
+          }
+
+          doc
+            .font('Helvetica')
+            .fontSize(9)
+            .fillColor(colors.dark)
+            .text(dateStr, cols.date + 5, textY)
+            .text(receiverName, cols.payer, textY)
+            .text(catStr, cols.cat, textY);
+
+          doc
+            .font('Helvetica-Bold')
+            .fillColor(statusColor)
+            .text(statusText, cols.status, textY);
+          doc
+            .font('Helvetica-Bold')
+            .fillColor(colors.success)
+            .text(`+${formatCurrency(valCents)}`, cols.val, textY);
+
+          doc
+            .moveTo(margin, currentY + rowHeight - 4)
+            .lineTo(margin + contentWidth, currentY + rowHeight - 4)
+            .lineWidth(0.5)
+            .strokeColor('#E2E8F0')
+            .stroke();
+
+          currentY += rowHeight;
+        }
+      }
     }
 
     // ==========================================
@@ -719,7 +1209,7 @@ export class ReportsService {
         .fontSize(8)
         .fillColor(colors.gray)
         .text(
-          `Gerado automaticamente por Aksurim Software - Documento de uso restrito e pessoal`,
+          `PROSPERAKS (by Aksurim Software) — Documento de uso restrito e pessoal`,
           margin,
           footerY,
           { align: 'left' },
@@ -746,39 +1236,66 @@ export class ReportsService {
     startDateStr?: string,
     endDateStr?: string,
   ): Promise<string> {
-    const where: any = {
-      expense: { familyAccountId },
-      OR: [
-        { expense: { deletedAt: null } },
-        { status: PaymentStatus.PAID },
-      ],
-    };
-
-    if (startDateStr && endDateStr) {
-      const [sy, sm, sd] = startDateStr.split('-').map(Number);
-      const [ey, em, ed] = endDateStr.split('-').map(Number);
-      if (!isNaN(sy) && !isNaN(ey)) {
-        where.dueDate = {
-          gte: new Date(Date.UTC(sy, sm - 1, sd, 0, 0, 0, 0)),
-          lte: new Date(Date.UTC(ey, em - 1, ed, 23, 59, 59, 999)),
-        };
+    const dueDateFilter: { gte?: Date; lte?: Date } | undefined = (() => {
+      if (startDateStr && endDateStr) {
+        const [sy, sm, sd] = startDateStr.split('-').map(Number);
+        const [ey, em, ed] = endDateStr.split('-').map(Number);
+        if (!isNaN(sy) && !isNaN(ey)) {
+          return {
+            gte: new Date(Date.UTC(sy, sm - 1, sd, 0, 0, 0, 0)),
+            lte: new Date(Date.UTC(ey, em - 1, ed, 23, 59, 59, 999)),
+          };
+        }
       }
-    }
+      return undefined;
+    })();
 
-    const items = await this.prisma.paymentItem.findMany({
-      where,
-      include: {
-        expense: {
-          select: {
-            title: true,
-            type: true,
-            category: { select: { name: true } },
-          },
+    const [expenseItems, incomeItems] = await Promise.all([
+      this.prisma.paymentItem.findMany({
+        where: {
+          status: { in: [PaymentStatus.PENDING, PaymentStatus.PAID] },
+          expense: { familyAccountId },
+          OR: [
+            { expense: { deletedAt: null } },
+            { status: PaymentStatus.PAID },
+          ],
+          ...(dueDateFilter ? { dueDate: dueDateFilter } : {}),
         },
-        paidBy: { select: { name: true } },
-      },
-      orderBy: { dueDate: 'asc' },
-    });
+        include: {
+          expense: {
+            select: {
+              title: true,
+              type: true,
+              category: { select: { name: true } },
+            },
+          },
+          paidBy: { select: { name: true } },
+        },
+        orderBy: { dueDate: 'asc' },
+      }),
+      this.prisma.incomeItem.findMany({
+        where: {
+          status: { in: [IncomeStatus.PENDING, IncomeStatus.RECEIVED] },
+          income: { familyAccountId },
+          OR: [
+            { income: { deletedAt: null } },
+            { status: IncomeStatus.RECEIVED },
+          ],
+          ...(dueDateFilter ? { dueDate: dueDateFilter } : {}),
+        },
+        include: {
+          income: {
+            select: {
+              title: true,
+              type: true,
+              category: { select: { name: true } },
+            },
+          },
+          receivedBy: { select: { name: true } },
+        },
+        orderBy: { dueDate: 'asc' },
+      }),
+    ]);
 
     const escapeCsv = (val: string | number | null | undefined): string => {
       const str = val === null || val === undefined ? '' : String(val);
@@ -789,21 +1306,24 @@ export class ReportsService {
     };
 
     const header = [
+      'Fluxo',
       'Data Vencimento',
-      'Despesa',
+      'Descrição',
       'Categoria',
       'Tipo',
       'Parcela',
       'Valor Previsto (R$)',
       'Status',
-      'Valor Pago (R$)',
+      'Valor Efetivo (R$)',
       'Diferença / Juros / Desconto (R$)',
-      'Data Pagamento',
-      'Pago Por',
+      'Data Efetivação',
+      'Responsável',
       'Observações',
     ].join(';');
 
-    const rows = items.map((item) => {
+    const unifiedRows: { sortDate: string; line: string }[] = [];
+
+    for (const item of expenseItems) {
       const dueStr = item.dueDate.toISOString().slice(0, 10);
       const paidAtStr = item.paidAt
         ? item.paidAt.toISOString().slice(0, 10)
@@ -816,31 +1336,89 @@ export class ReportsService {
           ? (item.paidAmount / 100).toFixed(2).replace('.', ',')
           : '';
       const diffCents =
-        item.status === 'PAID' && item.paidAmount !== null
+        item.status === PaymentStatus.PAID && item.paidAmount !== null
           ? item.paidAmount - item.expectedAmount
           : 0;
       const diffBrl =
         diffCents !== 0
           ? (diffCents / 100).toFixed(2).replace('.', ',')
           : '0,00';
-      const installmentStr = `${item.installmentNumber}/${item.totalInstallments}`;
+      const installmentStr = this.formatInstallmentLabel(
+        item.expense.type,
+        item.installmentNumber,
+        item.totalInstallments,
+      );
 
-      return [
-        escapeCsv(dueStr),
-        escapeCsv(item.expense.title),
-        escapeCsv(item.expense.category.name),
-        escapeCsv(item.expense.type),
-        escapeCsv(installmentStr),
-        escapeCsv(expectedBrl),
-        escapeCsv(item.status === 'PAID' ? 'PAGO' : 'PENDENTE'),
-        escapeCsv(paidBrl),
-        escapeCsv(diffBrl),
-        escapeCsv(paidAtStr),
-        escapeCsv(item.paidBy?.name ?? ''),
-        escapeCsv(item.notes ?? ''),
-      ].join(';');
-    });
+      unifiedRows.push({
+        sortDate: dueStr,
+        line: [
+          escapeCsv('SAÍDA'),
+          escapeCsv(dueStr),
+          escapeCsv(item.expense.title),
+          escapeCsv(item.expense.category.name),
+          escapeCsv(this.formatTypeLabel(item.expense.type)),
+          escapeCsv(installmentStr),
+          escapeCsv(expectedBrl),
+          escapeCsv(item.status === PaymentStatus.PAID ? 'PAGO' : 'PENDENTE'),
+          escapeCsv(paidBrl),
+          escapeCsv(diffBrl),
+          escapeCsv(paidAtStr),
+          escapeCsv(item.paidBy?.name ?? ''),
+          escapeCsv(item.notes ?? ''),
+        ].join(';'),
+      });
+    }
 
-    return '\uFEFF' + [header, ...rows].join('\r\n');
+    for (const item of incomeItems) {
+      const dueStr = item.dueDate.toISOString().slice(0, 10);
+      const receivedAtStr = item.receivedAt
+        ? item.receivedAt.toISOString().slice(0, 10)
+        : '';
+      const expectedBrl = (item.expectedAmount / 100)
+        .toFixed(2)
+        .replace('.', ',');
+      const receivedBrl =
+        item.receivedAmount !== null && item.receivedAmount !== undefined
+          ? (item.receivedAmount / 100).toFixed(2).replace('.', ',')
+          : '';
+      const diffCents =
+        item.status === IncomeStatus.RECEIVED && item.receivedAmount !== null
+          ? item.receivedAmount - item.expectedAmount
+          : 0;
+      const diffBrl =
+        diffCents !== 0
+          ? (diffCents / 100).toFixed(2).replace('.', ',')
+          : '0,00';
+      const installmentStr = this.formatInstallmentLabel(
+        item.income.type,
+        item.installmentNumber,
+        item.totalInstallments,
+      );
+
+      unifiedRows.push({
+        sortDate: dueStr,
+        line: [
+          escapeCsv('ENTRADA'),
+          escapeCsv(dueStr),
+          escapeCsv(item.income.title),
+          escapeCsv(item.income.category.name),
+          escapeCsv(this.formatTypeLabel(item.income.type)),
+          escapeCsv(installmentStr),
+          escapeCsv(expectedBrl),
+          escapeCsv(
+            item.status === IncomeStatus.RECEIVED ? 'RECEBIDO' : 'PENDENTE',
+          ),
+          escapeCsv(receivedBrl),
+          escapeCsv(diffBrl),
+          escapeCsv(receivedAtStr),
+          escapeCsv(item.receivedBy?.name ?? ''),
+          escapeCsv(item.notes ?? ''),
+        ].join(';'),
+      });
+    }
+
+    unifiedRows.sort((a, b) => a.sortDate.localeCompare(b.sortDate));
+
+    return '\uFEFF' + [header, ...unifiedRows.map((r) => r.line)].join('\r\n');
   }
 }

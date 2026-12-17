@@ -50,8 +50,10 @@ interface QueueGroupMeta {
   textClass: string;
   /** Classe de cor da barra lateral / borda do grupo. */
   accentClass: string;
-  /** Classe de cor de fundo suave do cabeçalho. */
+  /** Classe de cor de fundo suave harmonizada com Dark Mode. */
   headerBgClass: string;
+  /** Classe de fundo do contador de itens. */
+  badgeBgClass: string;
 }
 
 /**
@@ -62,25 +64,28 @@ const GROUP_META: readonly QueueGroupMeta[] = [
     key: QueueGroup.OVERDUE,
     label: 'Em atraso',
     emoji: '🔴',
-    textClass: 'text-red-600',
+    textClass: 'text-red-400',
     accentClass: 'border-l-red-500',
-    headerBgClass: 'bg-red-50',
+    headerBgClass: 'border border-red-500/30 bg-red-500/10',
+    badgeBgClass: 'bg-red-500/20',
   },
   {
     key: QueueGroup.CURRENT_MONTH,
     label: 'Mês atual',
     emoji: '🔵',
-    textClass: 'text-blue-600',
-    accentClass: 'border-l-blue-500',
-    headerBgClass: 'bg-blue-50',
+    textClass: 'text-sky-300',
+    accentClass: 'border-l-sky-500',
+    headerBgClass: 'border border-sky-500/30 bg-sky-500/10',
+    badgeBgClass: 'bg-sky-500/20',
   },
   {
     key: QueueGroup.UPCOMING,
     label: 'A vencer',
     emoji: '🟣',
-    textClass: 'text-purple-600',
-    accentClass: 'border-l-purple-500',
-    headerBgClass: 'bg-purple-50',
+    textClass: 'text-violet-300',
+    accentClass: 'border-l-violet-500',
+    headerBgClass: 'border border-violet-500/30 bg-violet-500/10',
+    badgeBgClass: 'bg-violet-500/20',
   },
 ] as const;
 
@@ -90,6 +95,7 @@ interface PaymentQueueProps {
   hideUpcoming?: boolean;
   onSelectItem?: (item: PaymentItemWithPayer) => void;
   onOpenCreateExpense?: () => void;
+  onSkipOrDelete?: (item: PaymentItemWithPayer) => void;
 }
 
 export function PaymentQueue({
@@ -98,6 +104,7 @@ export function PaymentQueue({
   hideUpcoming,
   onSelectItem,
   onOpenCreateExpense,
+  onSkipOrDelete,
 }: PaymentQueueProps): JSX.Element {
   const { overdue, currentMonth, upcoming, isEmpty, isLoading, error, refetch } =
     usePaymentQueue({ month, year });
@@ -249,7 +256,8 @@ export function PaymentQueue({
                 </span>
                 <span
                   className={cn(
-                    'rounded-full bg-white/70 px-2 py-0.5 text-xs font-semibold tabular-nums',
+                    'rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums',
+                    meta.badgeBgClass,
                     meta.textClass,
                   )}
                 >
@@ -275,6 +283,7 @@ export function PaymentQueue({
                       urgency={meta.key}
                       accentClass={meta.accentClass}
                       onSelect={onSelectItem}
+                      onSkipOrDelete={onSkipOrDelete}
                     />
                   </li>
                 ))}

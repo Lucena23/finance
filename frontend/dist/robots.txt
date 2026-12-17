@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Disallow: /dashboard
+Disallow: /queue
+Disallow: /expenses
+Disallow: /categories
+Disallow: /settings
+Disallow: /support
+Disallow: /plans
+Disallow: /admin

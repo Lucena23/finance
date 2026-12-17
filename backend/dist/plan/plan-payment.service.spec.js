@@ -127,6 +127,14 @@ describe('PlanPaymentService (Mercado Pago v1.3)', () => {
                 body: { type: 'payment', data: { id: '555' } },
             })).rejects.toThrow(common_1.UnauthorizedException);
         });
+        it('lança UnauthorizedException no handleWebhook quando x-signature está ausente e secret está configurado', async () => {
+            await expect(service.handleWebhook({
+                xSignature: undefined,
+                xRequestId: 'req-missing-sig',
+                query: { 'data.id': '555', type: 'payment' },
+                body: { type: 'payment', data: { id: '555' } },
+            })).rejects.toThrow(common_1.UnauthorizedException);
+        });
     });
     describe('Idempotência do Webhook de Pagamento', () => {
         it('não concede meses em duplicidade quando o mesmo pagamento aprovado chega 2x', async () => {

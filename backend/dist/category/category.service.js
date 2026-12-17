@@ -14,6 +14,7 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.CategoryService = void 0;
 const common_1 = require("@nestjs/common");
+const client_1 = require("@prisma/client");
 const prisma_service_1 = require("../prisma/prisma.service");
 const plan_service_1 = require("../plan/plan.service");
 let CategoryService = class CategoryService {
@@ -21,24 +22,29 @@ let CategoryService = class CategoryService {
         this.prisma = prisma;
         this.planService = planService;
     }
-    async findAll(familyAccountId) {
+    async findAll(familyAccountId, type) {
         return this.prisma.category.findMany({
-            where: { familyAccountId },
+            where: {
+                familyAccountId,
+                ...(type !== undefined ? { type } : {}),
+            },
             orderBy: { name: 'asc' },
         });
     }
     async create(familyAccountId, dto, userRole) {
+        const type = dto.type ?? client_1.CategoryType.EXPENSE;
         if (this.planService) {
             if (userRole) {
                 await this.planService.assertMemberCanWrite(familyAccountId, userRole);
             }
-            await this.planService.assertCanCreateCategory(familyAccountId);
+            await this.planService.assertCanCreateCategory(familyAccountId, type);
         }
         return this.prisma.category.create({
             data: {
                 name: dto.name.trim(),
                 color: dto.color,
                 icon: dto.icon.trim(),
+                type,
                 familyAccountId,
             },
         });
@@ -62,11 +68,18 @@ let CategoryService = class CategoryService {
             await this.planService.assertMemberCanWrite(familyAccountId, userRole);
         }
         await this.findOneOrFail(familyAccountId, id);
-        const linkedExpenses = await this.prisma.expense.count({
-            where: { categoryId: id, familyAccountId },
-        });
-        if (linkedExpenses > 0) {
-            throw new common_1.ConflictException('Não é possível excluir uma categoria com despesas vinculadas.');
+        const [linkedExpenses, linkedIncomes] = await Promise.all([
+            this.prisma.expense.count({
+                where: { categoryId: id, familyAccountId },
+            }),
+            this.prisma.income
+                ? this.prisma.income.count({
+                    where: { categoryId: id, familyAccountId },
+                })
+                : Promise.resolve(0),
+        ]);
+        if (linkedExpenses > 0 || linkedIncomes > 0) {
+            throw new common_1.ConflictException('Não é possível excluir uma categoria com lançamentos vinculados.');
         }
         await this.prisma.category.delete({ where: { id } });
     }

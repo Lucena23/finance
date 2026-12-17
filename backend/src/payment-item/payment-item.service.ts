@@ -23,6 +23,22 @@ export type PaymentItemWithPayer = PaymentItem & {
   paidBy: { initials: string; avatarColor: string } | null;
 };
 
+export type SkippedPaymentItemWithDetails = PaymentItem & {
+  expense: {
+    id: string;
+    title: string;
+    categoryId: string;
+    type: string;
+    category: { id: string; name: string; color: string; icon: string };
+  };
+  skippedBy: {
+    id: string;
+    name: string;
+    initials: string;
+    avatarColor: string;
+  } | null;
+};
+
 /**
  * Fila de pagamentos agrupada por urgência (RN-06 / §8.5).
  *  - overdue:      dueDate < hoje (atraso) — indicador vermelho.
@@ -154,8 +170,12 @@ export class PaymentItemService {
   ): Promise<PaymentItemWithPayer> {
     const item = await this.findItemInScope(familyAccountId, id);
 
-    if (item.status === PaymentStatus.PAID) {
-      throw new BadRequestException('Este item já foi quitado.');
+    if (item.status !== PaymentStatus.PENDING) {
+      throw new BadRequestException(
+        item.status === PaymentStatus.PAID
+          ? 'Este item já foi quitado.'
+          : 'Este item foi dispensado neste mês. Restaure-o antes de quitar.',
+      );
     }
 
     const paidAt = this.parsePaidAt(dto.paidAt);
@@ -456,15 +476,111 @@ export class PaymentItemService {
   ): Promise<PaymentItem> {
     const item = await this.findItemInScope(familyAccountId, id);
 
-    if (item.status === PaymentStatus.PAID) {
+    if (item.status !== PaymentStatus.PENDING) {
       throw new BadRequestException(
-        'Não é possível ajustar o valor de um item já quitado.',
+        item.status === PaymentStatus.PAID
+          ? 'Não é possível ajustar o valor de um item já quitado.'
+          : 'Não é possível ajustar o valor de um item dispensado.',
       );
     }
 
     return this.prisma.paymentItem.update({
       where: { id },
       data: { expectedAmount: dto.expectedAmount },
+    });
+  }
+
+  /**
+   * Dispensa/remove pontualmente um item PENDING apenas no mês corrente (SKIPPED),
+   * preservando as demais parcelas ou ocorrências futuras.
+   */
+  async skip(
+    familyAccountId: string,
+    id: string,
+    skippedById: string,
+    reason?: string,
+  ): Promise<PaymentItem> {
+    const item = await this.findItemInScope(familyAccountId, id);
+
+    if (item.status !== PaymentStatus.PENDING) {
+      throw new BadRequestException(
+        item.status === PaymentStatus.PAID
+          ? 'Não é possível dispensar um item já quitado.'
+          : 'Este item já foi dispensado neste mês.',
+      );
+    }
+
+    return this.prisma.paymentItem.update({
+      where: { id },
+      data: {
+        status: PaymentStatus.SKIPPED,
+        skippedAt: new Date(),
+        skippedById,
+        skippedReason: reason?.trim() ? reason.trim() : null,
+      },
+    });
+  }
+
+  /**
+   * Restaura um item previamente dispensado (SKIPPED) de volta para PENDING.
+   */
+  async restoreSkipped(
+    familyAccountId: string,
+    id: string,
+  ): Promise<PaymentItem> {
+    const item = await this.findItemInScope(familyAccountId, id);
+
+    if (item.status !== PaymentStatus.SKIPPED) {
+      throw new BadRequestException(
+        'Apenas itens dispensados podem ser restaurados.',
+      );
+    }
+
+    return this.prisma.paymentItem.update({
+      where: { id },
+      data: {
+        status: PaymentStatus.PENDING,
+        skippedAt: null,
+        skippedById: null,
+        skippedReason: null,
+      },
+    });
+  }
+
+  /**
+   * Lista os itens dispensados (SKIPPED) cujo vencimento cai no mês/ano informado.
+   */
+  async getSkipped(
+    familyAccountId: string,
+    query: QueryPaymentItemsDto,
+  ): Promise<SkippedPaymentItemWithDetails[]> {
+    const { month, year } = this.resolveReferencePeriod(query);
+    const monthStart = new Date(Date.UTC(year, month - 1, 1));
+    const monthEnd = new Date(Date.UTC(year, month, 0));
+
+    return this.prisma.paymentItem.findMany({
+      where: {
+        status: PaymentStatus.SKIPPED,
+        dueDate: { gte: monthStart, lte: monthEnd },
+        expense: { familyAccountId, deletedAt: null },
+      },
+      include: {
+        expense: {
+          select: {
+            id: true,
+            title: true,
+            categoryId: true,
+            type: true,
+            category: {
+              select: { id: true, name: true, color: true, icon: true },
+            },
+          },
+        },
+        skippedBy: {
+          select: { id: true, name: true, initials: true, avatarColor: true },
+        },
+      },
+      orderBy: { skippedAt: 'desc' },
     });
   }
 

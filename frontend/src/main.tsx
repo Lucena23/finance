@@ -29,3 +29,12 @@ ReactDOM.createRoot(rootElement).render(
 // Registro do Service Worker PWA (TAREFA 48).
 // Executado após a montagem da aplicação para não bloquear o primeiro render.
 void registerServiceWorker();
+
+// Carrega Google Fonts (Montserrat) de forma assíncrona após a montagem para evitar bloqueio de FCP/LCP.
+if (typeof document !== 'undefined') {
+  const fontLink = document.createElement('link');
+  fontLink.rel = 'stylesheet';
+  fontLink.href =
+    'https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap';
+  document.head.appendChild(fontLink);
+}

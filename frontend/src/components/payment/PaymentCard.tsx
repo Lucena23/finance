@@ -7,7 +7,7 @@
  * selos de pagamento parcial, saldo restante, desconto, juros ou reajuste.
  */
 
-import { CalendarClock, Repeat } from 'lucide-react';
+import { CalendarClock, Repeat, Trash2 } from 'lucide-react';
 
 import { MemberBadge } from '@/components/member/MemberBadge';
 import type { PaymentItemWithPayer } from '@/lib/api';
@@ -26,6 +26,8 @@ interface PaymentCardProps {
   onSelect?: (item: PaymentItemWithPayer) => void;
   /** Se true, o card está sendo renderizado no histórico. */
   isHistory?: boolean;
+  /** Callback opcional para dispensar no mês ou excluir lançamento. */
+  onSkipOrDelete?: (item: PaymentItemWithPayer) => void;
 }
 
 /**
@@ -90,6 +92,7 @@ export function PaymentCard({
   accentClass,
   onSelect,
   isHistory,
+  onSkipOrDelete,
 }: PaymentCardProps): JSX.Element {
   const isRecurrent = item.totalInstallments === 0;
   const installmentLabel = isRecurrent
@@ -198,6 +201,23 @@ export function PaymentCard({
               {payer.initials}
             </span>
           </span>
+        ) : null}
+
+        {!isHistory && onSkipOrDelete ? (
+          <button
+            type="button"
+            aria-label={`Remover ou dispensar ${item.expense?.title || 'saída'}`}
+            title="Dispensar neste mês ou excluir"
+            data-testid="payment-card-skip-button"
+            onClick={(event) => {
+              event.stopPropagation();
+              onSkipOrDelete(item);
+            }}
+            onKeyDown={(event) => event.stopPropagation()}
+            className="text-muted-foreground hover:bg-destructive/15 hover:text-destructive rounded p-1 transition-colors"
+          >
+            <Trash2 aria-hidden="true" className="h-3.5 w-3.5" />
+          </button>
         ) : null}
       </div>
     </div>

@@ -95,8 +95,8 @@ describe('PlanService & computePlanStatus (Freemium v1.2)', () => {
       );
     });
 
-    it('usa padrão 15 dias de teste, 3 dias de tolerância e 5 categorias no Free', () => {
-      expect(service.trialDays).toBe(15);
+    it('usa padrão 7 dias de teste, 3 dias de tolerância e 5 categorias no Free', () => {
+      expect(service.trialDays).toBe(7);
       expect(service.graceDays).toBe(3);
       expect(service.freeMaxCategories).toBe(5);
     });

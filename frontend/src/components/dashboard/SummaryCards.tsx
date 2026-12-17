@@ -1,49 +1,45 @@
 /**
- * SummaryCards.tsx — Cards de resumo e Inteligência Financeira do Painel Gerencial (TAREFA 44 + v1.2.8).
+ * SummaryCards.tsx — Visão Geral estilo Pierre + Inteligência Financeira (v1.5.0).
  *
- * Apresenta os blocos principais do mês, consumindo GET /dashboard/summary:
- *  - Total Pago no Mês (totalPaidMonth) + Barra de Progresso do Mês.
- *  - Total a Pagar no Mês (totalPendingMonth) + Alerta de Atrasos.
- *  - Radar de Juros, Multas & Economia ("Evitar Juros e Encargos"):
- *      • Mostra quanto a família perdeu com juros/multas (e em quais contas)
- *        ou parabeniza por R$ 0,00 de juros no mês.
- *      • Mostra quanto economizou com descontos/acordos.
- *  - Divisão Proporcional por Membro (memberBreakdown) com barras proporcionais.
- *
- * RN-09: relatórios exclusivamente de saídas (sem receitas).
- * §8.2: valores trafegam em centavos (Int); formatação na camada de apresentação.
- * §8.1: proibido o uso de `any`. Tipos explícitos em todo o módulo.
+ * Primeira dobra limpa e objetiva:
+ *  - Card Hero de Saldo (Saldo Atual, Previsto Fim do Mês, última auditoria e Ajustar)
+ *  - Cards lado a lado de Entradas do Mês e Saídas do Mês
+ *  - Radar de Juros, Encargos & Economia + Divisão por Membro
  */
 
 import {
   AlertCircle,
   AlertTriangle,
-  ArrowDownCircle,
-  ArrowUpCircle,
+  ArrowDownLeft,
+  ArrowUpRight,
   CheckCircle2,
   Flame,
+  Lock,
+  PencilLine,
   RefreshCw,
   ShieldCheck,
   Sparkles,
+  Wallet,
 } from 'lucide-react';
+import { useState } from 'react';
 
+import { BalanceAdjustModal } from '@/components/balance/BalanceAdjustModal';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { usePlan } from '@/contexts/PlanContext';
+import { useAuth } from '@/hooks/useAuth';
+import { useBalance } from '@/hooks/useBalance';
 import { useDashboardSummary } from '@/hooks/useDashboard';
 import type { DashboardSummary } from '@/lib/api';
 import { cn } from '@/lib/cn';
+import { Role } from '@/lib/constants';
 import { formatCurrency, formatPercentage } from '@/lib/utils';
 
 interface SummaryCardsProps {
-  /** Mês de referência (1–12). */
   month: number;
-  /** Ano de referência (ex: 2026). */
   year: number;
 }
 
-/**
- * Badge colorido com as iniciais do membro (RN-08 / §8.8).
- */
 function MemberAvatar({
   initials,
   avatarColor,
@@ -62,9 +58,6 @@ function MemberAvatar({
   );
 }
 
-/**
- * Bloco de divisão proporcional por membro com barra visual de participação.
- */
 function MemberBreakdown({
   members,
   totalPaidMonth,
@@ -81,7 +74,7 @@ function MemberBreakdown({
   }
 
   return (
-    <ul className="flex flex-col gap-3.5" data-testid="summary-member-breakdown">
+    <ul className="flex flex-col gap-3" data-testid="summary-member-breakdown">
       {members.map((member) => {
         const sharePct =
           totalPaidMonth > 0
@@ -125,16 +118,27 @@ function MemberBreakdown({
   );
 }
 
-/**
- * Conjunto de cards de resumo e inteligência financeira do mês.
- */
 export function SummaryCards({ month, year }: SummaryCardsProps): JSX.Element {
+  const { user } = useAuth();
+  const { hasPremiumAccess, openPremiumModal } = usePlan();
   const { summary, isLoading, error, refetch } = useDashboardSummary({
     month,
     year,
   });
+  const { summary: balanceSummary, adjustBalance } = useBalance(month, year);
 
-  // ── Estado de carregamento ────────────────────────────────────────────
+  const [isAdjustOpen, setIsAdjustOpen] = useState<boolean>(false);
+
+  const isReadOnlyMember = user?.role === Role.MEMBER && !hasPremiumAccess;
+
+  const handleOpenAdjust = (): void => {
+    if (isReadOnlyMember) {
+      openPremiumModal('FAMILY_PLAN_EXPIRED');
+      return;
+    }
+    setIsAdjustOpen(true);
+  };
+
   if (isLoading) {
     return (
       <div
@@ -144,20 +148,13 @@ export function SummaryCards({ month, year }: SummaryCardsProps): JSX.Element {
         data-testid="summary-cards-loading"
       >
         <span className="sr-only">Carregando resumo do mês…</span>
-        {[0, 1, 2, 3].map((index) => (
-          <div
-            key={index}
-            className={cn(
-              'bg-muted h-28 w-full animate-pulse rounded-lg',
-              index >= 2 && 'sm:col-span-2',
-            )}
-          />
-        ))}
+        <div className="bg-muted h-28 w-full animate-pulse rounded-lg sm:col-span-2" />
+        <div className="bg-muted h-28 w-full animate-pulse rounded-lg" />
+        <div className="bg-muted h-28 w-full animate-pulse rounded-lg" />
       </div>
     );
   }
 
-  // ── Estado de erro ────────────────────────────────────────────────────
   if (error || !summary) {
     return (
       <Card
@@ -187,10 +184,25 @@ export function SummaryCards({ month, year }: SummaryCardsProps): JSX.Element {
     );
   }
 
-  const totalMonthBudget = summary.totalPaidMonth + summary.totalPendingMonth;
+  const currentRealBalance =
+    balanceSummary?.currentRealBalance ?? summary.currentRealBalance ?? 0;
+  const projectedEndOfMonth =
+    balanceSummary?.projectedEndOfMonthBalance ??
+    summary.projectedEndOfMonthBalance ??
+    0;
+
+  const totalReceivedIncome = summary.totalReceivedIncomeMonth ?? 0;
+  const totalPendingIncome = summary.totalPendingIncomeMonth ?? 0;
+  const totalMonthIncome = totalReceivedIncome + totalPendingIncome;
+  const receivedProgressPct =
+    totalMonthIncome > 0
+      ? Math.min(100, (totalReceivedIncome / totalMonthIncome) * 100)
+      : 0;
+
+  const totalMonthExpense = summary.totalPaidMonth + summary.totalPendingMonth;
   const paidProgressPct =
-    totalMonthBudget > 0
-      ? Math.min(100, (summary.totalPaidMonth / totalMonthBudget) * 100)
+    totalMonthExpense > 0
+      ? Math.min(100, (summary.totalPaidMonth / totalMonthExpense) * 100)
       : 0;
 
   const totalInterest = summary.totalInterestMonth ?? 0;
@@ -201,89 +213,199 @@ export function SummaryCards({ month, year }: SummaryCardsProps): JSX.Element {
   const overdueCount = summary.overdueCount ?? 0;
   const totalOverdueMonth = summary.totalOverdueMonth ?? 0;
 
-  // ── Cards de resumo ───────────────────────────────────────────────────
   return (
     <div
       className="grid grid-cols-1 gap-3 sm:grid-cols-2"
       data-testid="summary-cards"
     >
-      {/* Total Pago no Mês */}
+      {/* Hero de Saldo (Estilo Pierre) */}
       <Card
-        className="border-emerald-500/25 bg-gradient-to-br from-emerald-500/10 via-card to-card"
+        className="border-primary/30 from-primary/10 via-card to-card bg-gradient-to-br sm:col-span-2"
+        data-testid="summary-card-balance"
+      >
+        <CardContent className="flex flex-col gap-3 p-4">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex flex-col gap-0.5">
+                <span className="text-muted-foreground flex items-center gap-1.5 text-xs font-medium">
+                  <Wallet
+                    aria-hidden="true"
+                    className="text-primary h-3.5 w-3.5"
+                  />
+                  Saldo Atual
+                </span>
+                <p
+                  data-testid="summary-current-balance"
+                  className={cn(
+                    'text-2xl font-bold tracking-tight tabular-nums sm:text-3xl',
+                    currentRealBalance >= 0
+                      ? 'text-emerald-400'
+                      : 'text-rose-400',
+                  )}
+                >
+                  {formatCurrency(currentRealBalance)}
+                </p>
+              </div>
+
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={handleOpenAdjust}
+                data-testid="summary-adjust-balance-button-mobile"
+                className="h-8 shrink-0 gap-1 px-2.5 text-xs sm:hidden"
+              >
+                {isReadOnlyMember ? (
+                  <Lock aria-hidden="true" className="h-3 w-3 text-amber-400" />
+                ) : (
+                  <PencilLine aria-hidden="true" className="h-3.5 w-3.5" />
+                )}
+                Ajustar
+              </Button>
+            </div>
+
+            <div className="border-border/50 flex items-center justify-between gap-2 border-t pt-2.5 sm:border-t-0 sm:pt-0 sm:justify-end">
+              <div className="flex w-full items-center justify-between sm:w-auto sm:flex-col sm:items-end">
+                <span className="text-muted-foreground text-xs sm:text-[11px]">
+                  Previsto Fim do Mês
+                </span>
+                <span
+                  data-testid="summary-projected-balance"
+                  className={cn(
+                    'text-sm font-bold tabular-nums',
+                    projectedEndOfMonth >= 0
+                      ? 'text-foreground'
+                      : 'text-rose-400',
+                  )}
+                >
+                  {formatCurrency(projectedEndOfMonth)}
+                </span>
+              </div>
+
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={handleOpenAdjust}
+                data-testid="summary-adjust-balance-button"
+                className="hidden h-8 shrink-0 gap-1 px-2.5 text-xs sm:inline-flex"
+              >
+                {isReadOnlyMember ? (
+                  <Lock aria-hidden="true" className="h-3 w-3 text-amber-400" />
+                ) : (
+                  <PencilLine aria-hidden="true" className="h-3.5 w-3.5" />
+                )}
+                Ajustar
+              </Button>
+            </div>
+          </div>
+
+          {balanceSummary?.lastAdjustment ? (
+            <p className="text-muted-foreground border-border/60 border-t pt-2 text-[11px]">
+              Último ajuste manual por{' '}
+              <strong className="text-foreground font-medium">
+                {balanceSummary.lastAdjustment.adjustedBy.name}
+              </strong>
+              {balanceSummary.lastAdjustment.notes
+                ? ` — ${balanceSummary.lastAdjustment.notes}`
+                : ''}
+            </p>
+          ) : null}
+        </CardContent>
+      </Card>
+
+      {/* Card Entradas do Mês */}
+      <Card
+        className="border-emerald-500/25 from-emerald-500/10 via-card to-card bg-gradient-to-br"
+        data-testid="summary-card-income"
+      >
+        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1.5">
+          <CardTitle className="text-muted-foreground text-xs font-medium sm:text-sm">
+            Entradas do Mês
+          </CardTitle>
+          <ArrowDownLeft
+            aria-hidden="true"
+            className="h-4 w-4 text-emerald-400"
+          />
+        </CardHeader>
+        <CardContent className="flex flex-col gap-2">
+          <p
+            className="text-xl font-bold text-emerald-400 tabular-nums sm:text-2xl"
+            data-testid="summary-total-income"
+          >
+            {formatCurrency(totalMonthIncome)}
+          </p>
+          <div className="bg-muted/60 h-1.5 w-full overflow-hidden rounded-full">
+            <div
+              className="h-full rounded-full bg-emerald-500 transition-all duration-300"
+              style={{ width: `${receivedProgressPct}%` }}
+            />
+          </div>
+          <div className="flex items-center justify-between gap-2 text-[11px] tabular-nums">
+            <span className="text-emerald-300">
+              Recebido: <strong>{formatCurrency(totalReceivedIncome)}</strong>
+            </span>
+            <span className="text-muted-foreground">
+              A receber: <strong>{formatCurrency(totalPendingIncome)}</strong>
+            </span>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Card Saídas do Mês */}
+      <Card
+        className="border-orange-500/25 from-orange-500/10 via-card to-card bg-gradient-to-br"
         data-testid="summary-card-paid"
       >
-        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-          <CardTitle className="text-muted-foreground text-sm font-medium">
-            Total Pago no Mês
+        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1.5">
+          <CardTitle className="text-muted-foreground text-xs font-medium sm:text-sm">
+            Saídas do Mês
           </CardTitle>
-          <ArrowUpCircle
+          <ArrowUpRight
             aria-hidden="true"
-            className="h-5 w-5 text-emerald-500"
+            className="h-4 w-4 text-orange-400"
           />
         </CardHeader>
         <CardContent className="flex flex-col gap-2">
           <p
-            className="text-2xl font-bold tabular-nums text-emerald-400"
-            data-testid="summary-total-paid"
+            className="text-xl font-bold text-orange-400 tabular-nums sm:text-2xl"
+            data-testid="summary-total-expense"
           >
-            {formatCurrency(summary.totalPaidMonth)}
+            {formatCurrency(totalMonthExpense)}
           </p>
-          <div className="flex flex-col gap-1">
-            <div className="flex items-center justify-between text-[11px]">
-              <span className="text-muted-foreground">Quitação do mês</span>
-              <span className="font-semibold tabular-nums text-emerald-400">
-                {formatPercentage(paidProgressPct)}
-              </span>
-            </div>
-            <div className="bg-muted/60 h-1.5 w-full overflow-hidden rounded-full">
-              <div
-                className="h-full rounded-full bg-emerald-500 transition-all duration-300"
-                style={{ width: `${paidProgressPct}%` }}
-              />
-            </div>
+          <div className="bg-muted/60 h-1.5 w-full overflow-hidden rounded-full">
+            <div
+              className="bg-primary h-full rounded-full transition-all duration-300"
+              style={{ width: `${paidProgressPct}%` }}
+            />
           </div>
-        </CardContent>
-      </Card>
-
-      {/* Total a Pagar no Mês */}
-      <Card
-        className="border-orange-500/25 bg-gradient-to-br from-orange-500/10 via-card to-card"
-        data-testid="summary-card-pending"
-      >
-        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-          <CardTitle className="text-muted-foreground text-sm font-medium">
-            Total a Pagar no Mês
-          </CardTitle>
-          <ArrowDownCircle
-            aria-hidden="true"
-            className="h-5 w-5 text-orange-500"
-          />
-        </CardHeader>
-        <CardContent className="flex flex-col gap-2">
-          <p
-            className="text-2xl font-bold tabular-nums text-orange-400"
-            data-testid="summary-total-pending"
+          <div
+            className="flex items-center justify-between gap-2 text-[11px] tabular-nums"
+            data-testid="summary-card-pending"
           >
-            {formatCurrency(summary.totalPendingMonth)}
-          </p>
-          <div className="flex items-center justify-between text-[11px]">
-            <span className="text-muted-foreground">
-              Total previsto no mês:
+            <span className="text-foreground">
+              Pago:{' '}
+              <strong data-testid="summary-total-paid">
+                {formatCurrency(summary.totalPaidMonth)}
+              </strong>
             </span>
-            <span className="font-semibold tabular-nums">
-              {formatCurrency(totalMonthBudget)}
+            <span className="text-orange-300">
+              A pagar:{' '}
+              <strong data-testid="summary-total-pending">
+                {formatCurrency(summary.totalPendingMonth)}
+              </strong>
             </span>
           </div>
         </CardContent>
       </Card>
 
-      {/* Radar de Juros, Multas & Economia ("Evitar Juros e Encargos") */}
+      {/* Radar de Juros, Multas & Economia */}
       <Card
         className={cn(
           'sm:col-span-2',
           totalInterest > 0
-            ? 'border-rose-500/35 bg-gradient-to-r from-rose-500/10 via-card to-card'
-            : 'border-primary/30 bg-gradient-to-r from-primary/10 via-card to-card',
+            ? 'border-rose-500/35 from-rose-500/10 via-card to-card bg-gradient-to-r'
+            : 'border-primary/30 from-primary/10 via-card to-card bg-gradient-to-r',
         )}
         data-testid="summary-card-interest-radar"
       >
@@ -301,7 +423,7 @@ export function SummaryCards({ month, year }: SummaryCardsProps): JSX.Element {
               Radar de Juros, Encargos & Economia
             </CardTitle>
           </div>
-          <span className="rounded-full border border-primary/30 bg-primary/10 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-primary">
+          <span className="border-primary/30 bg-primary/10 text-primary rounded-full border px-2.5 py-0.5 text-[10px] font-semibold tracking-wide uppercase">
             Meta: Zero Juros
           </span>
         </CardHeader>
@@ -319,7 +441,7 @@ export function SummaryCards({ month, year }: SummaryCardsProps): JSX.Element {
               <div className="flex items-start justify-between gap-2">
                 <div className="flex flex-col gap-0.5">
                   <span className="text-muted-foreground text-xs font-medium">
-                    Dinheiro perdido com Juros / Multas
+                    Juros e Multas no mês
                   </span>
                   <span
                     className={cn(
@@ -350,7 +472,9 @@ export function SummaryCards({ month, year }: SummaryCardsProps): JSX.Element {
                 <div className="flex flex-col gap-1 border-t border-rose-500/20 pt-2">
                   <span className="text-[11px] font-medium text-rose-300">
                     Registrado em {interestCount}{' '}
-                    {interestCount === 1 ? 'conta quitada:' : 'contas quitadas:'}
+                    {interestCount === 1
+                      ? 'conta quitada:'
+                      : 'contas quitadas:'}
                   </span>
                   <ul className="flex flex-col gap-0.5">
                     {interestItems.map((it, idx) => (
@@ -358,10 +482,10 @@ export function SummaryCards({ month, year }: SummaryCardsProps): JSX.Element {
                         key={`${it.title}-${idx}`}
                         className="flex items-center justify-between text-[11px]"
                       >
-                        <span className="truncate text-muted-foreground">
+                        <span className="text-muted-foreground truncate">
                           • {it.title}
                         </span>
-                        <span className="shrink-0 font-semibold tabular-nums text-rose-300">
+                        <span className="shrink-0 font-semibold text-rose-300 tabular-nums">
                           +{formatCurrency(it.interestAmount)}
                         </span>
                       </li>
@@ -370,14 +494,13 @@ export function SummaryCards({ month, year }: SummaryCardsProps): JSX.Element {
                 </div>
               ) : (
                 <p className="text-muted-foreground text-[11px] leading-snug">
-                  Excelente! Sua família não perdeu dinheiro com juros ou multas
-                  neste mês.
+                  Sem juros ou multas registrados neste mês.
                 </p>
               )}
             </div>
 
-            {/* Bloco 2: Descontos / Economia + Alerta de risco de atraso */}
-            <div className="flex flex-col justify-between gap-2 rounded-lg border border-border/70 bg-muted/25 p-3">
+            {/* Bloco 2: Descontos / Economia + Atrasos */}
+            <div className="border-border/70 bg-muted/25 flex flex-col justify-between gap-2 rounded-lg border p-3">
               <div className="flex items-start justify-between gap-2">
                 <div className="flex flex-col gap-0.5">
                   <span className="text-muted-foreground text-xs font-medium">
@@ -417,8 +540,8 @@ export function SummaryCards({ month, year }: SummaryCardsProps): JSX.Element {
                 </p>
               ) : (
                 <p className="text-muted-foreground text-[11px] leading-snug">
-                  Ao pagar contas com desconto ou acordo, registre a diferença
-                  para acompanhar sua economia aqui.
+                  Registre pagamentos com desconto ou acordo para acompanhar sua
+                  economia.
                 </p>
               )}
 
@@ -427,10 +550,10 @@ export function SummaryCards({ month, year }: SummaryCardsProps): JSX.Element {
                   <span className="font-medium text-amber-300">
                     ⚠️ {overdueCount}{' '}
                     {overdueCount === 1
-                      ? 'conta vencida em risco de juros'
-                      : 'contas vencidas em risco de juros'}
+                      ? 'conta vencida em risco'
+                      : 'contas vencidas em risco'}
                   </span>
-                  <span className="shrink-0 font-bold tabular-nums text-amber-200">
+                  <span className="shrink-0 font-bold text-amber-200 tabular-nums">
                     {formatCurrency(totalOverdueMonth)}
                   </span>
                 </div>
@@ -444,7 +567,7 @@ export function SummaryCards({ month, year }: SummaryCardsProps): JSX.Element {
       <Card className="sm:col-span-2" data-testid="summary-card-members">
         <CardHeader className="pb-2">
           <CardTitle className="text-muted-foreground text-sm font-medium">
-            Divisão Proporcional por Membro
+            Divisão de Saídas Quitadas por Membro
           </CardTitle>
         </CardHeader>
         <CardContent>
@@ -454,6 +577,16 @@ export function SummaryCards({ month, year }: SummaryCardsProps): JSX.Element {
           />
         </CardContent>
       </Card>
+
+      <BalanceAdjustModal
+        open={isAdjustOpen}
+        onOpenChange={setIsAdjustOpen}
+        currentRealBalance={currentRealBalance}
+        month={month}
+        year={year}
+        lastAdjustment={balanceSummary?.lastAdjustment}
+        onAdjust={adjustBalance}
+      />
     </div>
   );
 }

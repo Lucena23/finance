@@ -36,7 +36,7 @@ export class ReportsController {
 
     res.set({
       'Content-Type': 'application/pdf',
-      'Content-Disposition': `attachment; filename=Relatorio_Aksurim_${type}.pdf`,
+      'Content-Disposition': `attachment; filename=Relatorio_PROSPERAKS_${type}.pdf`,
     });
 
     pdfDoc.pipe(res);
@@ -71,8 +71,8 @@ export class ReportsController {
 
     const filename =
       startDate && endDate
-        ? `Dados_Aksurim_${startDate}_a_${endDate}.csv`
-        : 'Dados_Aksurim_Controle.csv';
+        ? `Dados_PROSPERAKS_${startDate}_a_${endDate}.csv`
+        : 'Dados_PROSPERAKS.csv';
 
     res.set({
       'Content-Type': 'text/csv; charset=utf-8',
