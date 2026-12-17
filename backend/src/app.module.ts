@@ -4,6 +4,7 @@ import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { ScheduleModule } from '@nestjs/schedule';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { MailerModule } from '@nestjs-modules/mailer';
 
 import { AdminModule } from './admin/admin.module';
@@ -60,6 +61,8 @@ import { PlanGuard } from './plan/plan.guard';
     }),
     // Agendador de tarefas — habilita o Cron Job de Web Push (TAREFA 33).
     ScheduleModule.forRoot(),
+    // Rate Limiting global anti-força bruta e flood (120 req/min por IP; auth mais restrito).
+    ThrottlerModule.forRoot([{ ttl: 60_000, limit: 120 }]),
     PlanModule,
     ReportsModule,
     PrismaModule,
@@ -81,6 +84,11 @@ import { PlanGuard } from './plan/plan.guard';
   controllers: [AppController],
   providers: [
     AppService,
+    // Guard global de Rate Limiting (anti-força bruta / abuso).
+    {
+      provide: APP_GUARD,
+      useClass: ThrottlerGuard,
+    },
     // Guard global de autenticação (TAREFA 11) — exceto rotas @Public().
     {
       provide: APP_GUARD,

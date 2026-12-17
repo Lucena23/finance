@@ -779,7 +779,14 @@ export class PlanPaymentService implements OnModuleInit {
       '';
 
     const secret = (this.config.get<string>('MP_WEBHOOK_SECRET') ?? '').trim();
-    if (secret && params.xSignature) {
+    if (secret) {
+      if (!params.xSignature) {
+        this.logger.warn(
+          `Webhook Mercado Pago rejeitado: assinatura x-signature ausente (dataId=${dataId}).`,
+        );
+        throw new UnauthorizedException('Assinatura de webhook ausente.');
+      }
+
       const isValid = this.validateWebhookSignature({
         xSignature: params.xSignature,
         xRequestId: params.xRequestId,

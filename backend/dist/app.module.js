@@ -12,6 +12,7 @@ const common_1 = require("@nestjs/common");
 const config_1 = require("@nestjs/config");
 const core_1 = require("@nestjs/core");
 const schedule_1 = require("@nestjs/schedule");
+const throttler_1 = require("@nestjs/throttler");
 const mailer_1 = require("@nestjs-modules/mailer");
 const admin_module_1 = require("./admin/admin.module");
 const app_controller_1 = require("./app.controller");
@@ -67,6 +68,7 @@ exports.AppModule = AppModule = __decorate([
                 inject: [config_1.ConfigService],
             }),
             schedule_1.ScheduleModule.forRoot(),
+            throttler_1.ThrottlerModule.forRoot([{ ttl: 60_000, limit: 120 }]),
             plan_module_1.PlanModule,
             reports_module_1.ReportsModule,
             prisma_module_1.PrismaModule,
@@ -86,6 +88,10 @@ exports.AppModule = AppModule = __decorate([
         controllers: [app_controller_1.AppController],
         providers: [
             app_service_1.AppService,
+            {
+                provide: core_1.APP_GUARD,
+                useClass: throttler_1.ThrottlerGuard,
+            },
             {
                 provide: core_1.APP_GUARD,
                 useClass: jwt_auth_guard_1.JwtAuthGuard,

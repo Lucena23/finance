@@ -481,7 +481,11 @@ let PlanPaymentService = PlanPaymentService_1 = class PlanPaymentService {
             (typeof params.body.topic === 'string' ? params.body.topic : undefined) ??
             '';
         const secret = (this.config.get('MP_WEBHOOK_SECRET') ?? '').trim();
-        if (secret && params.xSignature) {
+        if (secret) {
+            if (!params.xSignature) {
+                this.logger.warn(`Webhook Mercado Pago rejeitado: assinatura x-signature ausente (dataId=${dataId}).`);
+                throw new common_1.UnauthorizedException('Assinatura de webhook ausente.');
+            }
             const isValid = this.validateWebhookSignature({
                 xSignature: params.xSignature,
                 xRequestId: params.xRequestId,

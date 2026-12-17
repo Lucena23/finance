@@ -168,6 +168,17 @@ describe('PlanPaymentService (Mercado Pago v1.3)', () => {
         }),
       ).rejects.toThrow(UnauthorizedException);
     });
+
+    it('lança UnauthorizedException no handleWebhook quando x-signature está ausente e secret está configurado', async () => {
+      await expect(
+        service.handleWebhook({
+          xSignature: undefined,
+          xRequestId: 'req-missing-sig',
+          query: { 'data.id': '555', type: 'payment' },
+          body: { type: 'payment', data: { id: '555' } },
+        }),
+      ).rejects.toThrow(UnauthorizedException);
+    });
   });
 
   describe('Idempotência do Webhook de Pagamento', () => {
