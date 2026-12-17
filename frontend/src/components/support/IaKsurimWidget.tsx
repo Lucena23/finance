@@ -480,7 +480,7 @@ export function IaKsurimWidget({
                 // Ignora indisponibilidade de sessionStorage
               }
             }}
-            className="ml-1 text-slate-400 hover:text-white"
+            className="ml-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-slate-400 hover:bg-slate-800 hover:text-white"
             aria-label="Fechar dica"
           >
             <X className="h-3 w-3" />
@@ -496,8 +496,10 @@ export function IaKsurimWidget({
             <div className="flex items-center gap-3">
               <div className="relative">
                 <img
-                  src="/images/ia-ksurim-avatar.jpg"
+                  src="/images/ia-ksurim-avatar.webp"
                   alt="Prosper IA"
+                  width={36}
+                  height={36}
                   className="h-9 w-9 rounded-full border-2 border-[#06777F] object-cover shadow-md"
                 />
                 <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-slate-950 bg-emerald-500" />
@@ -821,8 +823,10 @@ export function IaKsurimWidget({
         ) : (
           <div className="relative flex h-full w-full items-center justify-center overflow-hidden rounded-full">
             <img
-              src="/images/ia-ksurim-avatar.jpg"
+              src="/images/ia-ksurim-avatar.webp"
               alt="Prosper IA"
+              width={56}
+              height={56}
               className="h-full w-full object-cover rounded-full aspect-square pointer-events-none"
             />
             {/* Brilho neon de IA */}

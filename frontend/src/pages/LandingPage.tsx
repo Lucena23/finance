@@ -181,6 +181,8 @@ function PillarMediaFrame({ media, fallback }: PillarPreviewProps): JSX.Element 
         <img
           src={media.imageSrc}
           alt={media.alt}
+          width={1280}
+          height={720}
           loading="lazy"
           decoding="async"
           className="aspect-video w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"

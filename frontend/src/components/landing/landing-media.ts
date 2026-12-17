@@ -18,31 +18,31 @@ export const LANDING_MEDIA: Record<
   LandingMediaSlot
 > = {
   hero: {
-    imageSrc: '/images/landing/hero-showcase.jpg',
+    imageSrc: '/images/landing/hero-showcase.webp',
     videoSrc: null,
     posterSrc: null,
     alt: 'Painel Visão Geral e Horizonte de Saldos do PROSPERAKS',
   },
   horizon: {
-    imageSrc: '/images/landing/pillar-horizon.jpg',
+    imageSrc: '/images/landing/pillar-horizon.webp',
     videoSrc: null,
     posterSrc: null,
     alt: 'Horizonte de Saldos Diários para 3 e 6 meses',
   },
   payments: {
-    imageSrc: '/images/landing/pillar-payments.jpg',
+    imageSrc: '/images/landing/pillar-payments.webp',
     videoSrc: null,
     posterSrc: null,
     alt: 'Central de Pagamentos e Entradas em 1 toque',
   },
   shared: {
-    imageSrc: '/images/landing/pillar-shared.jpg',
+    imageSrc: '/images/landing/pillar-shared.webp',
     videoSrc: null,
     posterSrc: null,
     alt: 'Gestão financeira compartilhada com participantes',
   },
   reports: {
-    imageSrc: '/images/landing/pillar-reports.jpg',
+    imageSrc: '/images/landing/pillar-reports.webp',
     videoSrc: null,
     posterSrc: null,
     alt: 'Relatórios Consultivos em PDF e atendimento Prosper IA',

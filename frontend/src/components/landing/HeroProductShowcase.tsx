@@ -56,6 +56,8 @@ export function HeroProductShowcase(): JSX.Element {
           <img
             src={heroMedia.imageSrc}
             alt={heroMedia.alt}
+            width={1280}
+            height={720}
             loading="eager"
             decoding="async"
             className="aspect-video w-full object-cover animate-prosperaks-hero-drift"

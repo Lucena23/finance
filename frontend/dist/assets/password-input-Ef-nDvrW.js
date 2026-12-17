@@ -1,0 +1,6 @@
+import{c as d,r as a,j as s,I as c,i as l}from"./index-DLHpPMxp.js";import{E as u}from"./eye-yx4PqsBR.js";/**
+ * @license lucide-react v0.469.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */const p=d("EyeOff",[["path",{d:"M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49",key:"ct8e1f"}],["path",{d:"M14.084 14.158a3 3 0 0 1-4.242-4.242",key:"151rxh"}],["path",{d:"M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143",key:"13bj9a"}],["path",{d:"m2 2 20 20",key:"1ooewy"}]]),h=a.forwardRef(({className:t,...r},o)=>{const[e,i]=a.useState(!1),n=()=>i(!e);return s.jsxs("div",{className:"relative",children:[s.jsx(c,{ref:o,type:e?"text":"password",className:l("pr-10",t),...r}),s.jsx("button",{type:"button",onClick:n,"aria-label":e?"Ocultar senha":"Mostrar senha",className:"absolute right-0 top-0 h-full px-3 py-2 text-muted-foreground hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md",children:e?s.jsx(p,{className:"h-4 w-4","aria-hidden":"true"}):s.jsx(u,{className:"h-4 w-4","aria-hidden":"true"})})]})});h.displayName="PasswordInput";export{h as P};
