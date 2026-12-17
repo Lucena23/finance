@@ -55,19 +55,21 @@
   - O **Google Flow (Veo)** (`docs/PROMPTS_VIDEOS_PROSPERAKS_FLOW.md`) fica reservado apenas para criativos lifestyle `9:16` opcionais (Reels/Shorts/WhatsApp).
 - 🟩 **Open Graph, Twitter Card e Otimização LCP (`frontend/index.html` & `index.css`):**
   - Adicionadas metatags `og:*` e `twitter:*` com `hero-showcase.jpg` (revisar URL final do domínio na etapa do Cloudflare) e removido `@import` duplicado de fonte em `index.css`.
+- 🟩 **Preparação Técnica Modelo 2 no Código (`prosperaks.com.br` Cloudflare Pages + `api.prosperaks.com.br` SuperDomínios):**
+  - Criados `frontend/public/_headers` (6 Security Headers + CSP compatível com Mercado Pago + cache granular) e `frontend/public/_redirects` (SPA fallback 200), blindado `constants.ts` para `VITE_API_BASE_URL` / `VITE_API_URL`, atualizados fallbacks e CORS (`OPTIONS`) no backend (`main.ts`, `auth.service.ts`, `plan-payment.service.ts`, `.env.example`) e gerado o runbook `docs/DEPLOY_MODELO2_PROSPERAKS.md`.
 - ⬜ **Auditoria de Produção (4 Testes Obrigatórios Pré/Pós-Deploy):**
   - **Google PageSpeed Insights** (`https://pagespeed.web.dev/`): Desempenho, Acessibilidade, Práticas Recomendadas e SEO (Mobile e Desktop) — rodar Lighthouse local antes do deploy e PageSpeed Insights após publicar.
-  - **Security Headers (by Snyk)** (`https://securityheaders.com/`): Auditoria de `CSP`, `HSTS`, `X-Frame-Options`, `Permissions-Policy`, `Referrer-Policy` e `X-Content-Type-Options` via Cloudflare/servidor + Helmet buscando nota `A` / `A+`.
-  - **Qualys SSL Labs** (`https://www.ssllabs.com/ssltest/`): Auditoria de certificado HTTPS e protocolo TLS 1.2/1.3 no domínio final.
+  - **Security Headers (by Snyk)** (`https://securityheaders.com/`): Auditoria de `CSP`, `HSTS`, `X-Frame-Options`, `Permissions-Policy`, `Referrer-Policy` e `X-Content-Type-Options` via Cloudflare `_headers` buscando nota `A` / `A+`.
+  - **Qualys SSL Labs** (`https://www.ssllabs.com/ssltest/`): Auditoria de certificado HTTPS e protocolo TLS 1.2/1.3 em `prosperaks.com.br` e `api.prosperaks.com.br`.
   - **LinkedIn Post Inspector** (`https://www.linkedin.com/post-inspector/`): Validação de Open Graph / card de preview ao compartilhar o link após publicação do domínio final.
-- ⬜ **Fechamento, Alinhamento de Domínio (Cloudflare + Redirect) e Deploy em Produção:**
-  - Seguir ordem fechada: **1) Alinhamento Cloudflare/Domínio & Cabeçalhos de Segurança → 2) Pré-Auditoria (Testes/Lint/Lighthouse) → 3) Deploy & 4 Testes Online (+ Validação iPhone)**.
-  - Rodar 100% das suítes de testes + lint + builds finais (`backend` e `frontend`).
-  - Alinhar estratégia de domínio (`prosperaks.com.br` + Cloudflare + redirecionamento do subdomínio atual para não quebrar clientes ativos).
-  - **Remover `BRANCH_CHECKLIST_v1.5.0.md`** antes do merge.
-  - Merge autorizado na `master`, `npx prisma migrate deploy` no banco online e deploy.
+- ⬜ **Fechamento, Execução no Painel (Cloudflare + SuperDomínios) e Deploy em Produção:**
+  - Ordem fechada: **1) Pré-Auditoria Final (Testes/Lint/Builds + Lighthouse) → 2) Merge Autorizado na `master` & Remoção deste checklist → 3) Execução do Runbook `docs/DEPLOY_MODELO2_PROSPERAKS.md` + 4 Testes Online (+ Validação iPhone)**.
 
 ---
 
-## 5. Backlog Futuro (Pós-v1.5.0)
-- ⬜ Distribuição física e campanhas de divulgação com peças de marketing (`docs/brand-kit/marketing/`, placa A5/A4 e QR Code oficial).
+## 5. Backlog Oficial v1.6.0 (Pós-Lançamento v1.5.0)
+- ⬜ **Radar de Atividade Real no Painel Aksurim:** Registrar `lastActiveAt` em `User`, exibir taxa real de retenção/ativos (7d / 30d) e filtrar clientes inativos com atalho de contato.
+- ⬜ **Reengajamento Automático de Inativos (20–30 dias):** Rotina diária enviando mensagem motivadora via **E-mail PROSPERAKS + Web Push** (custo zero, controle anti-spam e respeito a opt-out/LGPD).
+- ⬜ **Onboarding de Notificações Push no 1º Acesso / Boas-Vindas:** Integrar ativação guiada de Push em 1 toque ao fluxo inicial (Android no botão de instalação/boas-vindas; iPhone na 1ª abertura standalone) para evitar usuários sem alertas por desconhecimento.
+- ⬜ **Integração de Anúncios da Shopee (Contas Gratuitas):** Definir escopo, formato e regras de exibição para monetização do plano Gratuito no momento da v1.6.0 (mantendo Premium 100% livre de anúncios).
+- ⬜ **Distribuição Física e Campanhas de Divulgação:** Uso do kit de marketing (`docs/brand-kit/marketing/`, placa A5/A4 e QR Code oficial para `https://prosperaks.com.br`).

@@ -22,7 +22,7 @@ async function bootstrap() {
         : '*';
     app.enableCors({
         origin: corsOrigins,
-        methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
+        methods: 'GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS',
         credentials: true,
     });
     app.useGlobalPipes(new common_1.ValidationPipe({

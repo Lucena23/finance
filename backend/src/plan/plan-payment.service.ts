@@ -1713,7 +1713,7 @@ export class PlanPaymentService implements OnModuleInit {
     const configured = (this.config.get<string>('FRONTEND_URL') ?? '').trim();
     if (configured) return configured.replace(/\/$/, '');
     return this.config.get<string>('NODE_ENV') === 'production'
-      ? 'https://controle.aksurim.com'
+      ? 'https://prosperaks.com.br'
       : 'http://localhost:5173';
   }
 
@@ -1721,7 +1721,7 @@ export class PlanPaymentService implements OnModuleInit {
     const configured = (this.config.get<string>('BACKEND_URL') ?? '').trim();
     if (configured) return configured.replace(/\/$/, '');
     return this.config.get<string>('NODE_ENV') === 'production'
-      ? 'https://controle.aksurim.com'
+      ? 'https://api.prosperaks.com.br'
       : 'http://localhost:3000';
   }
 
@@ -1732,6 +1732,7 @@ export class PlanPaymentService implements OnModuleInit {
     cycle: BillingCycle,
     amountCents: number,
   ): Promise<void> {
+    const frontendUrl = this.resolveFrontendUrl();
     const formattedValue = `R$ ${(amountCents / 100).toFixed(2).replace('.', ',')}`;
     const cycleName =
       cycle === BillingCycle.MONTHLY
@@ -1750,9 +1751,9 @@ export class PlanPaymentService implements OnModuleInit {
           <p>Todos os recursos exclusivos já estão liberados para você e para os membros do seu grupo.</p>
           <hr />
           <p style="font-size:12px;color:#64748b;">
-            Consulte a qualquer momento nossos <a href="https://controle.aksurim.com/termos">Termos de Uso</a>,
-            <a href="https://controle.aksurim.com/privacidade">Política de Privacidade</a> e
-            <a href="https://controle.aksurim.com/reembolso">Política de Cancelamento e Reembolso</a>.
+            Consulte a qualquer momento nossos <a href="${frontendUrl}/termos">Termos de Uso</a>,
+            <a href="${frontendUrl}/privacidade">Política de Privacidade</a> e
+            <a href="${frontendUrl}/reembolso">Política de Cancelamento e Reembolso</a>.
             Dúvidas: suporte@aksurim.com
           </p>
         `,

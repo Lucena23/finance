@@ -150,18 +150,18 @@ let AuthService = class AuthService {
     }
     getFrontendUrl() {
         if (process.env.FRONTEND_URL) {
-            return process.env.FRONTEND_URL;
+            return process.env.FRONTEND_URL.trim().replace(/\/$/, '');
         }
         return process.env.NODE_ENV === 'production'
-            ? 'https://controle.aksurim.com'
+            ? 'https://prosperaks.com.br'
             : 'http://localhost:5173';
     }
     getBackendUrl() {
         if (process.env.BACKEND_URL) {
-            return process.env.BACKEND_URL;
+            return process.env.BACKEND_URL.trim().replace(/\/$/, '');
         }
         return process.env.NODE_ENV === 'production'
-            ? 'https://controle.aksurim.com'
+            ? 'https://api.prosperaks.com.br'
             : 'http://localhost:3000';
     }
     async resendVerificationEmail(userId) {
@@ -267,7 +267,7 @@ let AuthService = class AuthService {
             where: { id: user.id },
             data: { resetToken, resetTokenExpires },
         });
-        const frontendUrl = process.env.FRONTEND_URL || 'https://controle.aksurim.com';
+        const frontendUrl = this.getFrontendUrl();
         const resetUrl = `${frontendUrl}/reset-password?token=${resetToken}`;
         await this.mailerService.sendMail({
             to: user.email,

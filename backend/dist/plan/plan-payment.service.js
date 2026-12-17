@@ -1058,7 +1058,7 @@ let PlanPaymentService = PlanPaymentService_1 = class PlanPaymentService {
         if (configured)
             return configured.replace(/\/$/, '');
         return this.config.get('NODE_ENV') === 'production'
-            ? 'https://controle.aksurim.com'
+            ? 'https://prosperaks.com.br'
             : 'http://localhost:5173';
     }
     resolveBackendUrl() {
@@ -1066,10 +1066,11 @@ let PlanPaymentService = PlanPaymentService_1 = class PlanPaymentService {
         if (configured)
             return configured.replace(/\/$/, '');
         return this.config.get('NODE_ENV') === 'production'
-            ? 'https://controle.aksurim.com'
+            ? 'https://api.prosperaks.com.br'
             : 'http://localhost:3000';
     }
     async sendActivationEmail(to, userName, familyName, cycle, amountCents) {
+        const frontendUrl = this.resolveFrontendUrl();
         const formattedValue = `R$ ${(amountCents / 100).toFixed(2).replace('.', ',')}`;
         const cycleName = cycle === client_1.BillingCycle.MONTHLY
             ? 'Mensal'
@@ -1086,9 +1087,9 @@ let PlanPaymentService = PlanPaymentService_1 = class PlanPaymentService {
           <p>Todos os recursos exclusivos já estão liberados para você e para os membros do seu grupo.</p>
           <hr />
           <p style="font-size:12px;color:#64748b;">
-            Consulte a qualquer momento nossos <a href="https://controle.aksurim.com/termos">Termos de Uso</a>,
-            <a href="https://controle.aksurim.com/privacidade">Política de Privacidade</a> e
-            <a href="https://controle.aksurim.com/reembolso">Política de Cancelamento e Reembolso</a>.
+            Consulte a qualquer momento nossos <a href="${frontendUrl}/termos">Termos de Uso</a>,
+            <a href="${frontendUrl}/privacidade">Política de Privacidade</a> e
+            <a href="${frontendUrl}/reembolso">Política de Cancelamento e Reembolso</a>.
             Dúvidas: suporte@aksurim.com
           </p>
         `,
