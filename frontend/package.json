@@ -1,6 +1,6 @@
 {
   "name": "aksurim-controle-frontend",
-  "version": "1.5.2",
+  "version": "1.5.3",
   "description": "PWA React/Vite do PROSPERAKS (by Aksurim Software) - Gestao Financeira Individual e Compartilhada",
   "author": "Aksurim Software",
   "private": true,
@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "vite",
     "build:sw": "node scripts/build-service-worker.mjs",
-    "build": "npm run build:sw && tsc && vite build",
+    "build": "npm run build:sw && tsc -p tsconfig.build.json && vite build",
     "preview": "vite preview",
     "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
     "test": "vitest run",
