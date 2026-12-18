@@ -1,6 +1,6 @@
 {
   "name": "aksurim-controle-frontend",
-  "version": "1.5.0",
+  "version": "1.5.1",
   "description": "PWA React/Vite do PROSPERAKS (by Aksurim Software) - Gestao Financeira Individual e Compartilhada",
   "author": "Aksurim Software",
   "private": true,
@@ -32,7 +32,6 @@
     "tailwind-merge": "^2.6.0"
   },
   "devDependencies": {
-    "@rollup/rollup-win32-x64-msvc": "^4.63.5",
     "@testing-library/jest-dom": "^6.6.3",
     "@testing-library/react": "^16.1.0",
     "@types/react": "^18.3.18",
