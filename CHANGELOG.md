@@ -5,6 +5,26 @@ Histórico Oficial do Projeto — PROSPERAKS by Aksurim Software
 ## REGISTROS RECENTES
 
 Data: 2026-12-18
+Versão: 1.5.3
+Tipo: HOTFIX / BUILD / CI
+Origem: Isolamento de Typecheck de Produção no Build Frontend (Cloudflare Pages)
+Descrição: Separação do `tsconfig` de build de produção para impedir que o `tsc` no pipeline de produção tente compilar arquivos exclusivos de testes unitários (`@testing-library/user-event` instalado apenas na raiz de testes):
+  - Criação de `frontend/tsconfig.build.json` estendendo `frontend/tsconfig.json` (mantendo `strict: true` integral no código de produção) com exclusão exclusiva de `src/**/*.test.*`, `src/**/*.spec.*` e `src/test`.
+  - Atualização do script `"build"` em `frontend/package.json` para `npm run build:sw && tsc -p tsconfig.build.json && vite build`.
+  - Atualização SemVer (`1.5.2` -> `1.5.3`) nos manifestos (`package.json`, `package-lock.json`, `backend/package.json`, `frontend/package.json`, `frontend/package-lock.json`), constante `APP_VERSION` e documentação oficial (`CHANGELOG.md`, `README.md`).
+Arquivos alterados:
+  - frontend/tsconfig.build.json
+  - frontend/package.json
+  - frontend/package-lock.json
+  - frontend/src/lib/constants.ts
+  - package.json
+  - package-lock.json
+  - backend/package.json
+  - CHANGELOG.md
+  - README.md
+Responsável: Joannderson Lucena (Aksurim Software)
+
+Data: 2026-12-18
 Versão: 1.5.2
 Tipo: HOTFIX / BUILD / CI
 Origem: Sincronização do Lockfile Raiz (npm workspaces) para Build no Cloudflare Pages
