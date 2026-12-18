@@ -5,6 +5,25 @@ Histórico Oficial do Projeto — PROSPERAKS by Aksurim Software
 ## REGISTROS RECENTES
 
 Data: 2026-12-18
+Versão: 1.5.2
+Tipo: HOTFIX / BUILD / CI
+Origem: Sincronização do Lockfile Raiz (npm workspaces) para Build no Cloudflare Pages
+Descrição: Sincronização cirúrgica do `package-lock.json` na raiz do monorepo (workspaces `backend` e `frontend`) para eliminar falha `EUSAGE` (`Missing: aksurim-controle-backend@1.5.x / aksurim-controle-frontend@1.5.x`) durante `npm clean-install` no Cloudflare Pages:
+  - Atualização dos nomes e links de workspaces (`financas-aksurim*` -> `aksurim-controle*`) e versões (`1.0.0` -> `1.5.2`) no `package-lock.json` da raiz.
+  - Remoção de `@rollup/rollup-win32-x64-msvc` de `packages["frontend"].devDependencies` e marcação explícita `"optional": true` em `node_modules/@rollup/rollup-win32-x64-msvc` no `package-lock.json` raiz, preservando integralmente os binários opcionais Linux (`@rollup/rollup-linux-x64-gnu`).
+  - Atualização SemVer (`1.5.1` -> `1.5.2`) nos manifestos (`package.json`, `backend/package.json`, `frontend/package.json`, `frontend/package-lock.json`), constante `APP_VERSION` e documentação oficial (`CHANGELOG.md`, `README.md`).
+Arquivos alterados:
+  - package-lock.json
+  - package.json
+  - backend/package.json
+  - frontend/package.json
+  - frontend/package-lock.json
+  - frontend/src/lib/constants.ts
+  - CHANGELOG.md
+  - README.md
+Responsável: Joannderson Lucena (Aksurim Software)
+
+Data: 2026-12-18
 Versão: 1.5.1
 Tipo: HOTFIX / BUILD / CI
 Origem: Compatibilidade Cross-Platform (Linux x64) do Build Frontend no Cloudflare Pages
