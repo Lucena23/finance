@@ -7,7 +7,7 @@
  */
 
 /** Versão semântica (SemVer) oficial da aplicação em produção. */
-export const APP_VERSION = '1.5.3';
+export const APP_VERSION = '1.5.4';
 
 /** Prefixo global da API REST (ARCHITECTURE §3.2). */
 const rawApiBaseUrl = (import.meta.env.VITE_API_BASE_URL || '/api/v1').trim();
