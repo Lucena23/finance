@@ -4,6 +4,24 @@ Histórico Oficial do Projeto — PROSPERAKS by Aksurim Software
 
 ## REGISTROS RECENTES
 
+Data: 2026-12-18
+Versão: 1.5.1
+Tipo: HOTFIX / BUILD / CI
+Origem: Compatibilidade Cross-Platform (Linux x64) do Build Frontend no Cloudflare Pages
+Descrição: Correção cirúrgica para eliminar erro `EBADPLATFORM` (`Unsupported platform for @rollup/rollup-win32-x64-msvc`) durante `npm clean-install` em ambientes Linux x64 (Cloudflare Pages):
+  - Remoção de `@rollup/rollup-win32-x64-msvc` de `devDependencies` em `frontend/package.json` e `packages[""].devDependencies` em `frontend/package-lock.json`.
+  - Marcação explícita `"optional": true` em `node_modules/@rollup/rollup-win32-x64-msvc` no `frontend/package-lock.json`, preservando os binários opcionais de Linux (`@rollup/rollup-linux-x64-gnu`) e Windows para resolução automática pelo `vite/rollup`.
+  - Atualização de versionamento SemVer (`1.5.0` -> `1.5.1`) nos manifestos (`package.json`, `backend/package.json`, `frontend/package.json`, `frontend/package-lock.json`), constante `APP_VERSION` e documentação oficial (`CHANGELOG.md`, `README.md`).
+Arquivos alterados:
+  - frontend/package.json
+  - frontend/package-lock.json
+  - frontend/src/lib/constants.ts
+  - package.json
+  - backend/package.json
+  - CHANGELOG.md
+  - README.md
+Responsável: Joannderson Lucena (Aksurim Software)
+
 Data: 2026-12-17
 Versão: 1.5.0
 Tipo: MAJOR ENHANCEMENT / BRAND / FINOPS / UX / SECURITY / PERFORMANCE
