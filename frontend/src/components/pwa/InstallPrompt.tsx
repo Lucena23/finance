@@ -16,6 +16,7 @@ import { Download, X } from 'lucide-react';
 import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
+import { usePushNotifications } from '@/hooks/usePushNotifications';
 import { usePwaInstall } from '@/hooks/usePwaInstall';
 
 /**
@@ -24,6 +25,7 @@ import { usePwaInstall } from '@/hooks/usePwaInstall';
  */
 export function InstallPrompt(): JSX.Element | null {
   const { canInstall, promptInstall } = usePwaInstall();
+  const { isSupported, isSubscribed, permission, enable } = usePushNotifications();
   const [isDismissed, setIsDismissed] = useState<boolean>(false);
 
   if (!canInstall || isDismissed) {
@@ -32,6 +34,13 @@ export function InstallPrompt(): JSX.Element | null {
 
   const handleInstall = async (): Promise<void> => {
     const outcome = await promptInstall();
+
+    if (outcome === 'accepted') {
+      if (isSupported && !isSubscribed && permission === 'default') {
+        void enable();
+      }
+      return;
+    }
 
     if (outcome === 'dismissed') {
       setIsDismissed(true);

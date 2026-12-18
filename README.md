@@ -4,10 +4,10 @@
   <p><b>Organize hoje. Prospere sempre! — Plataforma SaaS & PWA de Gestão Financeira Individual e Compartilhada (by Aksurim Software)</b></p>
 
   <p>
-    <img src="https://img.shields.io/badge/Release-v1.5.3%20PROSPERAKS-0A262E?style=for-the-badge" alt="Version 1.5.3" />
+    <img src="https://img.shields.io/badge/Release-v1.5.4%20PROSPERAKS-0A262E?style=for-the-badge" alt="Version 1.5.4" />
     <img src="https://img.shields.io/badge/Lighthouse%20Desktop-100%2F100%2F100%2F100-DAF043?style=for-the-badge&labelColor=0A262E" alt="Lighthouse Desktop 100" />
     <img src="https://img.shields.io/badge/Lighthouse%20Mobile-94%20Perf%20%7C%20100%20A11y%2FBP%2FSEO-06777F?style=for-the-badge" alt="Lighthouse Mobile" />
-    <img src="https://img.shields.io/badge/Tests-204%20Passing-10B981?style=for-the-badge" alt="204 Automated Tests Passing" />
+    <img src="https://img.shields.io/badge/Tests-206%20Passing-10B981?style=for-the-badge" alt="206 Automated Tests Passing" />
     <img src="https://img.shields.io/badge/Payments-PCI--DSS%20Tokenized-0EA5E9?style=for-the-badge" alt="PCI-DSS Tokenized" />
     <img src="https://img.shields.io/badge/Security-OWASP%20Hardened-FB4629?style=for-the-badge" alt="OWASP Hardened" />
     <img src="https://img.shields.io/badge/LGPD%20%26%20CDC-Compliant-10B981?style=for-the-badge" alt="LGPD & CDC Compliant" />
@@ -144,7 +144,7 @@ Projetado sob **Security by Design** e **Defense in Depth**, alinhado a **OWASP 
 
 ## 🔖 GOVERNANÇA DE RELEASES E VERSIONAMENTO (SemVer)
 
-O **PROSPERAKS** adota **Versionamento Semântico (`MAJOR.MINOR.PATCH` — SemVer 2.0.0)**, exibindo a versão ativa no rodapé de `Configurações` (`v1.5.3`):
+O **PROSPERAKS** adota **Versionamento Semântico (`MAJOR.MINOR.PATCH` — SemVer 2.0.0)**, exibindo a versão ativa no rodapé de `Configurações` (`v1.5.4`):
 - **MAJOR (`1.x.x`):** Arquitetura base de produção e contratos principais.
 - **MINOR (`x.5.x`):** Ciclos evolutivos (`v1.2` Freemium, `v1.3` Checkout PCI-DSS, `v1.4` Suporte IA 24/7, **`v1.5` Identidade PROSPERAKS, Receitas, Saldo Auditável, Horizonte de Saldos, Relatórios Consultivos & Modelo 2**).
 - **PATCH (`x.x.y`):** Hotfixes cirúrgicos e melhorias de estabilidade sem quebra de compatibilidade.

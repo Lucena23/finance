@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Check, Sparkles } from 'lucide-react';
+import { Bell, Check, Loader2, Sparkles } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -10,6 +10,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { usePushNotifications } from '@/hooks/usePushNotifications';
 import { notificationsApi, type SystemAnnouncement } from '@/lib/api';
 
 const LAST_SEEN_STORAGE_KEY = 'aksurim_last_seen_announcement_id';
@@ -24,6 +25,10 @@ const LAST_SEEN_STORAGE_KEY = 'aksurim_last_seen_announcement_id';
 export function AnnouncementModal(): JSX.Element | null {
   const [announcement, setAnnouncement] = useState<SystemAnnouncement | null>(null);
   const [isOpen, setIsOpen] = useState<boolean>(false);
+  const { isSupported, permission, isSubscribed, isProcessing, enable } =
+    usePushNotifications();
+
+  const showPushCta = isSupported && !isSubscribed && permission !== 'denied';
 
   useEffect(() => {
     let mounted = true;
@@ -57,6 +62,14 @@ export function AnnouncementModal(): JSX.Element | null {
       }
     }
     setIsOpen(false);
+  };
+
+  const handleEnablePushAndDismiss = async (): Promise<void> => {
+    try {
+      await enable();
+    } finally {
+      handleDismiss();
+    }
   };
 
   if (!announcement) {
@@ -93,15 +106,51 @@ export function AnnouncementModal(): JSX.Element | null {
           </div>
         </div>
 
-        <DialogFooter className="pt-2">
-          <Button
-            type="button"
-            onClick={handleDismiss}
-            className="w-full bg-gradient-to-r from-amber-400 to-yellow-500 font-bold text-slate-950 shadow-md hover:brightness-110 sm:w-auto"
-          >
-            <Check className="mr-1.5 h-4 w-4" />
-            Entendi, obrigado!
-          </Button>
+        {showPushCta && (
+          <div className="flex items-start gap-2.5 rounded-lg border border-[#06777F]/45 bg-[#0A262E]/70 px-3.5 py-2.5 text-xs text-slate-200">
+            <Bell className="mt-0.5 h-4 w-4 shrink-0 text-[#DAF043]" aria-hidden="true" />
+            <p className="leading-relaxed">
+              Ative os <strong className="text-white">alertas inteligentes</strong> para receber avisos antes de suas contas vencerem e acompanhar todas as novidades.
+            </p>
+          </div>
+        )}
+
+        <DialogFooter className="gap-2 pt-2">
+          {showPushCta ? (
+            <>
+              <Button
+                type="button"
+                variant="ghost"
+                disabled={isProcessing}
+                onClick={handleDismiss}
+                className="w-full text-muted-foreground hover:text-foreground sm:w-auto"
+              >
+                Agora não, só entrar
+              </Button>
+              <Button
+                type="button"
+                disabled={isProcessing}
+                onClick={() => void handleEnablePushAndDismiss()}
+                className="w-full bg-[#DAF043] font-bold text-[#11161A] shadow-md hover:brightness-95 sm:w-auto"
+              >
+                {isProcessing ? (
+                  <Loader2 className="mr-1.5 h-4 w-4 animate-spin" aria-hidden="true" />
+                ) : (
+                  <Bell className="mr-1.5 h-4 w-4" aria-hidden="true" />
+                )}
+                Ativar alertas e entrar
+              </Button>
+            </>
+          ) : (
+            <Button
+              type="button"
+              onClick={handleDismiss}
+              className="w-full bg-gradient-to-r from-amber-400 to-yellow-500 font-bold text-slate-950 shadow-md hover:brightness-110 sm:w-auto"
+            >
+              <Check className="mr-1.5 h-4 w-4" />
+              Entendi, obrigado!
+            </Button>
+          )}
         </DialogFooter>
       </DialogContent>
     </Dialog>

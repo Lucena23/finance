@@ -5,6 +5,27 @@ Histórico Oficial do Projeto — PROSPERAKS by Aksurim Software
 ## REGISTROS RECENTES
 
 Data: 2026-12-18
+Versão: 1.5.4
+Tipo: ENHANCEMENT / UX / AI / LAUNCH
+Origem: Ativação de Push em 1 Toque no Onboarding, Capacitação da Prosper IA (Saldo Inicial) e E-mail Personalizado de Lançamento PROSPERAKS
+Descrição: Melhorias coordenadas para maximizar a adesão dos clientes na virada oficial para `prosperaks.com.br` e evitar dúvidas no primeiro acesso após a migração:
+  - Web Push em 1 Toque (`AnnouncementModal.tsx` & `InstallPrompt.tsx`): Quando o dispositivo ainda não possui alertas Push ativados e a permissão não está bloqueada, o modal de novidades exibe em destaque **`Ativar alertas e entrar`** (pede permissão, registra o dispositivo e conclui o acesso em 1 toque) junto da opção discreta **`Agora não, só entrar`**; quem já possui Push ativo mantém **`Entendi, obrigado!`**. Aceitar a instalação do PWA também oferece ativação automática do Push. Coberto por `AnnouncementModal.test.tsx`.
+  - Prosper IA capacitada sobre Saldo Negativo no Primeiro Acesso (`deepseek.service.ts` + `IA_KSURIM_CATALOGO_CONHECIMENTO.md`): Atualização do prompt base com a URL oficial `https://prosperaks.com.br` e orientação empática passo a passo para usuários migrados da v1.4 que visualizarem saldo negativo por ainda não terem Saldo Inicial (`[Resumo]` -> `[Ajustar Saldo]`) nem Entradas (`[Lançamentos]` -> `[+ Nova Receita]`) cadastradas.
+  - Script pontual de e-mail personalizado (`backend/scripts/send-launch-email.mjs`): Script CLI seguro (`--dry-run`, `--test=<email>`, `--send-all`) em Dark-UI PROSPERAKS com saudação pelo primeiro nome, aviso explicativo de saldo inicial e guia para ativar alertas em 1 toque, sem criação de rotas ou rotinas extras no produto.
+  - Atualização SemVer (`1.5.3` -> `1.5.4`) nos manifestos, `APP_VERSION`, `CHANGELOG.md` e `README.md`.
+Arquivos alterados:
+  - frontend/src/components/notification/AnnouncementModal.tsx
+  - frontend/src/components/notification/AnnouncementModal.test.tsx
+  - frontend/src/components/pwa/InstallPrompt.tsx
+  - frontend/src/lib/constants.ts
+  - backend/src/support/deepseek.service.ts
+  - backend/scripts/send-launch-email.mjs
+  - docs/IA_KSURIM_CATALOGO_CONHECIMENTO.md
+  - package.json, package-lock.json, backend/package.json, frontend/package.json, frontend/package-lock.json
+  - CHANGELOG.md, README.md
+Responsável: Joannderson Lucena (Aksurim Software)
+
+Data: 2026-12-18
 Versão: 1.5.3
 Tipo: HOTFIX / BUILD / CI
 Origem: Isolamento de Typecheck de Produção no Build Frontend (Cloudflare Pages)
