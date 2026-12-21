@@ -4,6 +4,26 @@ Histórico Oficial do Projeto — PROSPERAKS by Aksurim Software
 
 ## REGISTROS RECENTES
 
+Data: 2026-12-20
+Versão: 1.5.5
+Tipo: ENHANCEMENT / MARKETING / ADS
+Origem: Monetização do Plano Gratuito via Banners Comerciais Shopee Afiliados (WebP)
+Descrição: Substituição dos banners estáticos institucionais nos espaços de publicidade exclusivos do Plano Gratuito (`Pagamentos` 320x100 e `Resumo` 300x250) por criativos comerciais vibrantes em WebP otimizado apontando para links perpétuos rastreados (`Sub_ID`) do Programa de Afiliados Shopee Brasil:
+  - Artes Comerciais WebP @2x Retina (`109 KB` no total para os 4 arquivos): Cupons & Frete Grátis (`shopee-fila-cupons.webp`), Ofertas Relâmpago Tech (`shopee-fila-relampago.webp` e `shopee-resumo-relampago.webp`) e Casa & Eletro (`shopee-resumo-casa.webp`), com `loading="lazy"` e `decoding="async"` preservando o Lighthouse.
+  - Compliance IAB & Shopee Afiliados (`AnimatedAdBanner.tsx` & `AnimatedAdBanner.test.tsx`): Links externos nativos com `target="_blank"` e `rel="noopener noreferrer sponsored"`, rótulo `Publicidade` preservado, exibição restrita exclusivamente a contas no Plano Gratuito (100% oculto em Trial e Premium) e cobertura ampliada para 7 testes unitários dedicados.
+  - Atualização SemVer (`1.5.4` -> `1.5.5`) nos manifestos, lockfiles de workspaces, `APP_VERSION`, `CHANGELOG.md` e `README.md`.
+Arquivos alterados:
+  - frontend/src/components/ads/AnimatedAdBanner.tsx
+  - frontend/src/components/ads/AnimatedAdBanner.test.tsx
+  - frontend/public/images/ads/shopee-fila-cupons.webp
+  - frontend/public/images/ads/shopee-fila-relampago.webp
+  - frontend/public/images/ads/shopee-resumo-relampago.webp
+  - frontend/public/images/ads/shopee-resumo-casa.webp
+  - frontend/src/lib/constants.ts
+  - package.json, package-lock.json, backend/package.json, frontend/package.json, frontend/package-lock.json
+  - CHANGELOG.md, README.md
+Responsável: Joannderson Lucena (Aksurim Software)
+
 Data: 2026-12-18
 Versão: 1.5.4
 Tipo: ENHANCEMENT / UX / AI / LAUNCH
